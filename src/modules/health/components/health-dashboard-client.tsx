@@ -23,16 +23,6 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useCashflowStore } from "@/store/use-cashflow-store";
-import {
-  addMonthsToYearMonth,
-  calculateCashflowProjection,
-  type CashflowSettings,
-  type DailyOverrideRecord,
-  type RecurringOccurrenceRecord,
-  type RecurringRuleRecord,
-  type TransactionRecord,
-} from "@/lib/cashflow-engine";
 import { formatShortDate } from "@/lib/format";
 import {
   formatDurationHoursMinutes,
@@ -51,13 +41,6 @@ import {
 import { TopNavbar } from "@/core/components/top-navbar";
 
 interface HealthDashboardClientProps {
-  initialCashflowData: {
-    settings: CashflowSettings;
-    transactions: TransactionRecord[];
-    dailyOverrides: DailyOverrideRecord[];
-    recurringRules: RecurringRuleRecord[];
-    recurringOccurrences: RecurringOccurrenceRecord[];
-  };
   initialHealthData: HealthDashboardData;
 }
 
@@ -135,28 +118,8 @@ function classifySleepScore(score: number | null): {
 }
 
 export function HealthDashboardClient({
-  initialCashflowData,
   initialHealthData,
 }: HealthDashboardClientProps) {
-  const {
-    isHydrated,
-    hydrateFromServer,
-    settings,
-    centerYearMonth,
-    dbTransactions,
-    dbDailyOverrides,
-    recurringRules,
-    recurringOccurrences,
-    stagedTransactions,
-    stagedOverrides,
-    stagedDeletedTxIds,
-    includeSimulations,
-  } = useCashflowStore();
-
-  useEffect(() => {
-    hydrateFromServer(initialCashflowData);
-  }, [initialCashflowData, hydrateFromServer]);
-
   const [healthData, setHealthData] =
     useState<HealthDashboardData>(initialHealthData);
   const [activeTab, setActiveTab] = useState<HealthTab>("overview");
@@ -205,92 +168,6 @@ export function HealthDashboardClient({
       setIsRefreshing(false);
     }
   }, []);
-
-  const activeSettings = isHydrated ? settings : initialCashflowData.settings;
-  const activeCenterYM = isHydrated
-    ? centerYearMonth
-    : initialCashflowData.settings.referenceToday.slice(0, 7);
-
-  const visibleYearMonths: [string, string, string] = useMemo(
-    () => [
-      addMonthsToYearMonth(activeCenterYM, -1),
-      activeCenterYM,
-      addMonthsToYearMonth(activeCenterYM, 1),
-    ],
-    [activeCenterYM]
-  );
-
-  const mergedTransactions = useMemo(() => {
-    const base = isHydrated
-      ? dbTransactions
-      : initialCashflowData.transactions;
-    const deletedSet = new Set(stagedDeletedTxIds);
-    return [
-      ...base.filter((t) => !deletedSet.has(t.id)),
-      ...stagedTransactions,
-    ];
-  }, [
-    isHydrated,
-    dbTransactions,
-    initialCashflowData.transactions,
-    stagedDeletedTxIds,
-    stagedTransactions,
-  ]);
-
-  const mergedOverrides = useMemo(() => {
-    const base = isHydrated
-      ? dbDailyOverrides
-      : initialCashflowData.dailyOverrides;
-    const map = new Map<string, DailyOverrideRecord>();
-    for (const o of base) map.set(o.date, o);
-    if (includeSimulations) {
-      for (const st of stagedOverrides) map.set(st.date, st);
-    }
-    return Array.from(map.values());
-  }, [
-    isHydrated,
-    dbDailyOverrides,
-    initialCashflowData.dailyOverrides,
-    stagedOverrides,
-    includeSimulations,
-  ]);
-
-  const projection = useMemo(
-    () =>
-      calculateCashflowProjection({
-        settings: activeSettings,
-        visibleYearMonths,
-        transactions: mergedTransactions,
-        dailyOverrides: mergedOverrides,
-        recurringRules: isHydrated
-          ? recurringRules
-          : initialCashflowData.recurringRules,
-        recurringOccurrences: isHydrated
-          ? recurringOccurrences
-          : initialCashflowData.recurringOccurrences,
-        includeSimulations,
-      }),
-    [
-      activeSettings,
-      visibleYearMonths,
-      mergedTransactions,
-      mergedOverrides,
-      isHydrated,
-      recurringRules,
-      initialCashflowData.recurringRules,
-      recurringOccurrences,
-      initialCashflowData.recurringOccurrences,
-      includeSimulations,
-    ]
-  );
-
-  const currentBalance =
-    projection.todayRow?.projectedBalance ?? activeSettings.initialBalance;
-  const centerMonthCol = projection.months[1];
-  const endOfCenterMonthRow =
-    centerMonthCol.days[centerMonthCol.days.length - 1] ?? null;
-  const projectedEndOfMonth =
-    endOfCenterMonthRow?.projectedBalance ?? currentBalance;
 
   const metrics = useMemo(() => {
     const sleeps = healthData.sleeps;
@@ -406,17 +283,40 @@ export function HealthDashboardClient({
       sleepDraft.sleepScore.trim() !== ""
         ? Number(sleepDraft.sleepScore)
         : null;
+    const prevSleeps = healthData.sleeps;
+    const cleanMinutes = Math.max(0, Math.round(mins));
+    const cleanScore =
+      score != null && Number.isFinite(score)
+        ? Math.min(100, Math.max(0, Math.round(score)))
+        : null;
+    const cleanNotes = sleepDraft.notes.trim() || null;
+
+    setEditingSleepUid(null);
+    setHealthData((prev) => ({
+      ...prev,
+      sleeps: prev.sleeps.map((s) =>
+        s.uid === uid
+          ? {
+              ...s,
+              durationMinutes: cleanMinutes,
+              sleepScore: cleanScore,
+              notes: cleanNotes,
+              isManualOverride: true,
+            }
+          : s
+      ),
+    }));
+
     try {
       await updateHealthSleepManualAction({
         uid,
-        durationMinutes: mins,
-        sleepScore: score,
-        notes: sleepDraft.notes,
+        durationMinutes: cleanMinutes,
+        sleepScore: cleanScore,
+        notes: cleanNotes,
       });
-      setEditingSleepUid(null);
-      await refreshHealthData(false);
       toast.success("Sono atualizado e protegido contra sobrescrita.");
     } catch {
+      setHealthData((prev) => ({ ...prev, sleeps: prevSleeps }));
       toast.error("Erro ao salvar alteração do sono.");
     }
   }
@@ -441,38 +341,73 @@ export function HealthDashboardClient({
       exerciseDraft.caloriesKcal.trim() !== ""
         ? Number(exerciseDraft.caloriesKcal)
         : null;
+    const prevExercises = healthData.exercises;
+    const cleanMinutes = Math.max(0, Math.round(mins));
+    const cleanType = exerciseDraft.exerciseType.trim().toUpperCase() || "OTHER";
+    const cleanCalories =
+      kcal != null && Number.isFinite(kcal)
+        ? Number(Math.max(0, kcal).toFixed(1))
+        : null;
+    const cleanNotes = exerciseDraft.notes.trim() || null;
+
+    setEditingExerciseUid(null);
+    setHealthData((prev) => ({
+      ...prev,
+      exercises: prev.exercises.map((ex) =>
+        ex.uid === uid
+          ? {
+              ...ex,
+              exerciseType: cleanType,
+              durationMinutes: cleanMinutes,
+              caloriesKcal: cleanCalories,
+              notes: cleanNotes,
+              isManualOverride: true,
+            }
+          : ex
+      ),
+    }));
+
     try {
       await updateHealthExerciseManualAction({
         uid,
-        exerciseType: exerciseDraft.exerciseType,
-        durationMinutes: mins,
-        caloriesKcal: kcal,
-        notes: exerciseDraft.notes,
+        exerciseType: cleanType,
+        durationMinutes: cleanMinutes,
+        caloriesKcal: cleanCalories,
+        notes: cleanNotes,
       });
-      setEditingExerciseUid(null);
-      await refreshHealthData(false);
       toast.success("Exercício atualizado e protegido contra sobrescrita.");
     } catch {
+      setHealthData((prev) => ({ ...prev, exercises: prevExercises }));
       toast.error("Erro ao salvar alteração do exercício.");
     }
   }
 
   async function handleDeleteSleep(uid: string) {
+    const prevSleeps = healthData.sleeps;
+    setHealthData((prev) => ({
+      ...prev,
+      sleeps: prev.sleeps.filter((s) => s.uid !== uid),
+    }));
     try {
       await deleteHealthSleepAction(uid);
-      await refreshHealthData(false);
       toast.success("Registro de sono removido.");
     } catch {
+      setHealthData((prev) => ({ ...prev, sleeps: prevSleeps }));
       toast.error("Erro ao remover registro.");
     }
   }
 
   async function handleDeleteExercise(uid: string) {
+    const prevExercises = healthData.exercises;
+    setHealthData((prev) => ({
+      ...prev,
+      exercises: prev.exercises.filter((ex) => ex.uid !== uid),
+    }));
     try {
       await deleteHealthExerciseAction(uid);
-      await refreshHealthData(false);
       toast.success("Registro de exercício removido.");
     } catch {
+      setHealthData((prev) => ({ ...prev, exercises: prevExercises }));
       toast.error("Erro ao remover exercício.");
     }
   }
@@ -500,12 +435,7 @@ export function HealthDashboardClient({
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
-      <TopNavbar
-        currentBalance={currentBalance}
-        projectedEndOfMonth={projectedEndOfMonth}
-        projectedQuarterEnd={projection.quarterEndRow?.projectedBalance}
-        simulationImpact={projection.totalSimulationImpactOnCurrentMonth}
-      />
+      <TopNavbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-3 py-4 pb-16 space-y-3">
         {/* Header Bar */}

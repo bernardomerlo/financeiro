@@ -1,21 +1,20 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Ban,
   BookOpen,
   CalendarCheck,
   Check,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   CornerDownRight,
   Dumbbell,
   Eye,
   Footprints,
-  Link2,
   Loader2,
   Moon,
   Pencil,
@@ -39,8 +38,24 @@ import {
   toggleBujoTaskStatusAction,
   updateBujoDayHabitsAction,
 } from "@/modules/bujo/actions";
-import { getMonthNamePt } from "@/modules/bujo/bujo-utils";
-import type { BujoDayViewData, BujoTaskDTO, BujoTaskStatus } from "../types";
+import { isValidIsoDate } from "@/modules/bujo/bujo-utils";
+import { useSerializedMutationQueue } from "@/modules/bujo/use-mutation-queue";
+import {
+  getReusableCachedDay,
+  invalidateAllOtherAndRemoveDate,
+  markOtherCachedDaysStale,
+  setFreshDayCacheEntry,
+  type CachedBujoDayEntry,
+} from "@/modules/bujo/day-cache";
+import { NavLink } from "@/core/components/nav-link";
+import { startNavProgress, stopNavProgress } from "@/core/lib/nav-progress-bus";
+import { useBujoNavigation } from "./bujo-navigation-context";
+import type {
+  BujoDayViewData,
+  BujoTaskDTO,
+  BujoTaskStatus,
+  ResolvedHabitState,
+} from "../types";
 import { MarkdownWithLinks } from "./markdown-with-links";
 
 interface BujoDayViewProps {
@@ -48,210 +63,805 @@ interface BujoDayViewProps {
   todayIso: string;
 }
 
+function updateTaskTreeStatus(
+  tasks: BujoTaskDTO[],
+  targetId: string,
+  status: BujoTaskStatus,
+  completedAt: string | null
+): BujoTaskDTO[] {
+  return tasks.map((t) => {
+    if (t.id === targetId) {
+      return { ...t, status, completedAt };
+    }
+    if (t.subtasks.some((s) => s.id === targetId)) {
+      return {
+        ...t,
+        subtasks: t.subtasks.map((s) =>
+          s.id === targetId ? { ...s, status, completedAt } : s
+        ),
+      };
+    }
+    return t;
+  });
+}
+
+function appendSubtaskToTree(
+  tasks: BujoTaskDTO[],
+  parentId: string,
+  subtask: BujoTaskDTO
+): BujoTaskDTO[] {
+  return tasks.map((t) =>
+    t.id === parentId ? { ...t, subtasks: [...t.subtasks, subtask] } : t
+  );
+}
+
+function removeTaskFromTree(
+  tasks: BujoTaskDTO[],
+  targetId: string
+): BujoTaskDTO[] {
+  return tasks
+    .filter((t) => t.id !== targetId)
+    .map((t) => ({
+      ...t,
+      subtasks: t.subtasks.filter((s) => s.id !== targetId),
+    }));
+}
+
 export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
-  const router = useRouter();
+  const { enqueue, waitForIdle, isSyncing } = useSerializedMutationQueue();
+  const nav = useBujoNavigation();
+
+  const [dayState, setDayState] = useState<BujoDayViewData>(data);
   const [todayNote, setTodayNote] = useState(data.todayNote);
-  const [isSavingNote, setIsSavingNote] = useState(false);
   const [noteDirty, setNoteDirty] = useState(false);
   const [notePreviewMode, setNotePreviewMode] = useState(false);
   const [showYesterdayPanel, setShowYesterdayPanel] = useState(
     Boolean(data.yesterdayNote.trim())
   );
+  const [loadingTargetDate, setLoadingTargetDate] = useState<string | null>(null);
+  const [dayLoadError, setDayLoadError] = useState<string | null>(null);
 
   const [newTaskTitle, setNewTaskTitle] = useState("");
-  const [addingTask, setAddingTask] = useState(false);
   const [subtaskParentId, setSubtaskParentId] = useState<string | null>(null);
   const [subtaskTitle, setSubtaskTitle] = useState("");
-  const [busyHabit, setBusyHabit] = useState<string | null>(null);
-  const [busyTaskIds, setBusyTaskIds] = useState<Record<string, boolean>>({});
+
+  const dayCacheRef = useRef<Map<string, CachedBujoDayEntry>>(new Map());
+  const activeDateRef = useRef(data.date);
+  const requestedDateRef = useRef(data.date);
+  const todayNoteRef = useRef(data.todayNote);
+  const lastSavedNoteRef = useRef(data.todayNote);
+  const debounceTimerRef = useRef<number | null>(null);
+  const activeFetchAbortRef = useRef<AbortController | null>(null);
+  const prefetchAbortRef = useRef<AbortController | null>(null);
+  const mutationEpochRef = useRef(0);
+
+  const markMutated = useCallback((mutatedDate: string) => {
+    mutationEpochRef.current += 1;
+    prefetchAbortRef.current?.abort();
+    markOtherCachedDaysStale(dayCacheRef.current, mutatedDate);
+  }, []);
+
+  const applyLoadedDay = useCallback(
+    (nextData: BujoDayViewData) => {
+      activeDateRef.current = nextData.date;
+      requestedDateRef.current = nextData.date;
+      setFreshDayCacheEntry(dayCacheRef.current, nextData);
+      setDayState(nextData);
+      setTodayNote(nextData.todayNote);
+      todayNoteRef.current = nextData.todayNote;
+      lastSavedNoteRef.current = nextData.todayNote;
+      setNoteDirty(false);
+      setSubtaskParentId(null);
+      setSubtaskTitle("");
+      setShowYesterdayPanel(Boolean(nextData.yesterdayNote.trim()));
+      setLoadingTargetDate(null);
+      setDayLoadError(null);
+      nav?.setIsLoadingDay(false);
+      nav?.setActiveDate(nextData.date);
+    },
+    [nav]
+  );
 
   useEffect(() => {
-    setTodayNote(data.todayNote);
-    setNoteDirty(false);
-    setShowYesterdayPanel(Boolean(data.yesterdayNote.trim()));
-  }, [data.date, data.todayNote, data.yesterdayNote]);
+    if (debounceTimerRef.current) {
+      window.clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    activeFetchAbortRef.current?.abort();
+    prefetchAbortRef.current?.abort();
+    applyLoadedDay(data);
+  }, [data, applyLoadedDay]);
 
-  const monthNumber = Number(data.date.slice(5, 7));
-  const monthName = getMonthNamePt(monthNumber);
-  const isToday = data.date === todayIso;
+  // Keep current day cache entry synchronized with optimistic state while idle on that day
+  useEffect(() => {
+    if (loadingTargetDate || activeDateRef.current !== dayState.date) return;
+    setFreshDayCacheEntry(dayCacheRef.current, {
+      ...dayState,
+      todayNote,
+    });
+  }, [dayState, todayNote, loadingTargetDate]);
 
-  async function handleSaveNote(silent = false) {
-    setIsSavingNote(true);
-    try {
-      await saveBujoDayNoteAction({
-        date: data.date,
-        todayNote,
-      });
-      setNoteDirty(false);
-      router.refresh();
-      if (!silent) {
-        toast.success("Considerações salvas e links atualizados.");
+  const monthNumber = Number(dayState.date.slice(5, 7));
+  const isToday = dayState.date === todayIso;
+
+  const flushNoteSaveForDate = useCallback(
+    (targetDate: string, noteToSave: string, showSuccessToast = false) => {
+      if (debounceTimerRef.current) {
+        window.clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
       }
-    } catch {
-      toast.error("Erro ao salvar considerações do dia.");
-    } finally {
-      setIsSavingNote(false);
+      if (noteToSave === lastSavedNoteRef.current) {
+        if (activeDateRef.current === targetDate) {
+          setNoteDirty(false);
+        }
+        return;
+      }
+
+      const prevSaved = lastSavedNoteRef.current;
+      markMutated(targetDate);
+      if (activeDateRef.current === targetDate) {
+        setNoteDirty(false);
+      }
+
+      enqueue({
+        run: () =>
+          saveBujoDayNoteAction({
+            date: targetDate,
+            todayNote: noteToSave,
+          }),
+        onSuccess: () => {
+          if (activeDateRef.current === targetDate) {
+            lastSavedNoteRef.current = noteToSave;
+          }
+          if (showSuccessToast) {
+            toast.success("Considerações salvas.");
+          }
+        },
+        rollback: () => {
+          invalidateAllOtherAndRemoveDate(dayCacheRef.current, targetDate);
+          if (activeDateRef.current === targetDate) {
+            lastSavedNoteRef.current = prevSaved;
+            setNoteDirty(true);
+          }
+        },
+        errorMessage: "Falha ao salvar considerações do dia",
+      });
+    },
+    [enqueue, markMutated]
+  );
+
+  const flushNoteSave = useCallback(
+    (noteToSave: string, showSuccessToast = false) => {
+      flushNoteSaveForDate(activeDateRef.current, noteToSave, showSuccessToast);
+    },
+    [flushNoteSaveForDate]
+  );
+
+  function handleTodayNoteChange(nextText: string) {
+    todayNoteRef.current = nextText;
+    setTodayNote(nextText);
+    setNoteDirty(nextText !== lastSavedNoteRef.current);
+
+    if (debounceTimerRef.current) {
+      window.clearTimeout(debounceTimerRef.current);
     }
+    const targetDate = activeDateRef.current;
+    debounceTimerRef.current = window.setTimeout(() => {
+      flushNoteSaveForDate(targetDate, nextText, false);
+    }, 650);
   }
 
-  async function handleToggleGym() {
-    setBusyHabit("gym");
-    // Cycle: auto -> manual true -> manual false -> auto (or if auto is true: manual false -> auto)
+  const navigateToDay = useCallback(
+    (targetDate: string, opts?: { pushHistory?: boolean }) => {
+      if (!isValidIsoDate(targetDate)) return;
+      if (
+        targetDate === activeDateRef.current &&
+        requestedDateRef.current === targetDate &&
+        !loadingTargetDate
+      ) {
+        return;
+      }
+
+      // 1. Guarantee zero lost note edits before switching away
+      const leavingDate = activeDateRef.current;
+      const latestNote = todayNoteRef.current;
+      if (latestNote !== lastSavedNoteRef.current) {
+        flushNoteSaveForDate(leavingDate, latestNote, false);
+      } else if (debounceTimerRef.current) {
+        window.clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+
+      // 2. Abort any stale in-flight day fetch / background prefetch
+      activeFetchAbortRef.current?.abort();
+      prefetchAbortRef.current?.abort();
+      requestedDateRef.current = targetDate;
+
+      // 3. Keep browser URL and top shell aligned
+      const targetPath = `/bujo/${targetDate}`;
+      if (
+        opts?.pushHistory !== false &&
+        typeof window !== "undefined" &&
+        window.location.pathname !== targetPath
+      ) {
+        window.history.pushState({ bujoDate: targetDate }, "", targetPath);
+      }
+
+      // 4. Instant cache hit when fresh & no writes pending
+      const cached = getReusableCachedDay(dayCacheRef.current, targetDate);
+      if (cached && !isSyncing) {
+        applyLoadedDay(cached);
+        return;
+      }
+
+      // 5. Explicit loading feedback + FIFO queue barrier before reading server
+      setLoadingTargetDate(targetDate);
+      setDayLoadError(null);
+      nav?.setIsLoadingDay(true);
+      nav?.setActiveDate(targetDate);
+      startNavProgress("bujo-day-fetch");
+
+      const controller = new AbortController();
+      activeFetchAbortRef.current = controller;
+
+      void (async () => {
+        try {
+          await waitForIdle();
+          if (
+            controller.signal.aborted ||
+            requestedDateRef.current !== targetDate
+          ) {
+            return;
+          }
+
+          const res = await fetch(
+            `/api/bujo/day?date=${encodeURIComponent(targetDate)}`,
+            { cache: "no-store", signal: controller.signal }
+          );
+          const json = await res.json();
+          if (!res.ok || !json?.ok || !json?.data) {
+            throw new Error(json?.error || `HTTP ${res.status}`);
+          }
+          if (
+            controller.signal.aborted ||
+            requestedDateRef.current !== targetDate
+          ) {
+            return;
+          }
+
+          applyLoadedDay(json.data as BujoDayViewData);
+        } catch (err) {
+          if (controller.signal.aborted) return;
+          console.error("[BuJo Day Load Error]:", err);
+          const msg =
+            err instanceof Error && err.message
+              ? err.message
+              : "Falha ao carregar dados do dia.";
+          setLoadingTargetDate(null);
+          setDayLoadError(msg);
+          nav?.setIsLoadingDay(false);
+          nav?.setActiveDate(activeDateRef.current);
+          toast.error(`Erro ao carregar ${targetDate}: ${msg}`);
+        } finally {
+          if (
+            requestedDateRef.current === targetDate ||
+            controller.signal.aborted
+          ) {
+            stopNavProgress("bujo-day-fetch");
+          }
+        }
+      })();
+    },
+    [
+      applyLoadedDay,
+      flushNoteSaveForDate,
+      isSyncing,
+      loadingTargetDate,
+      nav,
+      waitForIdle,
+    ]
+  );
+
+  useEffect(() => {
+    nav?.registerDayNavigator((d) => navigateToDay(d));
+    return () => {
+      nav?.registerDayNavigator(null);
+    };
+  }, [nav, navigateToDay]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const p = window.location.pathname;
+      if (p === "/bujo" || p === "/bujo/") {
+        navigateToDay(todayIso, { pushHistory: false });
+      } else {
+        const match = p.match(/^\/bujo\/(\d{4}-\d{2}-\d{2})$/);
+        if (match) {
+          navigateToDay(match[1], { pushHistory: false });
+        }
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [todayIso, navigateToDay]);
+
+  // Safe background prefetch of adjacent prev/next days while idle
+  useEffect(() => {
+    if (loadingTargetDate || isSyncing) return;
+
+    const candidates = [dayState.prevDate, dayState.nextDate].filter(
+      (d) => isValidIsoDate(d) && !getReusableCachedDay(dayCacheRef.current, d)
+    );
+    if (candidates.length === 0) return;
+
+    const timer = window.setTimeout(() => {
+      const controller = new AbortController();
+      prefetchAbortRef.current?.abort();
+      prefetchAbortRef.current = controller;
+      const startEpoch = mutationEpochRef.current;
+
+      void (async () => {
+        for (const targetDate of candidates) {
+          if (
+            controller.signal.aborted ||
+            startEpoch !== mutationEpochRef.current
+          ) {
+            break;
+          }
+          try {
+            const res = await fetch(
+              `/api/bujo/day?date=${encodeURIComponent(targetDate)}`,
+              { cache: "no-store", signal: controller.signal }
+            );
+            if (!res.ok) continue;
+            const json = await res.json();
+            if (
+              !controller.signal.aborted &&
+              startEpoch === mutationEpochRef.current &&
+              json?.ok &&
+              json?.data
+            ) {
+              setFreshDayCacheEntry(
+                dayCacheRef.current,
+                json.data as BujoDayViewData
+              );
+            }
+          } catch {
+            // Best-effort background prefetch
+          }
+        }
+      })();
+    }, 220);
+
+    return () => {
+      window.clearTimeout(timer);
+      prefetchAbortRef.current?.abort();
+    };
+  }, [dayState.date, dayState.prevDate, dayState.nextDate, loadingTargetDate, isSyncing]);
+
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        window.clearTimeout(debounceTimerRef.current);
+      }
+      activeFetchAbortRef.current?.abort();
+      prefetchAbortRef.current?.abort();
+    };
+  }, []);
+
+  function handleToggleGym() {
+    const targetDate = dayState.date;
+    const prevGym: ResolvedHabitState = dayState.gym;
     let nextOverride: number | null;
-    if (data.gym.source === "auto") {
-      nextOverride = data.gym.value ? 0 : 1;
-    } else if (data.gym.value) {
+    if (prevGym.source === "auto") {
+      nextOverride = prevGym.value ? 0 : 1;
+    } else if (prevGym.value) {
       nextOverride = 0;
     } else {
       nextOverride = null;
     }
-    try {
-      await updateBujoDayHabitsAction({
-        date: data.date,
-        gymOverride: nextOverride,
-      });
-      router.refresh();
-    } catch {
-      toast.error("Erro ao atualizar Academia.");
-    } finally {
-      setBusyHabit(null);
-    }
+
+    const nextGym: ResolvedHabitState =
+      nextOverride === null
+        ? { value: prevGym.autoValue, source: "auto", autoValue: prevGym.autoValue }
+        : { value: nextOverride === 1, source: "manual", autoValue: prevGym.autoValue };
+
+    markMutated(targetDate);
+    setDayState((prev) => ({ ...prev, gym: nextGym }));
+    enqueue({
+      run: () =>
+        updateBujoDayHabitsAction({
+          date: targetDate,
+          gymOverride: nextOverride,
+        }),
+      rollback: () => {
+        invalidateAllOtherAndRemoveDate(dayCacheRef.current, targetDate);
+        setDayState((prev) =>
+          prev.date === targetDate ? { ...prev, gym: prevGym } : prev
+        );
+      },
+      errorMessage: "Erro ao atualizar Academia",
+    });
   }
 
-  async function handleToggleCardio() {
-    setBusyHabit("cardio");
+  function handleToggleCardio() {
+    const targetDate = dayState.date;
+    const prevCardio: ResolvedHabitState = dayState.cardio;
     let nextOverride: number | null;
-    if (data.cardio.source === "auto") {
-      nextOverride = data.cardio.value ? 0 : 1;
-    } else if (data.cardio.value) {
+    if (prevCardio.source === "auto") {
+      nextOverride = prevCardio.value ? 0 : 1;
+    } else if (prevCardio.value) {
       nextOverride = 0;
     } else {
       nextOverride = null;
     }
-    try {
-      await updateBujoDayHabitsAction({
-        date: data.date,
-        cardioOverride: nextOverride,
-      });
-      router.refresh();
-    } catch {
-      toast.error("Erro ao atualizar Cardio.");
-    } finally {
-      setBusyHabit(null);
-    }
+
+    const nextCardio: ResolvedHabitState =
+      nextOverride === null
+        ? {
+            value: prevCardio.autoValue,
+            source: "auto",
+            autoValue: prevCardio.autoValue,
+          }
+        : {
+            value: nextOverride === 1,
+            source: "manual",
+            autoValue: prevCardio.autoValue,
+          };
+
+    markMutated(targetDate);
+    setDayState((prev) => ({ ...prev, cardio: nextCardio }));
+    enqueue({
+      run: () =>
+        updateBujoDayHabitsAction({
+          date: targetDate,
+          cardioOverride: nextOverride,
+        }),
+      rollback: () => {
+        invalidateAllOtherAndRemoveDate(dayCacheRef.current, targetDate);
+        setDayState((prev) =>
+          prev.date === targetDate ? { ...prev, cardio: prevCardio } : prev
+        );
+      },
+      errorMessage: "Erro ao atualizar Cardio",
+    });
   }
 
-  async function handleToggleVitamin() {
-    setBusyHabit("vitamin");
-    try {
-      await updateBujoDayHabitsAction({
-        date: data.date,
-        vitamin: !data.vitamin,
-      });
-      router.refresh();
-    } catch {
-      toast.error("Erro ao atualizar Vitamina.");
-    } finally {
-      setBusyHabit(null);
-    }
+  function handleToggleVitamin() {
+    const targetDate = dayState.date;
+    const prevVitamin = dayState.vitamin;
+    const nextVitamin = !prevVitamin;
+    markMutated(targetDate);
+    setDayState((prev) => ({ ...prev, vitamin: nextVitamin }));
+    enqueue({
+      run: () =>
+        updateBujoDayHabitsAction({
+          date: targetDate,
+          vitamin: nextVitamin,
+        }),
+      rollback: () => {
+        invalidateAllOtherAndRemoveDate(dayCacheRef.current, targetDate);
+        setDayState((prev) =>
+          prev.date === targetDate ? { ...prev, vitamin: prevVitamin } : prev
+        );
+      },
+      errorMessage: "Erro ao atualizar Vitamina",
+    });
   }
 
-  async function handleToggleReading() {
-    setBusyHabit("reading");
-    const nextOverride = data.reading.value ? 0 : 1;
-    try {
-      await updateBujoDayHabitsAction({
-        date: data.date,
-        readingOverride: nextOverride,
-      });
-      router.refresh();
-    } catch {
-      toast.error("Erro ao atualizar Leitura.");
-    } finally {
-      setBusyHabit(null);
-    }
+  function handleToggleReading() {
+    const targetDate = dayState.date;
+    const prevReading = dayState.reading;
+    const nextOverride = prevReading.value ? 0 : 1;
+    const nextReading: ResolvedHabitState = {
+      value: nextOverride === 1,
+      source: "manual",
+      autoValue: prevReading.autoValue,
+    };
+
+    markMutated(targetDate);
+    setDayState((prev) => ({ ...prev, reading: nextReading }));
+    enqueue({
+      run: () =>
+        updateBujoDayHabitsAction({
+          date: targetDate,
+          readingOverride: nextOverride,
+        }),
+      rollback: () => {
+        invalidateAllOtherAndRemoveDate(dayCacheRef.current, targetDate);
+        setDayState((prev) =>
+          prev.date === targetDate ? { ...prev, reading: prevReading } : prev
+        );
+      },
+      errorMessage: "Erro ao atualizar Leitura",
+    });
   }
 
-  async function handleAddTask(e: React.FormEvent) {
+  function handleAddTask(e: React.FormEvent) {
     e.preventDefault();
     const cleaned = newTaskTitle.trim();
     if (!cleaned) return;
-    setAddingTask(true);
-    try {
-      await createBujoTaskAction({
-        date: data.date,
-        title: cleaned,
-        source: "daily",
-      });
-      setNewTaskTitle("");
-      router.refresh();
-    } catch {
-      toast.error("Erro ao criar tarefa.");
-    } finally {
-      setAddingTask(false);
-    }
+
+    const targetDate = dayState.date;
+    const targetYear = dayState.year;
+    const id = `btask_${crypto.randomUUID()}`;
+    const nowIso = new Date().toISOString();
+    const sortOrder = Date.now();
+    const newTask: BujoTaskDTO = {
+      id,
+      date: targetDate,
+      year: targetYear,
+      month: monthNumber,
+      parentId: null,
+      title: cleaned,
+      url: null,
+      status: "todo",
+      source: "daily",
+      sortOrder,
+      completedAt: null,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      subtasks: [],
+    };
+
+    markMutated(targetDate);
+    setNewTaskTitle("");
+    setDayState((prev) => ({
+      ...prev,
+      dayTasks: [...prev.dayTasks, newTask],
+    }));
+
+    enqueue({
+      run: () =>
+        createBujoTaskAction({
+          id,
+          date: targetDate,
+          title: cleaned,
+          source: "daily",
+          sortOrder,
+        }),
+      rollback: () => {
+        invalidateAllOtherAndRemoveDate(dayCacheRef.current, targetDate);
+        setDayState((prev) =>
+          prev.date === targetDate
+            ? {
+                ...prev,
+                dayTasks: prev.dayTasks.filter((t) => t.id !== id),
+              }
+            : prev
+        );
+      },
+      errorMessage: "Erro ao criar tarefa",
+    });
   }
 
-  async function handleAddSubtask(parentId: string, source: BujoTaskDTO["source"]) {
+  function handleAddSubtask(parentId: string, source: BujoTaskDTO["source"]) {
     const cleaned = subtaskTitle.trim();
     if (!cleaned) return;
-    setBusyTaskIds((p) => ({ ...p, [parentId]: true }));
-    try {
-      await createBujoTaskAction({
-        date: data.date,
+
+    const targetDate = dayState.date;
+    const targetYear = dayState.year;
+    const subId = `btask_${crypto.randomUUID()}`;
+    const nowIso = new Date().toISOString();
+    const sortOrder = Date.now();
+    const newSubtask: BujoTaskDTO = {
+      id: subId,
+      date: targetDate,
+      year: targetYear,
+      month: monthNumber,
+      parentId,
+      title: cleaned,
+      url: null,
+      status: "todo",
+      source,
+      sortOrder,
+      completedAt: null,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      subtasks: [],
+    };
+
+    markMutated(targetDate);
+    setSubtaskTitle("");
+    setSubtaskParentId(null);
+
+    setDayState((prev) => ({
+      ...prev,
+      dayTasks: appendSubtaskToTree(prev.dayTasks, parentId, newSubtask),
+      annualCommitments: appendSubtaskToTree(
+        prev.annualCommitments,
         parentId,
-        title: cleaned,
-        source,
-      });
-      setSubtaskTitle("");
-      setSubtaskParentId(null);
-      router.refresh();
-    } catch {
-      toast.error("Erro ao adicionar subtarefa.");
-    } finally {
-      setBusyTaskIds((p) => ({ ...p, [parentId]: false }));
-    }
+        newSubtask
+      ),
+    }));
+
+    enqueue({
+      run: () =>
+        createBujoTaskAction({
+          id: subId,
+          date: targetDate,
+          parentId,
+          title: cleaned,
+          source,
+          sortOrder,
+        }),
+      rollback: () => {
+        invalidateAllOtherAndRemoveDate(dayCacheRef.current, targetDate);
+        setDayState((prev) =>
+          prev.date === targetDate
+            ? {
+                ...prev,
+                dayTasks: removeTaskFromTree(prev.dayTasks, subId),
+                annualCommitments: removeTaskFromTree(
+                  prev.annualCommitments,
+                  subId
+                ),
+              }
+            : prev
+        );
+      },
+      errorMessage: "Erro ao criar subtarefa",
+    });
   }
 
-  async function handleTaskStatus(task: BujoTaskDTO, nextStatus: BujoTaskStatus) {
-    setBusyTaskIds((p) => ({ ...p, [task.id]: true }));
-    try {
-      await toggleBujoTaskStatusAction({ id: task.id, status: nextStatus });
-      router.refresh();
-    } catch {
-      toast.error("Erro ao atualizar tarefa.");
-    } finally {
-      setBusyTaskIds((p) => ({ ...p, [task.id]: false }));
-    }
+  function handleTaskStatus(task: BujoTaskDTO, nextStatus: BujoTaskStatus) {
+    const targetDate = dayState.date;
+    const prevStatus = task.status;
+    const prevCompletedAt = task.completedAt;
+    const nextCompletedAt =
+      nextStatus === "done" ? new Date().toISOString() : null;
+
+    markMutated(targetDate);
+    setDayState((prev) => ({
+      ...prev,
+      dayTasks: updateTaskTreeStatus(
+        prev.dayTasks,
+        task.id,
+        nextStatus,
+        nextCompletedAt
+      ),
+      annualCommitments: updateTaskTreeStatus(
+        prev.annualCommitments,
+        task.id,
+        nextStatus,
+        nextCompletedAt
+      ),
+      rolledOverTasks: updateTaskTreeStatus(
+        prev.rolledOverTasks,
+        task.id,
+        nextStatus,
+        nextCompletedAt
+      ),
+    }));
+
+    enqueue({
+      run: () =>
+        toggleBujoTaskStatusAction({ id: task.id, status: nextStatus }),
+      rollback: () => {
+        invalidateAllOtherAndRemoveDate(dayCacheRef.current, targetDate);
+        setDayState((prev) =>
+          prev.date === targetDate
+            ? {
+                ...prev,
+                dayTasks: updateTaskTreeStatus(
+                  prev.dayTasks,
+                  task.id,
+                  prevStatus,
+                  prevCompletedAt
+                ),
+                annualCommitments: updateTaskTreeStatus(
+                  prev.annualCommitments,
+                  task.id,
+                  prevStatus,
+                  prevCompletedAt
+                ),
+                rolledOverTasks: updateTaskTreeStatus(
+                  prev.rolledOverTasks,
+                  task.id,
+                  prevStatus,
+                  prevCompletedAt
+                ),
+              }
+            : prev
+        );
+      },
+      errorMessage: "Erro ao atualizar status da tarefa",
+    });
   }
 
-  async function handleMigrateToToday(taskId: string) {
-    setBusyTaskIds((p) => ({ ...p, [taskId]: true }));
-    try {
-      await migrateBujoTaskToDateAction({ id: taskId, targetDate: data.date });
-      toast.success("Tarefa migrada para este dia.");
-      router.refresh();
-    } catch {
-      toast.error("Erro ao migrar tarefa.");
-    } finally {
-      setBusyTaskIds((p) => ({ ...p, [taskId]: false }));
-    }
+  function handleMigrateToToday(task: BujoTaskDTO) {
+    const targetDate = dayState.date;
+    const targetYear = dayState.year;
+    const snapshot = task;
+    const migratedTask: BujoTaskDTO = {
+      ...task,
+      date: targetDate,
+      year: targetYear,
+      month: monthNumber,
+      subtasks: task.subtasks.map((s) => ({
+        ...s,
+        date: targetDate,
+        year: targetYear,
+        month: monthNumber,
+      })),
+    };
+
+    markMutated(targetDate);
+    setDayState((prev) => ({
+      ...prev,
+      rolledOverTasks: prev.rolledOverTasks.filter((t) => t.id !== task.id),
+      dayTasks:
+        task.source === "daily"
+          ? [...prev.dayTasks, migratedTask]
+          : prev.dayTasks,
+      annualCommitments:
+        task.source === "annual_log"
+          ? [...prev.annualCommitments, migratedTask]
+          : prev.annualCommitments,
+    }));
+
+    enqueue({
+      run: () =>
+        migrateBujoTaskToDateAction({
+          id: task.id,
+          targetDate,
+        }),
+      rollback: () => {
+        invalidateAllOtherAndRemoveDate(dayCacheRef.current, targetDate);
+        setDayState((prev) =>
+          prev.date === targetDate
+            ? {
+                ...prev,
+                rolledOverTasks: [...prev.rolledOverTasks, snapshot],
+                dayTasks: prev.dayTasks.filter((t) => t.id !== task.id),
+                annualCommitments: prev.annualCommitments.filter(
+                  (t) => t.id !== task.id
+                ),
+              }
+            : prev
+        );
+      },
+      errorMessage: "Erro ao migrar tarefa para hoje",
+    });
   }
 
-  async function handleDeleteTask(taskId: string) {
-    setBusyTaskIds((p) => ({ ...p, [taskId]: true }));
-    try {
-      await deleteBujoTaskAction(taskId);
-      router.refresh();
-    } catch {
-      toast.error("Erro ao excluir tarefa.");
-    } finally {
-      setBusyTaskIds((p) => ({ ...p, [taskId]: false }));
-    }
+  function handleDeleteTask(task: BujoTaskDTO) {
+    const targetDate = dayState.date;
+    const prevDayTasks = dayState.dayTasks;
+    const prevAnnual = dayState.annualCommitments;
+    const prevRolled = dayState.rolledOverTasks;
+
+    markMutated(targetDate);
+    setDayState((prev) => ({
+      ...prev,
+      dayTasks: removeTaskFromTree(prev.dayTasks, task.id),
+      annualCommitments: removeTaskFromTree(prev.annualCommitments, task.id),
+      rolledOverTasks: removeTaskFromTree(prev.rolledOverTasks, task.id),
+    }));
+
+    enqueue({
+      run: () => deleteBujoTaskAction(task.id),
+      rollback: () => {
+        invalidateAllOtherAndRemoveDate(dayCacheRef.current, targetDate);
+        setDayState((prev) =>
+          prev.date === targetDate
+            ? {
+                ...prev,
+                dayTasks: prevDayTasks,
+                annualCommitments: prevAnnual,
+                rolledOverTasks: prevRolled,
+              }
+            : prev
+        );
+      },
+      errorMessage: "Erro ao excluir tarefa",
+    });
   }
 
-  function renderTaskRow(task: BujoTaskDTO, options?: { isRolledOver?: boolean }) {
-    const busy = Boolean(busyTaskIds[task.id]);
+  function renderTaskRow(
+    task: BujoTaskDTO,
+    options?: { isRolledOver?: boolean }
+  ) {
     const isDone = task.status === "done";
     const isCancelled = task.status === "cancelled";
 
@@ -264,10 +874,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
           <div className="flex items-start gap-2 min-w-0 flex-1">
             <button
               type="button"
-              disabled={busy}
-              onClick={() =>
-                handleTaskStatus(task, isDone ? "todo" : "done")
-              }
+              onClick={() => handleTaskStatus(task, isDone ? "todo" : "done")}
               className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                 isDone
                   ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
@@ -307,7 +914,11 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
               {options?.isRolledOver && task.date && (
                 <Link
                   href={`/bujo/${task.date}`}
-                  className="inline-block text-[10px] font-semibold text-[#7c5800] bg-[#fff3cd] px-1.5 py-0.2 rounded border border-[#ffe69c] mt-0.5"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateToDay(task.date!);
+                  }}
+                  className="inline-block text-[10px] font-semibold text-[#7c5800] bg-[#fff3cd] px-1.5 py-0.2 rounded border border-[#ffe69c] mt-0.5 hover:underline"
                 >
                   De {formatShortDate(task.date)}
                 </Link>
@@ -319,8 +930,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             {options?.isRolledOver && (
               <button
                 type="button"
-                disabled={busy}
-                onClick={() => handleMigrateToToday(task.id)}
+                onClick={() => handleMigrateToToday(task)}
                 className="h-6 px-2 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20] flex items-center gap-0.5 cursor-pointer"
                 title="Migrar esta tarefa para esta data"
               >
@@ -331,7 +941,6 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             {!options?.isRolledOver && (
               <button
                 type="button"
-                disabled={busy}
                 onClick={() => {
                   setSubtaskParentId(
                     subtaskParentId === task.id ? null : task.id
@@ -346,7 +955,6 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             )}
             <button
               type="button"
-              disabled={busy}
               onClick={() =>
                 handleTaskStatus(task, isCancelled ? "todo" : "cancelled")
               }
@@ -357,8 +965,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             </button>
             <button
               type="button"
-              disabled={busy}
-              onClick={() => handleDeleteTask(task.id)}
+              onClick={() => handleDeleteTask(task)}
               className="p-1 rounded text-[#526657] hover:text-[#9e1c1c] hover:bg-[#ffebee] cursor-pointer"
               title="Excluir"
             >
@@ -401,7 +1008,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleDeleteTask(sub.id)}
+                    onClick={() => handleDeleteTask(sub)}
                     className="p-0.5 text-[#526657] hover:text-[#9e1c1c] cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
@@ -447,126 +1054,154 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
       <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Link
-            href={`/bujo/${data.prevDate}`}
+            href={`/bujo/${dayState.prevDate}`}
+            onClick={(e) => {
+              e.preventDefault();
+              navigateToDay(dayState.prevDate);
+            }}
             className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center"
-            title={`Dia anterior (${data.prevDate})`}
+            title={`Dia anterior (${dayState.prevDate})`}
+            aria-label={`Dia anterior (${dayState.prevDate})`}
           >
-            <ChevronLeft className="w-4 h-4" />
+            {loadingTargetDate === dayState.prevDate ? (
+              <Loader2 className="w-4 h-4 animate-spin text-[#2d6a3e]" />
+            ) : (
+              <ChevronLeft className="w-4 h-4" />
+            )}
           </Link>
 
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-sm sm:text-base font-extrabold text-[#141f17] capitalize">
-                {formatFullDate(data.date)}
+                {formatFullDate(dayState.date)}
               </h1>
               {isToday && (
                 <span className="px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20]">
                   Hoje
                 </span>
               )}
+              <span
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                  loadingTargetDate
+                    ? "bg-[#e8f5e9] text-[#1b5e20] border border-[#a5d6a7]"
+                    : isSyncing || noteDirty
+                      ? "bg-[#fff3cd] text-[#7c5800] border border-[#ffe69c]"
+                      : "bg-[#eff3f0] text-[#526657]"
+                }`}
+              >
+                {loadingTargetDate ? (
+                  <>
+                    <Loader2 className="w-2.5 h-2.5 animate-spin text-[#2d6a3e]" />
+                    <span>Carregando {formatShortDate(loadingTargetDate)}...</span>
+                  </>
+                ) : isSyncing ? (
+                  <>
+                    <Loader2 className="w-2.5 h-2.5 animate-spin" />
+                    <span>Sincronizando</span>
+                  </>
+                ) : noteDirty ? (
+                  <span>Digitando...</span>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-2.5 h-2.5 text-[#2d6a3e]" />
+                    <span>Salvo</span>
+                  </>
+                )}
+              </span>
             </div>
             <div className="flex items-center gap-2 text-[11px] text-[#526657]">
-              <span>{data.date}</span>
-              <span>•</span>
-              <Link
-                href={`/bujo/mes/${data.yearMonth}`}
-                className="font-semibold text-[#2d6a3e] hover:underline"
-              >
-                [[{monthName}]]
-              </Link>
-              <span>•</span>
-              <Link
-                href={`/bujo/anual/${data.year}`}
-                className="font-semibold text-[#2d6a3e] hover:underline"
-              >
-                [[Log Anual {data.year}]]
-              </Link>
+              <span>{dayState.date}</span>
             </div>
           </div>
 
           <Link
-            href={`/bujo/${data.nextDate}`}
+            href={`/bujo/${dayState.nextDate}`}
+            onClick={(e) => {
+              e.preventDefault();
+              navigateToDay(dayState.nextDate);
+            }}
             className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center"
-            title={`Próximo dia (${data.nextDate})`}
+            title={`Próximo dia (${dayState.nextDate})`}
+            aria-label={`Próximo dia (${dayState.nextDate})`}
           >
-            <ChevronRight className="w-4 h-4" />
+            {loadingTargetDate === dayState.nextDate ? (
+              <Loader2 className="w-4 h-4 animate-spin text-[#2d6a3e]" />
+            ) : (
+              <ChevronRight className="w-4 h-4" />
+            )}
           </Link>
         </div>
 
-        {/* Integrated Signals Strip: Sleep + Habits + Finance */}
+        {/* Integrated Signals Strip: Sleep + Habits */}
         <div className="flex flex-wrap items-center gap-1.5">
-          {/* Sleep badge (Auto from Samsung Health) */}
-          <Link
+          <NavLink
             href="/saude"
+            icon={<Moon className="w-3.5 h-3.5 text-[#0284c7] shrink-0" />}
+            spinnerClassName="w-3.5 h-3.5 animate-spin text-[#0284c7] shrink-0"
             className="h-8 px-2.5 rounded-lg border border-[#d5ded8] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center gap-1.5 text-xs"
             title="Dados vindos do Samsung Health"
           >
-            <Moon className="w-3.5 h-3.5 text-[#0284c7]" />
             <span className="font-bold text-[#141f17] tabular-nums">
-              {data.sleep.minutes != null
-                ? formatDurationHoursMinutes(data.sleep.minutes)
+              {dayState.sleep.minutes != null
+                ? formatDurationHoursMinutes(dayState.sleep.minutes)
                 : "Sem sono"}
             </span>
-            {data.sleep.score != null && (
+            {dayState.sleep.score != null && (
               <span
                 className={`px-1.5 py-0.2 rounded text-[10px] font-extrabold ${
-                  data.sleep.score >= 75
+                  dayState.sleep.score >= 75
                     ? "bg-[#e8f5e9] text-[#1b5e20]"
                     : "bg-[#ffebee] text-[#9e1c1c]"
                 }`}
               >
-                {data.sleep.score}
+                {dayState.sleep.score}
               </span>
             )}
-          </Link>
+          </NavLink>
 
-          {/* Habit Toggles */}
           <button
             type="button"
-            disabled={busyHabit === "gym"}
             onClick={handleToggleGym}
             className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors ${
-              data.gym.value
+              dayState.gym.value
                 ? "bg-[#e8f5e9] border-[#a5d6a7] text-[#1b5e20]"
                 : "bg-white border-[#d5ded8] text-[#526657] hover:bg-[#f8faf8]"
             }`}
             title={`Academia (${
-              data.gym.source === "auto" ? "Automático Saúde" : "Manual"
+              dayState.gym.source === "auto" ? "Automático Saúde" : "Manual"
             }) — clique para alternar`}
           >
             <Dumbbell className="w-3.5 h-3.5" />
             <span>Academia</span>
-            {data.gym.source === "auto" && data.gym.value && (
+            {dayState.gym.source === "auto" && dayState.gym.value && (
               <span className="text-[9px] uppercase opacity-75">Auto</span>
             )}
           </button>
 
           <button
             type="button"
-            disabled={busyHabit === "cardio"}
             onClick={handleToggleCardio}
             className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors ${
-              data.cardio.value
+              dayState.cardio.value
                 ? "bg-[#e0f2fe] border-[#bae6fd] text-[#0369a1]"
                 : "bg-white border-[#d5ded8] text-[#526657] hover:bg-[#f8faf8]"
             }`}
             title={`Cardio (${
-              data.cardio.source === "auto" ? "Automático Saúde" : "Manual"
+              dayState.cardio.source === "auto" ? "Automático Saúde" : "Manual"
             }) — clique para alternar`}
           >
             <Footprints className="w-3.5 h-3.5" />
             <span>Cardio</span>
-            {data.cardio.source === "auto" && data.cardio.value && (
+            {dayState.cardio.source === "auto" && dayState.cardio.value && (
               <span className="text-[9px] uppercase opacity-75">Auto</span>
             )}
           </button>
 
           <button
             type="button"
-            disabled={busyHabit === "vitamin"}
             onClick={handleToggleVitamin}
             className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors ${
-              data.vitamin
+              dayState.vitamin
                 ? "bg-[#f3e8ff] border-[#d8b4fe] text-[#6b21a8]"
                 : "bg-white border-[#d5ded8] text-[#526657] hover:bg-[#f8faf8]"
             }`}
@@ -577,10 +1212,9 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
 
           <button
             type="button"
-            disabled={busyHabit === "reading"}
             onClick={handleToggleReading}
             className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors ${
-              data.reading.value
+              dayState.reading.value
                 ? "bg-[#fff3cd] border-[#ffe69c] text-[#7c5800]"
                 : "bg-white border-[#d5ded8] text-[#526657] hover:bg-[#f8faf8]"
             }`}
@@ -591,11 +1225,48 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
         </div>
       </div>
 
-      {/* Main Two-Column Grid: Left (Tasks + Linked Health/Finance) | Right (Considerações Ontem & Hoje) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      {/* Visible Loading / Error Feedback Banner on Day Switch */}
+      {loadingTargetDate && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-xl border border-[#a5d6a7] bg-[#e8f5e9] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-[#1b5e20] shadow-2xs"
+        >
+          <div className="flex items-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin text-[#2d6a3e] shrink-0" />
+            <span>
+              {isSyncing
+                ? `Sincronizando alterações pendentes e carregando ${formatFullDate(loadingTargetDate)}...`
+                : `Carregando ${formatFullDate(loadingTargetDate)}...`}
+            </span>
+          </div>
+          <span className="text-[11px] font-mono text-[#2d6a3e] shrink-0">
+            {loadingTargetDate}
+          </span>
+        </div>
+      )}
+
+      {dayLoadError && !loadingTargetDate && (
+        <div className="rounded-xl border border-[#ef9a9a] bg-[#ffebee] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-[#9e1c1c]">
+          <span>Não foi possível trocar de dia: {dayLoadError}</span>
+          <button
+            type="button"
+            onClick={() => setDayLoadError(null)}
+            className="px-2 py-0.5 rounded bg-white border border-[#ef9a9a] text-[11px] font-bold cursor-pointer"
+          >
+            Fechar
+          </button>
+        </div>
+      )}
+
+      {/* Main Two-Column Grid */}
+      <div
+        className={`grid grid-cols-1 lg:grid-cols-12 gap-3 transition-opacity duration-150 ${
+          loadingTargetDate ? "opacity-55 pointer-events-none select-none" : ""
+        }`}
+      >
         {/* Left 5 Cols: Tasks & Daily Context */}
         <div className="lg:col-span-5 space-y-3">
-          {/* Tasks Card */}
           <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
@@ -603,65 +1274,57 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                 <span>Tarefas do Dia</span>
               </h2>
               <span className="text-[11px] font-semibold text-[#526657]">
-                {data.dayTasks.filter((t) => t.status === "done").length}/
-                {data.dayTasks.length} concluídas
+                {dayState.dayTasks.filter((t) => t.status === "done").length}/
+                {dayState.dayTasks.length} concluídas
               </span>
             </div>
 
-            {/* Quick Add Task */}
             <form onSubmit={handleAddTask} className="flex items-center gap-1.5">
               <input
                 type="text"
                 value={newTaskTitle}
                 onChange={(e) => setNewTaskTitle(e.target.value)}
-                placeholder="Nova tarefa para hoje (suporta [[links]])..."
+                placeholder="Nova tarefa para hoje..."
                 className="flex-1 h-8 px-2.5 rounded-lg border border-[#c5d1c8] bg-white text-xs text-[#141f17]"
               />
               <button
                 type="submit"
-                disabled={addingTask || !newTaskTitle.trim()}
+                disabled={!newTaskTitle.trim()}
                 className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
               >
-                {addingTask ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Plus className="w-3.5 h-3.5" />
-                )}
+                <Plus className="w-3.5 h-3.5" />
                 <span>Add</span>
               </button>
             </form>
 
-            {/* 1. Compromissos vindos do Log Anual para esta data */}
-            {data.annualCommitments.length > 0 && (
+            {dayState.annualCommitments.length > 0 && (
               <div className="space-y-1.5 pt-1">
                 <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#2d6a3e]">
-                  Compromissos do Log Anual ({data.annualCommitments.length})
+                  Compromissos do Log Anual ({dayState.annualCommitments.length})
                 </div>
                 <div className="space-y-1.5">
-                  {data.annualCommitments.map((t) => renderTaskRow(t))}
+                  {dayState.annualCommitments.map((t) => renderTaskRow(t))}
                 </div>
               </div>
             )}
 
-            {/* 2. Tarefas de Hoje */}
             <div className="space-y-1.5">
-              {data.dayTasks.length === 0 ? (
+              {dayState.dayTasks.length === 0 ? (
                 <div className="text-xs text-[#526657] py-2 text-center border border-dashed border-[#d5ded8] rounded-lg">
                   Nenhuma tarefa criada neste dia ainda.
                 </div>
               ) : (
-                data.dayTasks.map((t) => renderTaskRow(t))
+                dayState.dayTasks.map((t) => renderTaskRow(t))
               )}
             </div>
 
-            {/* 3. Tarefas Pendentes Roladas de Dias Anteriores */}
-            {data.rolledOverTasks.length > 0 && (
+            {dayState.rolledOverTasks.length > 0 && (
               <div className="space-y-1.5 pt-2 border-t border-[#e4ebe6]">
                 <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#7c5800]">
-                  Pendentes de Dias Anteriores ({data.rolledOverTasks.length})
+                  Pendentes de Dias Anteriores ({dayState.rolledOverTasks.length})
                 </div>
                 <div className="space-y-1.5">
-                  {data.rolledOverTasks.map((t) =>
+                  {dayState.rolledOverTasks.map((t) =>
                     renderTaskRow(t, { isRolledOver: true })
                   )}
                 </div>
@@ -669,63 +1332,63 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             )}
           </div>
 
-          {/* Finance + Health Context Cards */}
           <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
                 <Wallet className="w-3.5 h-3.5 text-[#2d6a3e]" />
                 <span>Resumo Financeiro do Dia</span>
               </h2>
-              <Link
+              <NavLink
                 href="/financeiro"
-                className="text-[11px] font-bold text-[#2d6a3e] hover:underline"
+                spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
+                className="text-[11px] font-bold text-[#2d6a3e] hover:underline inline-flex items-center gap-1"
               >
-                Abrir Planilha →
-              </Link>
+                <span>Abrir Planilha →</span>
+              </NavLink>
             </div>
 
             <div className="grid grid-cols-3 gap-2 text-xs tabular-nums">
               <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
                 <div className="text-[10px] text-[#526657]">Diário</div>
                 <div className="font-extrabold text-[#141f17]">
-                  {formatBRL(data.financeSummary.dailySpent)}
+                  {formatBRL(dayState.financeSummary.dailySpent)}
                 </div>
                 <div className="text-[10px] text-[#526657]">
-                  Meta {formatBRL(data.financeSummary.dailyTarget)}
+                  Meta {formatBRL(dayState.financeSummary.dailyTarget)}
                 </div>
               </div>
               <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
                 <div className="text-[10px] text-[#526657]">Saídas</div>
                 <div className="font-extrabold text-[#9e1c1c]">
-                  {formatBRL(data.financeSummary.fixedOut)}
+                  {formatBRL(dayState.financeSummary.fixedOut)}
                 </div>
               </div>
               <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
                 <div className="text-[10px] text-[#526657]">Entradas</div>
                 <div className="font-extrabold text-[#1b5e20]">
-                  {formatBRL(data.financeSummary.income)}
+                  {formatBRL(dayState.financeSummary.income)}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Exercises synced on this day */}
-          {data.exerciseRecords.length > 0 && (
+          {dayState.exerciseRecords.length > 0 && (
             <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
                   <Dumbbell className="w-3.5 h-3.5 text-[#2d6a3e]" />
                   <span>Treinos do Dia (Samsung Health)</span>
                 </h2>
-                <Link
+                <NavLink
                   href="/saude"
-                  className="text-[11px] font-bold text-[#2d6a3e] hover:underline"
+                  spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
+                  className="text-[11px] font-bold text-[#2d6a3e] hover:underline inline-flex items-center gap-1"
                 >
-                  Detalhes →
-                </Link>
+                  <span>Detalhes →</span>
+                </NavLink>
               </div>
               <div className="space-y-1.5">
-                {data.exerciseRecords.map((ex) => (
+                {dayState.exerciseRecords.map((ex) => (
                   <div
                     key={ex.uid}
                     className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs flex items-center justify-between"
@@ -752,18 +1415,59 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
               </div>
             </div>
           )}
+
+          {dayState.readingRecords && dayState.readingRecords.length > 0 && (
+            <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
+                  <BookOpen className="w-3.5 h-3.5 text-[#7c5800]" />
+                  <span>Leitura do Dia (Biblioteca)</span>
+                </h2>
+                <NavLink
+                  href="/biblioteca"
+                  spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
+                  className="text-[11px] font-bold text-[#2d6a3e] hover:underline inline-flex items-center gap-1"
+                >
+                  <span>Estante →</span>
+                </NavLink>
+              </div>
+              <div className="space-y-1.5">
+                {dayState.readingRecords.map((rd, idx) => (
+                  <NavLink
+                    key={`${rd.bookId}_${idx}`}
+                    href={`/biblioteca/${rd.bookId}`}
+                    className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] text-xs flex items-center justify-between gap-2 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-bold text-[#141f17] truncate">
+                        {rd.bookTitle}
+                      </div>
+                      <div className="text-[11px] text-[#526657] truncate">
+                        {rd.author || "Biblioteca"}
+                        {rd.pageNumber != null ? ` • Pág. ${rd.pageNumber}` : ""}
+                      </div>
+                    </div>
+                    {rd.pagesReadDelta > 0 && (
+                      <span className="px-1.5 py-0.5 rounded bg-[#fff3cd] text-[#7c5800] text-[10px] font-bold shrink-0 tabular-nums">
+                        +{rd.pagesReadDelta} pág.
+                      </span>
+                    )}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Right 7 Cols: Considerações do Dia (Ontem + Hoje Markdown + Links) */}
+        {/* Right 7 Cols: Considerações do Dia */}
         <div className="lg:col-span-7 space-y-3">
-          {/* Ontem (Automatic from prevDate!) */}
           <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
-                  Ontem ({formatShortDate(data.prevDate)})
+                  Ontem ({formatShortDate(dayState.prevDate)})
                 </h2>
-                {data.yesterdayNoteFromPreviousDay && (
+                {dayState.yesterdayNoteFromPreviousDay && (
                   <span className="px-1.5 py-0.2 rounded bg-[#eff3f0] text-[10px] font-semibold text-[#526657]">
                     Herdado automaticamente
                   </span>
@@ -781,14 +1485,13 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             {showYesterdayPanel && (
               <div className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
                 <MarkdownWithLinks
-                  content={data.yesterdayNote}
+                  content={dayState.yesterdayNote}
                   emptyText="Nenhuma anotação registrada ontem."
                 />
               </div>
             )}
           </div>
 
-          {/* Hoje (Markdown Editor + Preview + Save + Extracted Links) */}
           <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -797,7 +1500,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                 </h2>
                 {noteDirty && (
                   <span className="px-1.5 py-0.2 rounded bg-[#fff3cd] border border-[#ffe69c] text-[10px] font-bold text-[#7c5800]">
-                    Não salvo
+                    Auto-salvando...
                   </span>
                 )}
               </div>
@@ -832,15 +1535,10 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
 
                 <button
                   type="button"
-                  disabled={isSavingNote}
-                  onClick={() => handleSaveNote(false)}
+                  onClick={() => flushNoteSave(todayNote, true)}
                   className="h-7 px-2.5 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                 >
-                  {isSavingNote ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Save className="w-3.5 h-3.5" />
-                  )}
+                  <Save className="w-3.5 h-3.5" />
                   <span>Salvar</span>
                 </button>
               </div>
@@ -856,72 +1554,53 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             ) : (
               <textarea
                 value={todayNote}
-                onChange={(e) => {
-                  setTodayNote(e.target.value);
-                  setNoteDirty(true);
+                onChange={(e) => handleTodayNoteChange(e.target.value)}
+                onBlur={() => {
+                  if (todayNote !== lastSavedNoteRef.current) {
+                    flushNoteSave(todayNote, false);
+                  }
                 }}
                 onKeyDown={(e) => {
                   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
                     e.preventDefault();
-                    handleSaveNote(false);
+                    flushNoteSave(todayNote, true);
                   }
                 }}
-                placeholder="Escreva como foi o seu dia, estudos, trabalho, ideias... Use [[Nota]] ou [[YYYY-MM-DD]] para criar conexões!"
+                placeholder="Escreva como foi o seu dia, estudos, trabalho, ideias..."
                 rows={12}
                 className="w-full p-3 rounded-lg border border-[#c5d1c8] bg-white text-xs font-mono text-[#141f17] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#2d6a3e] resize-y"
               />
             )}
 
-            {/* Extracted [[Wikilinks]] & Backlinks */}
-            {(data.outgoingLinks.length > 0 || data.backlinks.length > 0) && (
-              <div className="pt-2 border-t border-[#e4ebe6] space-y-2">
-                {data.outgoingLinks.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="font-bold text-[#526657] flex items-center gap-1">
-                      <Link2 className="w-3 h-3 text-[#2d6a3e]" />
-                      Links neste dia:
-                    </span>
-                    {data.outgoingLinks.map((lnk) =>
-                      /^\d{4}-\d{2}-\d{2}$/.test(lnk.targetSlug) ? (
-                        <Link
-                          key={lnk.id}
-                          href={`/bujo/${lnk.targetSlug}`}
-                          className="px-2 py-0.5 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-semibold"
-                        >
-                          [[{lnk.targetRaw}]]
-                        </Link>
-                      ) : (
-                        <span
-                          key={lnk.id}
-                          className="px-2 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] text-[#141f17] font-semibold"
-                        >
-                          [[{lnk.targetRaw}]]
-                        </span>
-                      )
-                    )}
-                  </div>
-                )}
-
-                {data.backlinks.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="font-bold text-[#526657]">
-                      Citado por:
-                    </span>
-                    {data.backlinks.map((bl) => (
-                      <Link
-                        key={bl.id}
-                        href={
-                          bl.sourceType === "bujo_day"
-                            ? `/bujo/${bl.sourceId}`
-                            : "/bujo"
+            {dayState.backlinks.length > 0 && (
+              <div className="pt-2 border-t border-[#e4ebe6]">
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="font-bold text-[#526657]">
+                    Citado por:
+                  </span>
+                  {dayState.backlinks.map((bl) => (
+                    <Link
+                      key={bl.id}
+                      href={
+                        bl.sourceType === "bujo_day"
+                          ? `/bujo/${bl.sourceId}`
+                          : "/bujo"
+                      }
+                      onClick={(e) => {
+                        if (
+                          bl.sourceType === "bujo_day" &&
+                          isValidIsoDate(bl.sourceId)
+                        ) {
+                          e.preventDefault();
+                          navigateToDay(bl.sourceId);
                         }
-                        className="px-2 py-0.5 rounded bg-[#fff3cd] border border-[#ffe69c] text-[#7c5800] font-semibold"
-                      >
-                        {bl.sourceId}
-                      </Link>
-                    ))}
-                  </div>
-                )}
+                      }}
+                      className="px-2 py-0.5 rounded bg-[#fff3cd] border border-[#ffe69c] text-[#7c5800] font-semibold hover:underline"
+                    >
+                      {bl.sourceId}
+                    </Link>
+                  ))}
+                </div>
               </div>
             )}
           </div>

@@ -44,6 +44,15 @@ import {
 } from "@/lib/cashflow-engine";
 import { formatBRL, formatFullDate, formatShortDate } from "@/lib/format";
 import { TopNavbar } from "@/core/components/top-navbar";
+import { NavLink } from "@/core/components/nav-link";
+import {
+  computeCrossInsightsReport,
+  type CrossInsightsPayload,
+} from "@/core/hub/cross-insights";
+import {
+  CrossModuleDashboardTab,
+  HubRadarStrip,
+} from "./cross-insights-panel";
 import { LaunchModal } from "./launch-modal";
 import { DayDetailDrawer } from "./day-detail-drawer";
 import { SettingsAndRecurringModals } from "./settings-and-recurring-modals";
@@ -57,10 +66,12 @@ interface InsightsClientProps {
     recurringRules: RecurringRuleRecord[];
     recurringOccurrences: RecurringOccurrenceRecord[];
   };
+  initialCrossData?: CrossInsightsPayload;
 }
 
 type DashboardViewTab =
   | "overview"
+  | "cross"
   | "categories"
   | "heatmap"
   | "quarterly"
@@ -80,7 +91,10 @@ const TAG_PALETTE = [
 
 const WEEKDAY_LABELS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-export function InsightsClient({ initialData }: InsightsClientProps) {
+export function InsightsClient({
+  initialData,
+  initialCrossData,
+}: InsightsClientProps) {
   const {
     isHydrated,
     hydrateFromServer,
@@ -223,6 +237,34 @@ export function InsightsClient({ initialData }: InsightsClientProps) {
       ...projection.months[2].days,
     ],
     [projection.months]
+  );
+
+  const crossReport = useMemo(
+    () =>
+      computeCrossInsightsReport({
+        referenceToday: activeSettings.referenceToday,
+        dailySpendingTarget: activeSettings.dailySpendingTarget,
+        transactions: mergedTransactions,
+        recurringRules: isHydrated
+          ? recurringRules
+          : initialData.recurringRules,
+        payload: initialCrossData ?? {
+          sleeps: [],
+          exercises: [],
+          bujoDays: [],
+          bujoTasks: [],
+          notifications: [],
+        },
+      }),
+    [
+      activeSettings.referenceToday,
+      activeSettings.dailySpendingTarget,
+      mergedTransactions,
+      isHydrated,
+      recurringRules,
+      initialData.recurringRules,
+      initialCrossData,
+    ]
   );
 
   const selectedDayRow = selectedDayForDetail
@@ -905,13 +947,14 @@ export function InsightsClient({ initialData }: InsightsClientProps) {
         <div className="bg-white rounded-2xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
-              <Link
+              <NavLink
                 href="/financeiro"
+                icon={<ArrowLeft className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />}
+                spinnerClassName="w-3.5 h-3.5 animate-spin text-[#2d6a3e] shrink-0"
                 className="h-8 px-2.5 rounded-lg bg-[#eff3f0] border border-[#cfd8d2] hover:bg-[#dce6df] text-xs font-semibold text-[#141f17] flex items-center gap-1 transition-colors"
               >
-                <ArrowLeft className="w-3.5 h-3.5 text-[#2d6a3e]" />
                 <span>Planilha</span>
-              </Link>
+              </NavLink>
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-base font-extrabold text-[#141f17] tracking-tight">
@@ -951,7 +994,7 @@ export function InsightsClient({ initialData }: InsightsClientProps) {
             </div>
           </div>
 
-          {/* 5 Dashboard View Switcher Pills */}
+          {/* 6 Dashboard View Switcher Pills */}
           <div className="flex items-center gap-1 overflow-x-auto thin-scroll bg-[#eff3f0] p-1 rounded-xl border border-[#d5ded8]">
             {(
               [
@@ -959,6 +1002,11 @@ export function InsightsClient({ initialData }: InsightsClientProps) {
                   id: "overview",
                   label: "Visão Executiva (Bento)",
                   icon: Layers,
+                },
+                {
+                  id: "cross",
+                  label: `Hub 360° & Insights Cruzados (${crossReport.insights.length})`,
+                  icon: Sparkles,
                 },
                 {
                   id: "categories",
@@ -1875,7 +1923,26 @@ export function InsightsClient({ initialData }: InsightsClientProps) {
                 </div>
               </div>
             </div>
+
+            {/* Row D in Overview: Hub Radar uniting Finance + Samsung Health + BuJo + Notifications */}
+            <HubRadarStrip
+              report={crossReport}
+              onOpenHubTab={() => setActiveTab("cross")}
+            />
           </div>
+        )}
+
+        {/* ===================================================================== */}
+        {/* DASHBOARD SECTION 1B: HUB 360° & CORRELAÇÕES ENTRE MÓDULOS */}
+        {/* ===================================================================== */}
+        {activeTab === "cross" && (
+          <CrossModuleDashboardTab
+            report={crossReport}
+            dailyTarget={metrics.targetPerDay}
+            onSelectFinanceDate={(date) =>
+              setSelectedDayForDetail(date, "expense_daily")
+            }
+          />
         )}
 
         {/* ===================================================================== */}

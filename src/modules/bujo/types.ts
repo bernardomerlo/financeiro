@@ -1,5 +1,6 @@
 import type { FinanceDailySummary } from "@/modules/finance/summary";
 import type { HealthDailySummary } from "@/modules/health/summary";
+import type { LibraryDailyBookEntry } from "@/modules/library/summary";
 
 export type BujoTaskStatus = "todo" | "done" | "cancelled";
 export type BujoTaskSource = "daily" | "annual_log" | "goal";
@@ -79,6 +80,7 @@ export interface BujoDayViewData {
   reading: ResolvedHabitState;
   sleepRecords: BujoDaySleepItem[];
   exerciseRecords: BujoDayExerciseItem[];
+  readingRecords: LibraryDailyBookEntry[];
   financeSummary: FinanceDailySummary;
   annualCommitments: BujoTaskDTO[];
   rolledOverTasks: BujoTaskDTO[];

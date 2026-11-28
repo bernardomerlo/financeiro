@@ -2,10 +2,29 @@
 
 import React from "react";
 import Link from "next/link";
+import { useBujoNavigation } from "./bujo-navigation-context";
 
 interface MarkdownWithLinksProps {
   content: string;
   emptyText?: string;
+}
+
+function DateWikilink({ target, label }: { target: string; label: string }) {
+  const nav = useBujoNavigation();
+
+  return (
+    <Link
+      href={`/bujo/${target}`}
+      onClick={(e) => {
+        if (nav?.navigateToDay(target)) {
+          e.preventDefault();
+        }
+      }}
+      className="inline-flex items-center px-1.5 py-0.2 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-semibold hover:underline"
+    >
+      📅 {label}
+    </Link>
+  );
 }
 
 function renderInlineMarkdown(text: string): React.ReactNode[] {
@@ -39,24 +58,16 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
       const isDate = /^\d{4}-\d{2}-\d{2}$/.test(target);
 
       if (isDate) {
-        return (
-          <Link
-            key={idx}
-            href={`/bujo/${target}`}
-            className="inline-flex items-center px-1.5 py-0.2 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-semibold hover:underline"
-          >
-            📅 {label}
-          </Link>
-        );
+        return <DateWikilink key={idx} target={target} label={label} />;
       }
 
       return (
         <span
           key={idx}
           className="inline-flex items-center px-1.5 py-0.2 rounded bg-[#eff3f0] border border-[#cfd8d2] text-[#2d6a3e] font-semibold"
-          title={`Link: ${target}`}
+          title={`Referência: ${target}`}
         >
-          [[{label}]]
+          {label}
         </span>
       );
     }

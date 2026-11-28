@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
+import { NavigationProgress } from "@/core/components/navigation-progress";
 import "./globals.css";
 
 const inter = Inter({
@@ -34,6 +36,9 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={inter.variable}>
       <body className="font-sans tabular-nums antialiased selection:bg-[#2d5a3c] selection:text-white">
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         {children}
         <Toaster position="top-center" richColors closeButton />
       </body>

@@ -14,7 +14,9 @@ export const client = createClient({
 
 export const db = drizzle(client, { schema });
 
-let schemaReadyPromise: Promise<void> | null = null;
+const globalForSchema = globalThis as unknown as {
+  __hubSchemaReadyPromise?: Promise<void> | null;
+};
 
 async function ensureColumnsExist(
   tableName: string,
@@ -194,6 +196,37 @@ async function runSchemaMigration() {
       )`,
       `CREATE INDEX IF NOT EXISTS idx_bujo_entity_links_source ON bujo_entity_links(source_type, source_id)`,
       `CREATE INDEX IF NOT EXISTS idx_bujo_entity_links_target ON bujo_entity_links(target_slug)`,
+      `CREATE TABLE IF NOT EXISTS books (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        author TEXT NOT NULL DEFAULT '',
+        tags TEXT NOT NULL DEFAULT '[]',
+        total_pages INTEGER,
+        current_page INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'to_read',
+        published_date TEXT,
+        cover_url TEXT,
+        rating INTEGER,
+        notes_markdown TEXT NOT NULL DEFAULT '',
+        started_at TEXT,
+        finished_at TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS idx_books_status ON books(status)`,
+      `CREATE TABLE IF NOT EXISTS reading_logs (
+        id TEXT PRIMARY KEY,
+        book_id TEXT NOT NULL,
+        date TEXT NOT NULL,
+        event_type TEXT NOT NULL DEFAULT 'progress',
+        page_number INTEGER,
+        pages_read_delta INTEGER NOT NULL DEFAULT 0,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS idx_reading_logs_book ON reading_logs(book_id, date)`,
+      `CREATE INDEX IF NOT EXISTS idx_reading_logs_date ON reading_logs(date)`,
     ],
     "write"
   );
@@ -244,11 +277,11 @@ async function runSchemaMigration() {
 }
 
 export async function ensureSchema() {
-  if (!schemaReadyPromise) {
-    schemaReadyPromise = runSchemaMigration().catch((err) => {
-      schemaReadyPromise = null;
+  if (!globalForSchema.__hubSchemaReadyPromise) {
+    globalForSchema.__hubSchemaReadyPromise = runSchemaMigration().catch((err) => {
+      globalForSchema.__hubSchemaReadyPromise = null;
       throw err;
     });
   }
-  return schemaReadyPromise;
+  return globalForSchema.__hubSchemaReadyPromise;
 }

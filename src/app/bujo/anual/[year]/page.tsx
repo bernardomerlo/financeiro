@@ -1,6 +1,6 @@
 import React from "react";
 import { redirect } from "next/navigation";
-import { fetchInitialCashflowData } from "@/app/actions";
+import { getTodayIsoDate } from "@/lib/cashflow-engine";
 import { getBujoAnnualViewData } from "@/modules/bujo/queries";
 import { BujoShell } from "@/modules/bujo/components/bujo-shell";
 import { BujoAnnualView } from "@/modules/bujo/components/bujo-annual-view";
@@ -14,21 +14,24 @@ export default async function BujoSpecificAnnualPage({
 }) {
   const { year } = await params;
   const yearNum = Number(year);
-  if (!/^\d{4}$/.test(year) || !Number.isFinite(yearNum) || yearNum < 2000 || yearNum > 2100) {
+  if (
+    !/^\d{4}$/.test(year) ||
+    !Number.isFinite(yearNum) ||
+    yearNum < 2000 ||
+    yearNum > 2100
+  ) {
     redirect("/bujo/anual");
   }
 
-  const [cashflowData, annualData] = await Promise.all([
-    fetchInitialCashflowData(),
-    getBujoAnnualViewData(yearNum),
-  ]);
+  const todayIso = getTodayIsoDate(
+    new Date(),
+    process.env.APP_TIMEZONE || undefined
+  );
+  const annualData = await getBujoAnnualViewData(yearNum);
 
   return (
-    <BujoShell initialCashflowData={cashflowData} activeYear={yearNum}>
-      <BujoAnnualView
-        data={annualData}
-        todayIso={cashflowData.settings.referenceToday}
-      />
+    <BujoShell todayIso={todayIso} activeYear={yearNum}>
+      <BujoAnnualView data={annualData} todayIso={todayIso} />
     </BujoShell>
   );
 }

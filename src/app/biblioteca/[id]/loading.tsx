@@ -1,0 +1,25 @@
+import React from "react";
+import { Loader2 } from "lucide-react";
+
+export default function BookDetailLoading() {
+  return (
+    <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
+      <div className="h-11 bg-white border-b border-[#d8e0da] px-3 flex items-center justify-between">
+        <div className="h-6 w-60 rounded-lg bg-[#eff3f0] animate-pulse" />
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[11px] font-bold text-[#1b5e20]">
+          <Loader2 className="w-3 h-3 animate-spin" />
+          <span>Carregando livro...</span>
+        </div>
+        <div className="h-6 w-28 rounded-lg bg-[#eff3f0] animate-pulse hidden sm:block" />
+      </div>
+
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 py-4 space-y-3">
+        <div className="h-44 bg-white rounded-xl border border-[#cfd8d2] animate-pulse" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+          <div className="lg:col-span-5 h-80 bg-white rounded-xl border border-[#cfd8d2] animate-pulse" />
+          <div className="lg:col-span-7 h-80 bg-white rounded-xl border border-[#cfd8d2] animate-pulse" />
+        </div>
+      </main>
+    </div>
+  );
+}

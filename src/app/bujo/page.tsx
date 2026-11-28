@@ -1,6 +1,6 @@
 import React from "react";
 import { redirect } from "next/navigation";
-import { fetchInitialCashflowData } from "@/app/actions";
+import { getTodayIsoDate } from "@/lib/cashflow-engine";
 import { getBujoDayViewData } from "@/modules/bujo/queries";
 import { isValidIsoDate } from "@/modules/bujo/bujo-utils";
 import { BujoShell } from "@/modules/bujo/components/bujo-shell";
@@ -14,8 +14,10 @@ export default async function BujoTodayPage({
   searchParams: Promise<{ date?: string }>;
 }) {
   const sp = await searchParams;
-  const cashflowData = await fetchInitialCashflowData();
-  const todayIso = cashflowData.settings.referenceToday;
+  const todayIso = getTodayIsoDate(
+    new Date(),
+    process.env.APP_TIMEZONE || undefined
+  );
 
   if (sp.date && isValidIsoDate(sp.date) && sp.date !== todayIso) {
     redirect(`/bujo/${sp.date}`);
@@ -24,7 +26,7 @@ export default async function BujoTodayPage({
   const dayData = await getBujoDayViewData(todayIso);
 
   return (
-    <BujoShell initialCashflowData={cashflowData} activeDate={todayIso}>
+    <BujoShell todayIso={todayIso} activeDate={todayIso}>
       <BujoDayView data={dayData} todayIso={todayIso} />
     </BujoShell>
   );

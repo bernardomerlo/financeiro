@@ -1,14 +1,15 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   Ban,
   CalendarPlus,
   Check,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Loader2,
   Plus,
   Target,
   Trash2,
@@ -21,7 +22,15 @@ import {
   deleteBujoTaskAction,
   toggleBujoTaskStatusAction,
 } from "@/modules/bujo/actions";
-import type { BujoAnnualHeatmapDay, BujoAnnualViewData } from "../types";
+import { useSerializedMutationQueue } from "@/modules/bujo/use-mutation-queue";
+import { NavLink } from "@/core/components/nav-link";
+import type {
+  BujoAnnualHeatmapDay,
+  BujoAnnualMonthSection,
+  BujoAnnualViewData,
+  BujoTaskDTO,
+  BujoTaskStatus,
+} from "../types";
 
 interface BujoAnnualViewProps {
   data: BujoAnnualViewData;
@@ -44,8 +53,45 @@ function getHeatmapSquareColor(day: BujoAnnualHeatmapDay): string {
   return "#ebedf0";
 }
 
+function updateTaskListStatus(
+  list: BujoTaskDTO[],
+  targetId: string,
+  status: BujoTaskStatus,
+  completedAt: string | null
+): BujoTaskDTO[] {
+  return list.map((item) => {
+    if (item.id === targetId) {
+      return { ...item, status, completedAt };
+    }
+    if (item.subtasks.some((s) => s.id === targetId)) {
+      return {
+        ...item,
+        subtasks: item.subtasks.map((s) =>
+          s.id === targetId ? { ...s, status, completedAt } : s
+        ),
+      };
+    }
+    return item;
+  });
+}
+
+function removeTaskFromList(list: BujoTaskDTO[], targetId: string): BujoTaskDTO[] {
+  return list
+    .filter((item) => item.id !== targetId)
+    .map((item) => ({
+      ...item,
+      subtasks: item.subtasks.filter((s) => s.id !== targetId),
+    }));
+}
+
 export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
-  const router = useRouter();
+  const { enqueue, isSyncing } = useSerializedMutationQueue();
+
+  const [goals, setGoals] = useState<BujoTaskDTO[]>(data.goals);
+  const [monthlySections, setMonthlySections] = useState<
+    BujoAnnualMonthSection[]
+  >(data.monthlySections);
+
   const [newGoalTitle, setNewGoalTitle] = useState("");
   const [newCommitmentDate, setNewCommitmentDate] = useState(todayIso);
   const [newCommitmentTitle, setNewCommitmentTitle] = useState("");
@@ -53,7 +99,11 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
     null
   );
 
-  // Build 53-week columns aligned Sunday..Saturday for the Heatmap
+  useEffect(() => {
+    setGoals(data.goals);
+    setMonthlySections(data.monthlySections);
+  }, [data.year, data.goals, data.monthlySections]);
+
   const heatmapWeeks = useMemo(() => {
     if (data.heatmapDays.length === 0) return [];
     const firstWeekday = data.heatmapDays[0].weekday;
@@ -71,92 +121,245 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
     return weeks;
   }, [data.heatmapDays]);
 
-  async function handleAddGoal(e: React.FormEvent) {
+  function handleAddGoal(e: React.FormEvent) {
     e.preventDefault();
     const cleaned = newGoalTitle.trim();
     if (!cleaned) return;
-    try {
-      await createBujoTaskAction({
-        year: data.year,
-        title: cleaned,
-        source: "goal",
-      });
-      setNewGoalTitle("");
-      router.refresh();
-    } catch {
-      toast.error("Erro ao adicionar objetivo anual.");
-    }
+
+    const id = `btask_${crypto.randomUUID()}`;
+    const nowIso = new Date().toISOString();
+    const sortOrder = Date.now();
+    const newGoal: BujoTaskDTO = {
+      id,
+      date: null,
+      year: data.year,
+      month: null,
+      parentId: null,
+      title: cleaned,
+      url: null,
+      status: "todo",
+      source: "goal",
+      sortOrder,
+      completedAt: null,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      subtasks: [],
+    };
+
+    setNewGoalTitle("");
+    setGoals((prev) => [...prev, newGoal]);
+
+    enqueue({
+      run: () =>
+        createBujoTaskAction({
+          id,
+          year: data.year,
+          title: cleaned,
+          source: "goal",
+          sortOrder,
+        }),
+      rollback: () => setGoals((prev) => prev.filter((g) => g.id !== id)),
+      errorMessage: "Erro ao adicionar objetivo anual",
+    });
   }
 
-  async function handleAddCommitment(e: React.FormEvent) {
+  function handleAddCommitment(e: React.FormEvent) {
     e.preventDefault();
     const cleaned = newCommitmentTitle.trim();
     if (!cleaned || !newCommitmentDate) return;
-    try {
-      await createBujoTaskAction({
-        date: newCommitmentDate,
-        year: Number(newCommitmentDate.slice(0, 4)),
-        month: Number(newCommitmentDate.slice(5, 7)),
-        title: cleaned,
-        source: "annual_log",
-      });
-      setNewCommitmentTitle("");
-      toast.success(
-        `Compromisso agendado para ${formatShortDate(newCommitmentDate)}.`
+
+    const targetYear = Number(newCommitmentDate.slice(0, 4));
+    const targetMonth = Number(newCommitmentDate.slice(5, 7));
+    const id = `btask_${crypto.randomUUID()}`;
+    const nowIso = new Date().toISOString();
+    const sortOrder = Date.now();
+
+    const newItem: BujoTaskDTO = {
+      id,
+      date: newCommitmentDate,
+      year: targetYear,
+      month: targetMonth,
+      parentId: null,
+      title: cleaned,
+      url: null,
+      status: "todo",
+      source: "annual_log",
+      sortOrder,
+      completedAt: null,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      subtasks: [],
+    };
+
+    setNewCommitmentTitle("");
+    if (targetYear === data.year) {
+      setMonthlySections((prev) =>
+        prev.map((sec) =>
+          sec.monthNumber === targetMonth
+            ? { ...sec, commitments: [...sec.commitments, newItem] }
+            : sec
+        )
       );
-      router.refresh();
-    } catch {
-      toast.error("Erro ao adicionar compromisso.");
+    } else {
+      toast.success(
+        `Compromisso agendado para ${formatShortDate(newCommitmentDate)} (${targetYear}).`
+      );
     }
+
+    enqueue({
+      run: () =>
+        createBujoTaskAction({
+          id,
+          date: newCommitmentDate,
+          year: targetYear,
+          month: targetMonth,
+          title: cleaned,
+          source: "annual_log",
+          sortOrder,
+        }),
+      rollback: () =>
+        setMonthlySections((prev) =>
+          prev.map((sec) =>
+            sec.monthNumber === targetMonth
+              ? {
+                  ...sec,
+                  commitments: sec.commitments.filter((c) => c.id !== id),
+                }
+              : sec
+          )
+        ),
+      errorMessage: "Erro ao agendar compromisso",
+    });
   }
 
-  async function handleToggle(id: string, nextStatus: "todo" | "done" | "cancelled") {
-    try {
-      await toggleBujoTaskStatusAction({ id, status: nextStatus });
-      router.refresh();
-    } catch {
-      toast.error("Erro ao atualizar status.");
+  function handleToggle(
+    task: BujoTaskDTO,
+    nextStatus: BujoTaskStatus,
+    scope: "goal" | "commitment"
+  ) {
+    const prevStatus = task.status;
+    const prevCompletedAt = task.completedAt;
+    const nextCompletedAt =
+      nextStatus === "done" ? new Date().toISOString() : null;
+
+    if (scope === "goal") {
+      setGoals((prev) =>
+        updateTaskListStatus(prev, task.id, nextStatus, nextCompletedAt)
+      );
+    } else {
+      setMonthlySections((prev) =>
+        prev.map((sec) => ({
+          ...sec,
+          commitments: updateTaskListStatus(
+            sec.commitments,
+            task.id,
+            nextStatus,
+            nextCompletedAt
+          ),
+        }))
+      );
     }
+
+    enqueue({
+      run: () => toggleBujoTaskStatusAction({ id: task.id, status: nextStatus }),
+      rollback: () => {
+        if (scope === "goal") {
+          setGoals((prev) =>
+            updateTaskListStatus(prev, task.id, prevStatus, prevCompletedAt)
+          );
+        } else {
+          setMonthlySections((prev) =>
+            prev.map((sec) => ({
+              ...sec,
+              commitments: updateTaskListStatus(
+                sec.commitments,
+                task.id,
+                prevStatus,
+                prevCompletedAt
+              ),
+            }))
+          );
+        }
+      },
+      errorMessage: "Erro ao atualizar status",
+    });
   }
 
-  async function handleDelete(id: string) {
-    try {
-      await deleteBujoTaskAction(id);
-      router.refresh();
-    } catch {
-      toast.error("Erro ao excluir item.");
+  function handleDelete(id: string, scope: "goal" | "commitment") {
+    const prevGoals = goals;
+    const prevSections = monthlySections;
+
+    if (scope === "goal") {
+      setGoals((prev) => removeTaskFromList(prev, id));
+    } else {
+      setMonthlySections((prev) =>
+        prev.map((sec) => ({
+          ...sec,
+          commitments: removeTaskFromList(sec.commitments, id),
+        }))
+      );
     }
+
+    enqueue({
+      run: () => deleteBujoTaskAction(id),
+      rollback: () => {
+        setGoals(prevGoals);
+        setMonthlySections(prevSections);
+      },
+      errorMessage: "Erro ao excluir item",
+    });
   }
 
-  const completedGoalsCount = data.goals.filter(
-    (g) => g.status === "done"
-  ).length;
+  const completedGoalsCount = goals.filter((g) => g.status === "done").length;
 
   return (
     <div className="space-y-3">
       {/* Year Header */}
       <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Link
+          <NavLink
             href={`/bujo/anual/${data.year - 1}`}
+            icon={<ChevronLeft className="w-4 h-4" />}
+            spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e]"
             className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </Link>
+            title={`Ano anterior (${data.year - 1})`}
+          />
           <div>
-            <h1 className="text-base font-extrabold text-[#141f17]">
-              Log Anual {data.year}
-            </h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-base font-extrabold text-[#141f17]">
+                Log Anual {data.year}
+              </h1>
+              <span
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                  isSyncing
+                    ? "bg-[#fff3cd] text-[#7c5800]"
+                    : "bg-[#eff3f0] text-[#526657]"
+                }`}
+              >
+                {isSyncing ? (
+                  <>
+                    <Loader2 className="w-2.5 h-2.5 animate-spin" />
+                    <span>Sincronizando</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-2.5 h-2.5 text-[#2d6a3e]" />
+                    <span>Salvo</span>
+                  </>
+                )}
+              </span>
+            </div>
             <p className="text-[11px] text-[#526657]">
               Objetivos anuais, Heatmap de hábitos & sono e compromissos mensais
             </p>
           </div>
-          <Link
+          <NavLink
             href={`/bujo/anual/${data.year + 1}`}
+            icon={<ChevronRight className="w-4 h-4" />}
+            spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e]"
             className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </Link>
+            title={`Próximo ano (${data.year + 1})`}
+          />
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
@@ -170,7 +373,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
         </div>
       </div>
 
-      {/* Annual Heatmap (exact match to Log Anual.md heatmap-calendar!) */}
+      {/* Annual Heatmap */}
       <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -246,7 +449,6 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
 
       {/* Objetivos Anuais + Log Mensal */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        {/* Objetivos Anuais */}
         <div className="lg:col-span-5 bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5 h-fit">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
@@ -254,7 +456,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
               <span>Objetivos Anuais</span>
             </h2>
             <span className="text-[11px] font-bold text-[#2d6a3e]">
-              {completedGoalsCount}/{data.goals.length}
+              {completedGoalsCount}/{goals.length}
             </span>
           </div>
 
@@ -277,12 +479,12 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
           </form>
 
           <div className="space-y-1.5">
-            {data.goals.length === 0 ? (
+            {goals.length === 0 ? (
               <div className="text-xs text-[#526657] py-4 text-center">
                 Nenhum objetivo cadastrado para {data.year}.
               </div>
             ) : (
-              data.goals.map((goal) => {
+              goals.map((goal) => {
                 const done = goal.status === "done";
                 return (
                   <div
@@ -293,7 +495,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                       <button
                         type="button"
                         onClick={() =>
-                          handleToggle(goal.id, done ? "todo" : "done")
+                          handleToggle(goal, done ? "todo" : "done", "goal")
                         }
                         className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 cursor-pointer ${
                           done
@@ -315,7 +517,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleDelete(goal.id)}
+                      onClick={() => handleDelete(goal.id, "goal")}
                       className="p-1 text-[#526657] hover:text-[#9e1c1c] cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -327,7 +529,6 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
           </div>
         </div>
 
-        {/* Log Mensal (Compromissos Futuros por Mês) */}
         <div className="lg:col-span-7 bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
@@ -350,7 +551,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
               type="text"
               value={newCommitmentTitle}
               onChange={(e) => setNewCommitmentTitle(e.target.value)}
-              placeholder="Ex.: ENADE - [[Tópicos Especiais II]]..."
+              placeholder="Ex.: ENADE - Tópicos Especiais II..."
               className="sm:col-span-6 h-8 px-2.5 rounded-lg border border-[#c5d1c8] text-xs"
             />
             <button
@@ -363,7 +564,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
           </form>
 
           <div className="space-y-2.5">
-            {data.monthlySections.map((sec) => (
+            {monthlySections.map((sec) => (
               <div
                 key={sec.monthNumber}
                 className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] space-y-1.5"
@@ -399,7 +600,11 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                               <button
                                 type="button"
                                 onClick={() =>
-                                  handleToggle(item.id, done ? "todo" : "done")
+                                  handleToggle(
+                                    item,
+                                    done ? "todo" : "done",
+                                    "commitment"
+                                  )
                                 }
                                 className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 cursor-pointer ${
                                   done
@@ -433,8 +638,9 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                                 type="button"
                                 onClick={() =>
                                   handleToggle(
-                                    item.id,
-                                    cancelled ? "todo" : "cancelled"
+                                    item,
+                                    cancelled ? "todo" : "cancelled",
+                                    "commitment"
                                   )
                                 }
                                 className="p-0.5 text-[#526657] hover:text-[#7c5800] cursor-pointer"
@@ -444,7 +650,9 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                               </button>
                               <button
                                 type="button"
-                                onClick={() => handleDelete(item.id)}
+                                onClick={() =>
+                                  handleDelete(item.id, "commitment")
+                                }
                                 className="p-0.5 text-[#526657] hover:text-[#9e1c1c] cursor-pointer"
                                 title="Excluir"
                               >
@@ -464,8 +672,9 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                                     type="button"
                                     onClick={() =>
                                       handleToggle(
-                                        sub.id,
-                                        sub.status === "done" ? "todo" : "done"
+                                        sub,
+                                        sub.status === "done" ? "todo" : "done",
+                                        "commitment"
                                       )
                                     }
                                     className={`w-3 h-3 rounded border flex items-center justify-center shrink-0 cursor-pointer ${

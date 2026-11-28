@@ -1,6 +1,6 @@
 import React from "react";
 import { redirect } from "next/navigation";
-import { fetchInitialCashflowData } from "@/app/actions";
+import { getTodayIsoDate } from "@/lib/cashflow-engine";
 import { getBujoMonthViewData } from "@/modules/bujo/queries";
 import { isValidYearMonth } from "@/modules/bujo/bujo-utils";
 import { BujoShell } from "@/modules/bujo/components/bujo-shell";
@@ -18,17 +18,15 @@ export default async function BujoSpecificMonthPage({
     redirect("/bujo/mes");
   }
 
-  const [cashflowData, monthData] = await Promise.all([
-    fetchInitialCashflowData(),
-    getBujoMonthViewData(yearMonth),
-  ]);
+  const todayIso = getTodayIsoDate(
+    new Date(),
+    process.env.APP_TIMEZONE || undefined
+  );
+  const monthData = await getBujoMonthViewData(yearMonth);
 
   return (
-    <BujoShell initialCashflowData={cashflowData} activeYearMonth={yearMonth}>
-      <BujoMonthView
-        data={monthData}
-        todayIso={cashflowData.settings.referenceToday}
-      />
+    <BujoShell todayIso={todayIso} activeYearMonth={yearMonth}>
+      <BujoMonthView data={monthData} todayIso={todayIso} />
     </BujoShell>
   );
 }

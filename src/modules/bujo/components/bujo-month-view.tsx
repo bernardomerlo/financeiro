@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   Activity,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Loader2,
@@ -16,6 +16,8 @@ import { formatBRL, formatShortDate } from "@/lib/format";
 import { formatDurationHoursMinutes } from "@/modules/health/health-sync";
 import { saveBujoMonthConsiderationsAction } from "@/modules/bujo/actions";
 import { WEEKDAY_NAMES_PT } from "@/modules/bujo/bujo-utils";
+import { useSerializedMutationQueue } from "@/modules/bujo/use-mutation-queue";
+import { NavLink } from "@/core/components/nav-link";
 import type { BujoMonthViewData } from "../types";
 
 interface BujoMonthViewProps {
@@ -87,7 +89,6 @@ function SleepSvgChart({
         </div>
       ) : (
         <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-44 overflow-visible">
-          {/* Ideal green band */}
           <rect
             x={padL}
             y={idealTop}
@@ -95,7 +96,6 @@ function SleepSvgChart({
             height={Math.max(2, idealBottom - idealTop)}
             fill="rgba(45, 106, 62, 0.12)"
           />
-          {/* Horizontal grid lines */}
           {[minY, Math.round((minY + maxY) / 2), maxY].map((tick) => (
             <g key={tick}>
               <line
@@ -148,31 +148,68 @@ function SleepSvgChart({
 }
 
 export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
-  const router = useRouter();
+  const { enqueue, isSyncing } = useSerializedMutationQueue();
   const [considerations, setConsiderations] = useState(
     data.considerationsMarkdown
   );
-  const [isSaving, setIsSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const lastSavedRef = useRef(data.considerationsMarkdown);
+  const debounceRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setConsiderations(data.considerationsMarkdown);
+    lastSavedRef.current = data.considerationsMarkdown;
+    setDirty(false);
+    if (debounceRef.current) {
+      window.clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+  }, [data.yearMonth, data.considerationsMarkdown]);
 
   const dayByDate = useMemo(
     () => new Map(data.days.map((d) => [d.date, d])),
     [data.days]
   );
 
-  async function handleSaveConsiderations() {
-    setIsSaving(true);
-    try {
-      await saveBujoMonthConsiderationsAction({
-        yearMonth: data.yearMonth,
-        considerationsMarkdown: considerations,
-      });
-      toast.success("Considerações do mês salvas.");
-      router.refresh();
-    } catch {
-      toast.error("Erro ao salvar considerações mensais.");
-    } finally {
-      setIsSaving(false);
+  function flushConsiderations(textToSave: string, showToast = false) {
+    if (debounceRef.current) {
+      window.clearTimeout(debounceRef.current);
+      debounceRef.current = null;
     }
+    if (textToSave === lastSavedRef.current) {
+      setDirty(false);
+      return;
+    }
+
+    const prevSaved = lastSavedRef.current;
+    setDirty(false);
+    enqueue({
+      run: () =>
+        saveBujoMonthConsiderationsAction({
+          yearMonth: data.yearMonth,
+          considerationsMarkdown: textToSave,
+        }),
+      onSuccess: () => {
+        lastSavedRef.current = textToSave;
+        if (showToast) toast.success("Considerações do mês salvas.");
+      },
+      rollback: () => {
+        lastSavedRef.current = prevSaved;
+        setDirty(true);
+      },
+      errorMessage: "Erro ao salvar considerações do mês",
+    });
+  }
+
+  function handleChangeConsiderations(nextText: string) {
+    setConsiderations(nextText);
+    setDirty(nextText !== lastSavedRef.current);
+    if (debounceRef.current) {
+      window.clearTimeout(debounceRef.current);
+    }
+    debounceRef.current = window.setTimeout(() => {
+      flushConsiderations(nextText, false);
+    }, 650);
   }
 
   return (
@@ -180,29 +217,53 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
       {/* Month Header */}
       <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Link
+          <NavLink
             href={`/bujo/mes/${data.prevYearMonth}`}
+            icon={<ChevronLeft className="w-4 h-4" />}
+            spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e]"
             className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </Link>
+            title={`Mês anterior (${data.prevYearMonth})`}
+          />
           <div>
-            <h1 className="text-base font-extrabold text-[#141f17]">
-              {data.monthName} de {data.year}
-            </h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-base font-extrabold text-[#141f17]">
+                {data.monthName} de {data.year}
+              </h1>
+              <span
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                  isSyncing || dirty
+                    ? "bg-[#fff3cd] text-[#7c5800]"
+                    : "bg-[#eff3f0] text-[#526657]"
+                }`}
+              >
+                {isSyncing ? (
+                  <>
+                    <Loader2 className="w-2.5 h-2.5 animate-spin" />
+                    <span>Salvando</span>
+                  </>
+                ) : dirty ? (
+                  <span>Digitando...</span>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-2.5 h-2.5 text-[#2d6a3e]" />
+                    <span>Salvo</span>
+                  </>
+                )}
+              </span>
+            </div>
             <p className="text-[11px] text-[#526657]">
               Agregação automática de tarefas, sono, hábitos e gastos do mês
             </p>
           </div>
-          <Link
+          <NavLink
             href={`/bujo/mes/${data.nextYearMonth}`}
+            icon={<ChevronRight className="w-4 h-4" />}
+            spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e]"
             className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </Link>
+            title={`Próximo mês (${data.nextYearMonth})`}
+          />
         </div>
 
-        {/* Monthly Stats Pills */}
         <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
           <span className="px-2.5 py-1 rounded-lg bg-[#eff3f0] border border-[#d5ded8] font-semibold">
             Sono médio:{" "}
@@ -213,20 +274,20 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
             </strong>
           </span>
           <span className="px-2.5 py-1 rounded-lg bg-[#eff3f0] border border-[#d5ded8] font-semibold">
-            Score médio:{" "}
-            <strong>{data.stats.avgSleepScore ?? "--"}</strong>
+            Score médio: <strong>{data.stats.avgSleepScore ?? "--"}</strong>
           </span>
           <span className="px-2.5 py-1 rounded-lg bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-bold">
             💪 {data.stats.gymDays} • 🚴 {data.stats.cardioDays} • 💊{" "}
             {data.stats.vitaminDays} • 📖 {data.stats.readingDays}
           </span>
           <span className="px-2.5 py-1 rounded-lg bg-[#eff3f0] border border-[#d5ded8] font-semibold">
-            Diário Mês: <strong>{formatBRL(data.stats.totalDailySpent)}</strong>
+            Diário Mês:{" "}
+            <strong>{formatBRL(data.stats.totalDailySpent)}</strong>
           </span>
         </div>
       </div>
 
-      {/* Calendar Grid (exact match to Novembro.md dataviewjs!) */}
+      {/* Calendar Grid */}
       <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2">
         <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
           Calendário do Mês & Compromissos Pendentes
@@ -311,7 +372,7 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
         </div>
       </div>
 
-      {/* Sleep Charts (exact match to Novembro.md charts!) */}
+      {/* Sleep Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <SleepSvgChart
           title="Horas de Sono"
@@ -352,21 +413,21 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
             </h2>
             <button
               type="button"
-              disabled={isSaving}
-              onClick={handleSaveConsiderations}
+              onClick={() => flushConsiderations(considerations, true)}
               className="h-7 px-2.5 rounded-lg bg-[#2d6a3e] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
             >
-              {isSaving ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Save className="w-3.5 h-3.5" />
-              )}
+              <Save className="w-3.5 h-3.5" />
               <span>Salvar</span>
             </button>
           </div>
           <textarea
             value={considerations}
-            onChange={(e) => setConsiderations(e.target.value)}
+            onChange={(e) => handleChangeConsiderations(e.target.value)}
+            onBlur={() => {
+              if (considerations !== lastSavedRef.current) {
+                flushConsiderations(considerations, false);
+              }
+            }}
             rows={4}
             placeholder="Resumo e considerações gerais do mês..."
             className="w-full p-2.5 rounded-lg border border-[#c5d1c8] text-xs text-[#141f17] focus:outline-none focus:ring-2 focus:ring-[#2d6a3e]"
@@ -421,7 +482,7 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
         </div>
       </div>
 
-      {/* Consolidated Daily Table (exact match to Novembro.md dataview table!) */}
+      {/* Consolidated Daily Table */}
       <div className="bg-white rounded-xl border border-[#cfd8d2] shadow-2xs overflow-hidden">
         <div className="px-3.5 py-2.5 border-b border-[#e4ebe6] flex items-center justify-between">
           <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">

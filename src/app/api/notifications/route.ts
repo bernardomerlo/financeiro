@@ -351,6 +351,19 @@ export async function GET(request: NextRequest) {
     const statusFilter = sp.get("status");
     const typeFilter = sp.get("type");
     const dateFilter = sp.get("date");
+    const countOnly = sp.get("countOnly") === "1";
+
+    if (countOnly) {
+      const targetStatus =
+        statusFilter && statusFilter !== "all" ? statusFilter : "pending";
+      const countRes = await client.execute({
+        sql: `SELECT COUNT(*) as total FROM mobile_notifications WHERE status = ? AND detected_type != 'ignored'`,
+        args: [targetStatus],
+      });
+      const count = Number(countRes.rows[0]?.total ?? 0);
+      return NextResponse.json({ ok: true, count });
+    }
+
     const limitParam = Math.min(
       200,
       Math.max(1, Number(sp.get("limit") || "50") || 50)

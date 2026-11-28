@@ -14,6 +14,7 @@ import {
   Footprints,
   HeartPulse,
   LayoutGrid,
+  Library,
   Moon,
   Pill,
   Sparkles,
@@ -35,7 +36,17 @@ import { formatDurationHoursMinutes } from "@/modules/health/health-sync";
 import type { MobileNotificationRecord } from "@/app/actions";
 import type { HealthDashboardData } from "@/modules/health/actions";
 import type { BujoDayViewData } from "@/modules/bujo/types";
+import type { LibraryDashboardData } from "@/modules/library/types";
 import { TopNavbar } from "@/core/components/top-navbar";
+
+interface HubReadingBookPreview {
+  id: string;
+  title: string;
+  author: string;
+  currentPage: number;
+  totalPages: number | null;
+  progressPct: number;
+}
 
 interface HubOverviewClientProps {
   initialCashflowData: {
@@ -48,6 +59,8 @@ interface HubOverviewClientProps {
   initialNotifications: MobileNotificationRecord[];
   initialHealthData: HealthDashboardData;
   initialTodayBujo: BujoDayViewData;
+  initialLibrarySummary?: LibraryDashboardData["summary"];
+  initialReadingBooks?: HubReadingBookPreview[];
 }
 
 export function HubOverviewClient({
@@ -55,6 +68,8 @@ export function HubOverviewClient({
   initialNotifications,
   initialHealthData,
   initialTodayBujo,
+  initialLibrarySummary,
+  initialReadingBooks = [],
 }: HubOverviewClientProps) {
   const {
     isHydrated,
@@ -339,7 +354,7 @@ export function HubOverviewClient({
         </div>
 
         {/* Modules Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
           {/* MODULE 1: BULLET JOURNAL */}
           <div className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs flex flex-col justify-between space-y-4">
             <div className="space-y-3">
@@ -533,6 +548,75 @@ export function HubOverviewClient({
                 className="flex-1 h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center justify-center gap-1.5"
               >
                 <span>Abrir Painel de Saúde</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* MODULE 4: BIBLIOTECA */}
+          <div className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs flex flex-col justify-between space-y-4">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#fff3cd] border border-[#ffe69c] text-[#7c5800] flex items-center justify-center">
+                    <Library className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-extrabold text-[#141f17]">
+                      Biblioteca
+                    </h2>
+                    <p className="text-[11px] text-[#526657]">
+                      Livros, Progresso & Resumos
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {initialLibrarySummary ? (
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
+                      <div className="text-[10px] text-[#526657]">Acervo / Lidos</div>
+                      <div className="text-xs font-extrabold text-[#141f17] tabular-nums">
+                        {initialLibrarySummary.totalBooks} /{" "}
+                        {initialLibrarySummary.finishedCount}
+                      </div>
+                    </div>
+                    <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
+                      <div className="text-[10px] text-[#526657]">Páginas Ano</div>
+                      <div className="text-xs font-extrabold text-[#141f17] tabular-nums">
+                        {initialLibrarySummary.pagesReadCurrentYear}
+                      </div>
+                    </div>
+                  </div>
+                  {initialReadingBooks[0] && (
+                    <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-[11px]">
+                      <div className="font-bold text-[#141f17] truncate">
+                        Lendo: {initialReadingBooks[0].title}
+                      </div>
+                      <div className="text-[#526657] text-[10px] tabular-nums">
+                        {initialReadingBooks[0].currentPage}
+                        {initialReadingBooks[0].totalPages
+                          ? ` / ${initialReadingBooks[0].totalPages} pág.`
+                          : " pág."}{" "}
+                        ({initialReadingBooks[0].progressPct}%)
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs text-[#526657]">
+                  Estante e logs de leitura conectados ao BuJo.
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 pt-2 border-t border-[#e4ebe6]">
+              <Link
+                href="/biblioteca"
+                className="flex-1 h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center justify-center gap-1.5"
+              >
+                <span>Abrir Biblioteca</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

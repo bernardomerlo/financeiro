@@ -3,6 +3,7 @@ import { db, ensureSchema } from "@/db";
 import { healthExercises, healthSleeps } from "@/modules/health/schema";
 import { getHealthDailySummaryMap } from "@/modules/health/summary";
 import { getFinanceDailySummaryMap } from "@/modules/finance/summary";
+import { getLibraryDailySummaryMap } from "@/modules/library/summary";
 import { bujoDays, bujoEntityLinks, bujoMonths, bujoTasks } from "./schema";
 import {
   buildMonthCalendarGrid,
@@ -45,6 +46,7 @@ export async function getBujoDayViewData(
     linkRows,
     healthSummaryMap,
     financeSummaryMap,
+    librarySummaryMap,
   ] = await Promise.all([
     db
       .select()
@@ -89,6 +91,7 @@ export async function getBujoDayViewData(
       ),
     getHealthDailySummaryMap(date, date),
     getFinanceDailySummaryMap(date, date),
+    getLibraryDailySummaryMap(date, date),
   ]);
 
   const currentDay = dayRows.find((d) => d.date === date);
@@ -103,6 +106,7 @@ export async function getBujoDayViewData(
     : previousDay?.todayNote ?? "";
 
   const healthSummary = healthSummaryMap.get(date);
+  const librarySummary = librarySummaryMap.get(date);
   const financeSummary = financeSummaryMap.get(date) ?? {
     date,
     dailySpent: 0,
@@ -166,7 +170,10 @@ export async function getBujoDayViewData(
       healthSummary?.didCardio ?? false
     ),
     vitamin: Boolean(currentDay?.vitamin),
-    reading: resolveHabitBoolean(currentDay?.readingOverride, false),
+    reading: resolveHabitBoolean(
+      currentDay?.readingOverride,
+      librarySummary?.didRead ?? false
+    ),
     sleepRecords: sleepRows.map((s) => ({
       uid: s.uid,
       startTime: s.startTime,
@@ -187,6 +194,7 @@ export async function getBujoDayViewData(
       notes: e.notes ?? null,
       isManualOverride: Boolean(e.isManualOverride),
     })),
+    readingRecords: librarySummary?.entries ?? [],
     financeSummary,
     annualCommitments,
     rolledOverTasks,
@@ -212,6 +220,7 @@ export async function getBujoMonthViewData(
     taskRows,
     healthSummaryMap,
     financeSummaryMap,
+    librarySummaryMap,
   ] = await Promise.all([
     db
       .select()
@@ -237,6 +246,7 @@ export async function getBujoMonthViewData(
       .orderBy(asc(bujoTasks.date), asc(bujoTasks.sortOrder), asc(bujoTasks.createdAt)),
     getHealthDailySummaryMap(startDate, endDate),
     getFinanceDailySummaryMap(startDate, endDate),
+    getLibraryDailySummaryMap(startDate, endDate),
   ]);
 
   const dayMap = new Map(dayRows.map((d) => [d.date, d]));
@@ -270,6 +280,7 @@ export async function getBujoMonthViewData(
     const bujoDay = dayMap.get(date);
     const health = healthSummaryMap.get(date);
     const finance = financeSummaryMap.get(date);
+    const library = librarySummaryMap.get(date);
 
     const resolvedSleep = resolveSleepState(bujoDay, health);
     const gym = resolveHabitBoolean(
@@ -281,7 +292,10 @@ export async function getBujoMonthViewData(
       health?.didCardio ?? false
     ).value;
     const vitamin = Boolean(bujoDay?.vitamin);
-    const reading = resolveHabitBoolean(bujoDay?.readingOverride, false).value;
+    const reading = resolveHabitBoolean(
+      bujoDay?.readingOverride,
+      library?.didRead ?? false
+    ).value;
 
     const dailySpent = finance?.dailySpent ?? 0;
     const fixedOut = finance?.fixedOut ?? 0;
@@ -359,7 +373,7 @@ export async function getBujoAnnualViewData(
   const startDate = `${year}-01-01`;
   const endDate = `${year}-12-31`;
 
-  const [dayRows, taskRows, healthSummaryMap, financeSummaryMap] =
+  const [dayRows, taskRows, healthSummaryMap, financeSummaryMap, librarySummaryMap] =
     await Promise.all([
       db
         .select()
@@ -372,6 +386,7 @@ export async function getBujoAnnualViewData(
         .orderBy(asc(bujoTasks.date), asc(bujoTasks.sortOrder), asc(bujoTasks.createdAt)),
       getHealthDailySummaryMap(startDate, endDate),
       getFinanceDailySummaryMap(startDate, endDate),
+      getLibraryDailySummaryMap(startDate, endDate),
     ]);
 
   const dayMap = new Map(dayRows.map((d) => [d.date, d]));
@@ -399,6 +414,7 @@ export async function getBujoAnnualViewData(
       const bujoDay = dayMap.get(date);
       const health = healthSummaryMap.get(date);
       const finance = financeSummaryMap.get(date);
+      const library = librarySummaryMap.get(date);
 
       const resolvedSleep = resolveSleepState(bujoDay, health);
       const didGym = resolveHabitBoolean(
@@ -412,7 +428,7 @@ export async function getBujoAnnualViewData(
       const didVitamin = Boolean(bujoDay?.vitamin);
       const didReading = resolveHabitBoolean(
         bujoDay?.readingOverride,
-        false
+        library?.didRead ?? false
       ).value;
       const { color, intensity } = computeHeatmapColorAndIntensity(
         resolvedSleep.score

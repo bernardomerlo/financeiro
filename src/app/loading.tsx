@@ -1,26 +1,34 @@
 import React from "react";
+import { Loader2 } from "lucide-react";
 
 export default function Loading() {
   return (
-    <div className="h-dvh flex flex-col bg-[#f6f9f7] p-4 gap-3 overflow-hidden">
-      <div className="h-12 bg-white rounded-lg border border-[#dce4df] animate-pulse" />
-      <div className="h-14 grid grid-cols-3 gap-3">
-        <div className="bg-white rounded-lg border border-[#dce4df] animate-pulse" />
-        <div className="bg-white rounded-lg border border-[#dce4df] animate-pulse" />
-        <div className="bg-white rounded-lg border border-[#dce4df] animate-pulse" />
+    <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
+      <div className="h-11 bg-white border-b border-[#d8e0da] px-3 flex items-center justify-between">
+        <div className="h-6 w-64 rounded-lg bg-[#eff3f0] animate-pulse" />
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[11px] font-bold text-[#1b5e20]">
+          <Loader2 className="w-3 h-3 animate-spin" />
+          <span>Carregando Hub Pessoal...</span>
+        </div>
+        <div className="h-6 w-32 rounded-lg bg-[#eff3f0] animate-pulse hidden sm:block" />
       </div>
-      <div className="flex-1 bg-white rounded-xl border border-[#dce4df] grid grid-cols-3 divide-x divide-[#dce4df] overflow-hidden">
-        {[0, 1, 2].map((col) => (
-          <div key={col} className="p-3 space-y-2">
-            <div className="h-6 bg-[#edf2ee] rounded animate-pulse" />
-            <div className="space-y-1.5">
-              {Array.from({ length: 16 }).map((_, idx) => (
-                <div key={idx} className="h-4 bg-[#f2f6f3] rounded animate-pulse" />
-              ))}
+
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 py-4 space-y-3">
+        <div className="h-20 bg-white rounded-xl border border-[#cfd8d2] p-3 animate-pulse" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {[0, 1, 2].map((col) => (
+            <div
+              key={col}
+              className="h-64 bg-white rounded-xl border border-[#cfd8d2] p-4 space-y-3 animate-pulse"
+            >
+              <div className="h-5 w-1/2 bg-[#e8f0ea] rounded" />
+              <div className="h-4 w-3/4 bg-[#eff3f0] rounded" />
+              <div className="h-28 bg-[#f4f6f4] rounded-lg" />
+              <div className="h-8 bg-[#eff3f0] rounded-lg" />
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      </main>
     </div>
   );
 }

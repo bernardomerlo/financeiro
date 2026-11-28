@@ -1,9 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
-import { client, db, ensureSchema } from "@/db";
-import { bujoDays, bujoEntityLinks, bujoMonths, bujoTasks } from "./schema";
+import { client, ensureSchema } from "@/db";
 import { extractWikilinks } from "./bujo-utils";
 import type { BujoTaskSource, BujoTaskStatus } from "./types";
 
@@ -19,34 +17,6 @@ function revalidateBujoRoutes(date?: string | null) {
   }
 }
 
-async function syncEntityLinksForSource(
-  sourceType: string,
-  sourceId: string,
-  markdownText: string
-) {
-  const now = new Date().toISOString();
-  await db
-    .delete(bujoEntityLinks)
-    .where(
-      and(
-        eq(bujoEntityLinks.sourceType, sourceType),
-        eq(bujoEntityLinks.sourceId, sourceId)
-      )
-    );
-
-  const links = extractWikilinks(markdownText);
-  for (const link of links) {
-    await db.insert(bujoEntityLinks).values({
-      id: `lnk_${crypto.randomUUID()}`,
-      sourceType,
-      sourceId,
-      targetRaw: link.targetRaw,
-      targetSlug: link.targetSlug,
-      createdAt: now,
-    });
-  }
-}
-
 export async function saveBujoDayNoteAction(input: {
   date: string;
   todayNote: string;
@@ -54,39 +24,50 @@ export async function saveBujoDayNoteAction(input: {
 }) {
   await ensureSchema();
   const now = new Date().toISOString();
+  const links = extractWikilinks(input.todayNote);
 
-  const existing = await db
-    .select()
-    .from(bujoDays)
-    .where(eq(bujoDays.date, input.date))
-    .limit(1);
-
-  if (existing[0]) {
-    await client.execute({
-      sql: `UPDATE bujo_days
-            SET today_note = ?,
-                yesterday_note = COALESCE(?, yesterday_note),
-                updated_at = ?
-            WHERE date = ?`,
+  const statements: Array<{
+    sql: string;
+    args: Array<string | number | null>;
+  }> = [
+    {
+      sql: `INSERT INTO bujo_days (
+              date, yesterday_note, today_note, vitamin, created_at, updated_at
+            ) VALUES (?, ?, ?, 0, ?, ?)
+            ON CONFLICT(date) DO UPDATE SET
+              today_note = excluded.today_note,
+              yesterday_note = COALESCE(excluded.yesterday_note, bujo_days.yesterday_note),
+              updated_at = excluded.updated_at`,
       args: [
-        input.todayNote,
-        input.yesterdayNote !== undefined ? input.yesterdayNote : null,
-        now,
         input.date,
+        input.yesterdayNote !== undefined ? input.yesterdayNote : null,
+        input.todayNote,
+        now,
+        now,
       ],
-    });
-  } else {
-    await db.insert(bujoDays).values({
-      date: input.date,
-      yesterdayNote: input.yesterdayNote ?? null,
-      todayNote: input.todayNote,
-      vitamin: 0,
-      createdAt: now,
-      updatedAt: now,
+    },
+    {
+      sql: `DELETE FROM bujo_entity_links WHERE source_type = 'bujo_day' AND source_id = ?`,
+      args: [input.date],
+    },
+  ];
+
+  for (const link of links) {
+    statements.push({
+      sql: `INSERT INTO bujo_entity_links (
+              id, source_type, source_id, target_raw, target_slug, created_at
+            ) VALUES (?, 'bujo_day', ?, ?, ?, ?)`,
+      args: [
+        `lnk_${crypto.randomUUID()}`,
+        input.date,
+        link.targetRaw,
+        link.targetSlug,
+        now,
+      ],
     });
   }
 
-  await syncEntityLinksForSource("bujo_day", input.date, input.todayNote);
+  await client.batch(statements, "write");
   revalidateBujoRoutes(input.date);
   return { ok: true };
 }
@@ -103,83 +84,55 @@ export async function updateBujoDayHabitsAction(input: {
   await ensureSchema();
   const now = new Date().toISOString();
 
-  const existing = await db
-    .select()
-    .from(bujoDays)
-    .where(eq(bujoDays.date, input.date))
-    .limit(1);
-
-  const current = existing[0];
-  const nextGym =
-    input.gymOverride !== undefined
-      ? input.gymOverride
-      : (current?.gymOverride ?? null);
-  const nextCardio =
-    input.cardioOverride !== undefined
-      ? input.cardioOverride
-      : (current?.cardioOverride ?? null);
-  const nextVitamin =
-    input.vitamin !== undefined
-      ? input.vitamin
-        ? 1
-        : 0
-      : (current?.vitamin ?? 0);
-  const nextReading =
-    input.readingOverride !== undefined
-      ? input.readingOverride
-      : (current?.readingOverride ?? null);
-  const nextSleepMin =
-    input.sleepMinutesOverride !== undefined
-      ? input.sleepMinutesOverride
-      : (current?.sleepMinutesOverride ?? null);
-  const nextSleepScore =
-    input.sleepScoreOverride !== undefined
-      ? input.sleepScoreOverride
-      : (current?.sleepScoreOverride ?? null);
-
-  if (current) {
-    await client.execute({
-      sql: `UPDATE bujo_days
-            SET gym_override = ?,
-                cardio_override = ?,
-                vitamin = ?,
-                reading_override = ?,
-                sleep_minutes_override = ?,
-                sleep_score_override = ?,
-                updated_at = ?
-            WHERE date = ?`,
-      args: [
-        nextGym,
-        nextCardio,
-        nextVitamin,
-        nextReading,
-        nextSleepMin,
-        nextSleepScore,
-        now,
-        input.date,
-      ],
-    });
-  } else {
-    await db.insert(bujoDays).values({
-      date: input.date,
-      yesterdayNote: null,
-      todayNote: "",
-      gymOverride: nextGym,
-      cardioOverride: nextCardio,
-      vitamin: nextVitamin,
-      readingOverride: nextReading,
-      sleepMinutesOverride: nextSleepMin,
-      sleepScoreOverride: nextSleepScore,
-      createdAt: now,
-      updatedAt: now,
-    });
+  const updateSetParts: string[] = ["updated_at = excluded.updated_at"];
+  if (input.gymOverride !== undefined) {
+    updateSetParts.push("gym_override = excluded.gym_override");
   }
+  if (input.cardioOverride !== undefined) {
+    updateSetParts.push("cardio_override = excluded.cardio_override");
+  }
+  if (input.vitamin !== undefined) {
+    updateSetParts.push("vitamin = excluded.vitamin");
+  }
+  if (input.readingOverride !== undefined) {
+    updateSetParts.push("reading_override = excluded.reading_override");
+  }
+  if (input.sleepMinutesOverride !== undefined) {
+    updateSetParts.push(
+      "sleep_minutes_override = excluded.sleep_minutes_override"
+    );
+  }
+  if (input.sleepScoreOverride !== undefined) {
+    updateSetParts.push("sleep_score_override = excluded.sleep_score_override");
+  }
+
+  await client.execute({
+    sql: `INSERT INTO bujo_days (
+            date, yesterday_note, today_note,
+            gym_override, cardio_override, vitamin, reading_override,
+            sleep_minutes_override, sleep_score_override,
+            created_at, updated_at
+          ) VALUES (?, NULL, '', ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(date) DO UPDATE SET ${updateSetParts.join(", ")}`,
+    args: [
+      input.date,
+      input.gymOverride ?? null,
+      input.cardioOverride ?? null,
+      input.vitamin ? 1 : 0,
+      input.readingOverride ?? null,
+      input.sleepMinutesOverride ?? null,
+      input.sleepScoreOverride ?? null,
+      now,
+      now,
+    ],
+  });
 
   revalidateBujoRoutes(input.date);
   return { ok: true };
 }
 
 export async function createBujoTaskAction(input: {
+  id?: string;
   date?: string | null;
   year?: number;
   month?: number | null;
@@ -187,6 +140,7 @@ export async function createBujoTaskAction(input: {
   title: string;
   url?: string | null;
   source?: BujoTaskSource;
+  sortOrder?: number;
 }) {
   await ensureSchema();
   const cleanTitle = input.title.trim();
@@ -202,37 +156,55 @@ export async function createBujoTaskAction(input: {
   const resolvedMonth =
     input.month ?? (dateStr ? Number(dateStr.slice(5, 7)) : null);
 
-  const id = `btask_${crypto.randomUUID()}`;
-  await db.insert(bujoTasks).values({
-    id,
-    date: dateStr,
-    year: resolvedYear,
-    month: resolvedMonth,
-    parentId: input.parentId ?? null,
-    title: cleanTitle,
-    url: input.url?.trim() || null,
-    status: "todo",
-    source: input.source ?? "daily",
-    sortOrder: Date.now(),
-    completedAt: null,
-    createdAt: now,
-    updatedAt: now,
-  });
+  const id =
+    input.id && input.id.startsWith("btask_")
+      ? input.id
+      : `btask_${crypto.randomUUID()}`;
+  const sortOrder = input.sortOrder ?? Date.now();
+  const taskSource: BujoTaskSource = input.source ?? "daily";
 
-  if (dateStr) {
-    const links = extractWikilinks(cleanTitle);
-    for (const link of links) {
-      await db.insert(bujoEntityLinks).values({
-        id: `lnk_${crypto.randomUUID()}`,
-        sourceType: "bujo_day",
-        sourceId: dateStr,
-        targetRaw: link.targetRaw,
-        targetSlug: link.targetSlug,
-        createdAt: now,
-      });
-    }
+  const statements: Array<{
+    sql: string;
+    args: Array<string | number | null>;
+  }> = [
+    {
+      sql: `INSERT INTO bujo_tasks (
+              id, date, year, month, parent_id, title, url, status, source,
+              sort_order, completed_at, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'todo', ?, ?, NULL, ?, ?)`,
+      args: [
+        id,
+        dateStr,
+        resolvedYear,
+        resolvedMonth,
+        input.parentId ?? null,
+        cleanTitle,
+        input.url?.trim() || null,
+        taskSource,
+        sortOrder,
+        now,
+        now,
+      ],
+    },
+  ];
+
+  const links = extractWikilinks(cleanTitle);
+  for (const link of links) {
+    statements.push({
+      sql: `INSERT INTO bujo_entity_links (
+              id, source_type, source_id, target_raw, target_slug, created_at
+            ) VALUES (?, 'bujo_task', ?, ?, ?, ?)`,
+      args: [
+        `lnk_${crypto.randomUUID()}`,
+        id,
+        link.targetRaw,
+        link.targetSlug,
+        now,
+      ],
+    });
   }
 
+  await client.batch(statements, "write");
   revalidateBujoRoutes(dateStr);
   return { ok: true, id };
 }
@@ -243,19 +215,22 @@ export async function toggleBujoTaskStatusAction(input: {
 }) {
   await ensureSchema();
   const now = new Date().toISOString();
-  const existing = await db
-    .select()
-    .from(bujoTasks)
-    .where(eq(bujoTasks.id, input.id))
-    .limit(1);
-
   const completedAt = input.status === "done" ? now : null;
-  await client.execute({
-    sql: `UPDATE bujo_tasks SET status = ?, completed_at = ?, updated_at = ? WHERE id = ?`,
+
+  const res = await client.execute({
+    sql: `UPDATE bujo_tasks
+          SET status = ?, completed_at = ?, updated_at = ?
+          WHERE id = ?
+          RETURNING date`,
     args: [input.status, completedAt, now, input.id],
   });
 
-  revalidateBujoRoutes(existing[0]?.date);
+  if (res.rows.length === 0) {
+    throw new Error("Tarefa não encontrada no banco.");
+  }
+
+  const rowDate = res.rows[0]?.date ? String(res.rows[0].date) : null;
+  revalidateBujoRoutes(rowDate);
   return { ok: true };
 }
 
@@ -272,36 +247,55 @@ export async function updateBujoTaskAction(input: {
   }
 
   const now = new Date().toISOString();
-  const existing = await db
-    .select()
-    .from(bujoTasks)
-    .where(eq(bujoTasks.id, input.id))
-    .limit(1);
+  const nextDate = input.date;
+  const hasNewDate = nextDate !== undefined;
+  const nextMonth = hasNewDate
+    ? nextDate
+      ? Number(nextDate.slice(5, 7))
+      : null
+    : null;
+  const nextYear = hasNewDate
+    ? nextDate
+      ? Number(nextDate.slice(0, 4))
+      : new Date().getFullYear()
+    : null;
 
-  const nextDate =
-    input.date !== undefined ? input.date : (existing[0]?.date ?? null);
-  const nextMonth = nextDate ? Number(nextDate.slice(5, 7)) : existing[0]?.month ?? null;
-  const nextYear = nextDate ? Number(nextDate.slice(0, 4)) : existing[0]?.year ?? new Date().getFullYear();
+  const res = hasNewDate
+    ? await client.execute({
+        sql: `UPDATE bujo_tasks
+              SET title = ?, date = ?, month = ?, year = ?,
+                  url = COALESCE(?, url), updated_at = ?
+              WHERE id = ?
+              RETURNING date`,
+        args: [
+          cleanTitle,
+          nextDate ?? null,
+          nextMonth,
+          nextYear,
+          input.url !== undefined ? input.url?.trim() || null : null,
+          now,
+          input.id,
+        ],
+      })
+    : await client.execute({
+        sql: `UPDATE bujo_tasks
+              SET title = ?, url = COALESCE(?, url), updated_at = ?
+              WHERE id = ?
+              RETURNING date`,
+        args: [
+          cleanTitle,
+          input.url !== undefined ? input.url?.trim() || null : null,
+          now,
+          input.id,
+        ],
+      });
 
-  await client.execute({
-    sql: `UPDATE bujo_tasks
-          SET title = ?, date = ?, month = ?, year = ?, url = ?, updated_at = ?
-          WHERE id = ?`,
-    args: [
-      cleanTitle,
-      nextDate,
-      nextMonth,
-      nextYear,
-      input.url !== undefined ? input.url?.trim() || null : (existing[0]?.url ?? null),
-      now,
-      input.id,
-    ],
-  });
-
-  revalidateBujoRoutes(existing[0]?.date);
-  if (nextDate && nextDate !== existing[0]?.date) {
-    revalidateBujoRoutes(nextDate);
+  if (res.rows.length === 0) {
+    throw new Error("Tarefa não encontrada no banco.");
   }
+
+  const rowDate = res.rows[0]?.date ? String(res.rows[0].date) : null;
+  revalidateBujoRoutes(rowDate);
   return { ok: true };
 }
 
@@ -311,39 +305,56 @@ export async function migrateBujoTaskToDateAction(input: {
 }) {
   await ensureSchema();
   const now = new Date().toISOString();
-  const existing = await db
-    .select()
-    .from(bujoTasks)
-    .where(eq(bujoTasks.id, input.id))
-    .limit(1);
-
   const targetYear = Number(input.targetDate.slice(0, 4));
   const targetMonth = Number(input.targetDate.slice(5, 7));
 
-  await client.execute({
+  const res = await client.execute({
     sql: `UPDATE bujo_tasks
           SET date = ?, year = ?, month = ?, updated_at = ?
-          WHERE id = ? OR parent_id = ?`,
-    args: [input.targetDate, targetYear, targetMonth, now, input.id, input.id],
+          WHERE id = ? OR parent_id = ?
+          RETURNING date`,
+    args: [
+      input.targetDate,
+      targetYear,
+      targetMonth,
+      now,
+      input.id,
+      input.id,
+    ],
   });
 
-  revalidateBujoRoutes(existing[0]?.date);
+  if (res.rows.length === 0) {
+    throw new Error("Tarefa não encontrada para migração.");
+  }
+
   revalidateBujoRoutes(input.targetDate);
   return { ok: true };
 }
 
 export async function deleteBujoTaskAction(id: string) {
   await ensureSchema();
-  const existing = await db
-    .select()
-    .from(bujoTasks)
-    .where(eq(bujoTasks.id, id))
-    .limit(1);
+  const results = await client.batch(
+    [
+      {
+        sql: `DELETE FROM bujo_entity_links WHERE source_type = 'bujo_task' AND source_id IN (SELECT id FROM bujo_tasks WHERE id = ? OR parent_id = ?)`,
+        args: [id, id],
+      },
+      {
+        sql: `DELETE FROM bujo_tasks WHERE parent_id = ?`,
+        args: [id],
+      },
+      {
+        sql: `DELETE FROM bujo_tasks WHERE id = ? RETURNING date`,
+        args: [id],
+      },
+    ],
+    "write"
+  );
 
-  await db.delete(bujoTasks).where(eq(bujoTasks.parentId, id));
-  await db.delete(bujoTasks).where(eq(bujoTasks.id, id));
-
-  revalidateBujoRoutes(existing[0]?.date);
+  const deletedDate = results[2]?.rows?.[0]?.date
+    ? String(results[2].rows[0].date)
+    : null;
+  revalidateBujoRoutes(deletedDate);
   return { ok: true };
 }
 
