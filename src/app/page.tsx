@@ -8,6 +8,10 @@ import { fetchHealthDashboardDataAction } from "@/modules/health/actions";
 import { getBujoDayViewData } from "@/modules/bujo/queries";
 import { getLibraryDashboardData } from "@/modules/library/queries";
 import { getKnowledgeDashboardData } from "@/modules/knowledge/queries";
+import {
+  getNoteContextLabel,
+  isTicketOpenStatus,
+} from "@/modules/knowledge/knowledge-spaces";
 import { HubOverviewClient } from "@/core/hub/hub-overview-client";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +38,26 @@ export default async function HubHomePage() {
     getKnowledgeDashboardData(),
   ]);
 
+  const openTicketsPreview = knowledgeData.notes
+    .filter(
+      (n) => n.noteType === "ticket" && isTicketOpenStatus(n.properties.status)
+    )
+    .slice(0, 4)
+    .map((t) => ({
+      id: t.id,
+      slug: t.slug,
+      title: t.title,
+      status: t.properties.status || "todo",
+      systemLabel:
+        t.properties.systemRef?.[0]?.label ??
+        getNoteContextLabel({
+          category: t.category,
+          folderPath: t.folderPath,
+          noteType: t.noteType,
+          properties: t.properties,
+        }),
+    }));
+
   return (
     <HubOverviewClient
       initialCashflowData={cashflowData}
@@ -53,6 +77,7 @@ export default async function HubHomePage() {
           progressPct: b.progressPct,
         }))}
       initialKnowledgeStats={knowledgeData.stats}
+      initialOpenTickets={openTicketsPreview}
     />
   );
 }

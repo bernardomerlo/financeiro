@@ -1,0 +1,580 @@
+"use client";
+
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  ChevronDown,
+  ChevronRight,
+  Cpu,
+  FileText,
+  Folder,
+  FolderOpen,
+  GitBranch,
+  GraduationCap,
+  Home,
+  Kanban,
+  Layers,
+  Network,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Pin,
+  Plus,
+  Search,
+  Ticket,
+  UserCheck,
+  Workflow,
+  X,
+} from "lucide-react";
+import { TopNavbar } from "@/core/components/top-navbar";
+import { NavLink } from "@/core/components/nav-link";
+import {
+  isTicketOpenStatus,
+  resolveNoteSpace,
+} from "@/modules/knowledge/knowledge-spaces";
+import { buildKnowledgeFolderTree } from "@/modules/knowledge/knowledge-utils";
+import {
+  TICKET_STAGES,
+  normalizeTicketStage,
+  type TicketStage,
+} from "@/modules/knowledge/ticket-lifecycle";
+import type {
+  KnowledgeTreeFolder,
+  NoteSummaryDTO,
+  NoteType,
+} from "@/modules/knowledge/types";
+import { NewNoteModal } from "./new-note-modal";
+
+interface KnowledgeWorkspaceContextValue {
+  notes: NoteSummaryDTO[];
+  sidebarCollapsed: boolean;
+  setSidebarCollapsed: (v: boolean) => void;
+  mobileSidebarOpen: boolean;
+  setMobileSidebarOpen: (v: boolean) => void;
+  openNewNote: (opts?: {
+    folderPath?: string;
+    mode?: "note" | "ticket";
+    ticketStage?: TicketStage;
+  }) => void;
+  upsertLocalNote: (note: NoteSummaryDTO) => void;
+}
+
+const KnowledgeWorkspaceContext =
+  createContext<KnowledgeWorkspaceContextValue | null>(null);
+
+export function useKnowledgeWorkspace() {
+  return useContext(KnowledgeWorkspaceContext);
+}
+
+function getNoteIcon(note: NoteSummaryDTO) {
+  if (note.noteType === "ticket") {
+    const st = normalizeTicketStage(note.properties.status);
+    return (
+      <span
+        className="w-2.5 h-2.5 rounded-full shrink-0"
+        style={{ backgroundColor: TICKET_STAGES[st].color }}
+        title={`Chamado (${TICKET_STAGES[st].shortLabel})`}
+      />
+    );
+  }
+  if (note.noteType === "system") {
+    return <GitBranch className="w-3.5 h-3.5 text-emerald-700 shrink-0" />;
+  }
+  if (note.noteType === "contact") {
+    return <UserCheck className="w-3.5 h-3.5 text-purple-700 shrink-0" />;
+  }
+  if (note.noteType === "tech") {
+    return <Cpu className="w-3.5 h-3.5 text-indigo-700 shrink-0" />;
+  }
+  if (note.noteType === "course") {
+    return <GraduationCap className="w-3.5 h-3.5 text-sky-700 shrink-0" />;
+  }
+  if (note.noteType === "kanban") {
+    return <Kanban className="w-3.5 h-3.5 text-pink-700 shrink-0" />;
+  }
+  if (note.noteType === "canvas") {
+    return <Workflow className="w-3.5 h-3.5 text-cyan-700 shrink-0" />;
+  }
+  return <FileText className="w-3.5 h-3.5 text-[#526657] shrink-0" />;
+}
+
+function countFolderMetrics(folder: KnowledgeTreeFolder): {
+  total: number;
+  openTickets: number;
+} {
+  let total = folder.notes.length;
+  let openTickets = folder.notes.filter(
+    (n) => n.noteType === "ticket" && isTicketOpenStatus(n.properties.status)
+  ).length;
+  for (const child of folder.children) {
+    const sub = countFolderMetrics(child);
+    total += sub.total;
+    openTickets += sub.openTickets;
+  }
+  return { total, openTickets };
+}
+
+function FolderTreeBranch({
+  folder,
+  depth,
+  activeSlug,
+  expandedFolders,
+  toggleFolder,
+  forceExpand,
+  onCreateInside,
+  onNavigate,
+}: {
+  folder: KnowledgeTreeFolder;
+  depth: number;
+  activeSlug: string | null;
+  expandedFolders: Record<string, boolean>;
+  toggleFolder: (path: string) => void;
+  forceExpand: boolean;
+  onCreateInside: (folderPath: string) => void;
+  onNavigate?: () => void;
+}) {
+  const isExpanded = forceExpand || Boolean(expandedFolders[folder.path]);
+  const metrics = useMemo(() => countFolderMetrics(folder), [folder]);
+
+  return (
+    <div>
+      <div
+        className="group flex items-center justify-between gap-1 rounded-lg hover:bg-[#eff3f0] pr-1 py-1 text-xs"
+        style={{ paddingLeft: `${depth * 12 + 4}px` }}
+      >
+        <button
+          type="button"
+          onClick={() => toggleFolder(folder.path)}
+          className="flex items-center gap-1.5 min-w-0 flex-1 text-left cursor-pointer"
+        >
+          {isExpanded ? (
+            <ChevronDown className="w-3.5 h-3.5 text-[#526657] shrink-0" />
+          ) : (
+            <ChevronRight className="w-3.5 h-3.5 text-[#526657] shrink-0" />
+          )}
+          {isExpanded ? (
+            <FolderOpen className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+          ) : (
+            <Folder className="w-3.5 h-3.5 text-[#526657] shrink-0" />
+          )}
+          <span className="font-bold text-[#141f17] truncate">
+            {folder.name}
+          </span>
+        </button>
+
+        <div className="flex items-center gap-1 shrink-0">
+          {metrics.openTickets > 0 && (
+            <span
+              className="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 text-[9.5px] font-extrabold tabular-nums"
+              title={`${metrics.openTickets} chamado(s) aberto(s)`}
+            >
+              {metrics.openTickets}
+            </span>
+          )}
+          <span className="text-[10px] text-[#7c8e81] tabular-nums group-hover:hidden">
+            {metrics.total}
+          </span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onCreateInside(folder.path);
+            }}
+            title={`Nova nota em ${folder.name}`}
+            className="hidden group-hover:flex w-5 h-5 rounded hover:bg-white text-[#2d6a3e] items-center justify-center cursor-pointer"
+          >
+            <Plus className="w-3 h-3" />
+          </button>
+        </div>
+      </div>
+
+      {isExpanded && (
+        <div className="space-y-0.5 mt-0.5">
+          {folder.children.map((child) => (
+            <FolderTreeBranch
+              key={child.path}
+              folder={child}
+              depth={depth + 1}
+              activeSlug={activeSlug}
+              expandedFolders={expandedFolders}
+              toggleFolder={toggleFolder}
+              forceExpand={forceExpand}
+              onCreateInside={onCreateInside}
+              onNavigate={onNavigate}
+            />
+          ))}
+
+          {folder.notes.map((n) => {
+            const isActive = activeSlug === n.slug;
+            return (
+              <NavLink
+                key={n.id}
+                href={`/notas/${n.slug}`}
+                onClick={onNavigate}
+                className={`flex items-center justify-between gap-1.5 rounded-lg py-1 pr-2 text-xs transition-colors ${
+                  isActive
+                    ? "bg-[#e8f5e9] text-[#1b5e20] font-extrabold border border-[#a5d6a7]"
+                    : "text-[#37473b] hover:bg-white"
+                }`}
+                style={{ paddingLeft: `${(depth + 1) * 12 + 12}px` }}
+              >
+                <span className="flex items-center gap-1.5 min-w-0 flex-1">
+                  {getNoteIcon(n)}
+                  <span className="truncate">{n.title}</span>
+                </span>
+                {n.isPinned && (
+                  <Pin className="w-2.5 h-2.5 text-amber-600 shrink-0" />
+                )}
+              </NavLink>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function KnowledgeWorkspaceShell({
+  initialNotes,
+  children,
+}: {
+  initialNotes: NoteSummaryDTO[];
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [notes, setNotes] = useState<NoteSummaryDTO[]>(initialNotes);
+
+  useEffect(() => {
+    setNotes(initialNotes);
+  }, [initialNotes]);
+
+  const activeSlug = useMemo(() => {
+    if (!pathname.startsWith("/notas/")) return null;
+    const raw = pathname.slice("/notas/".length);
+    return decodeURIComponent(raw);
+  }, [pathname]);
+
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [treeFilter, setTreeFilter] = useState("");
+  const [quickMode, setQuickMode] = useState<"all" | "pinned" | "open_tickets">(
+    "all"
+  );
+  const [expandedFolders, setExpandedFolders] = useState<
+    Record<string, boolean>
+  >({
+    Empresas: true,
+    "Empresas/SEFAZ": true,
+    "Empresas/SEFAZ/Alpha": true,
+    Projetos: true,
+  });
+
+  // Modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<"note" | "ticket">("note");
+  const [modalFolderPath, setModalFolderPath] = useState("");
+  const [modalTicketStage, setModalTicketStage] = useState<TicketStage>("todo");
+
+  // Auto-expand ancestor folders of the active note
+  useEffect(() => {
+    if (!activeSlug) return;
+    const activeNote = notes.find((n) => n.slug === activeSlug);
+    if (!activeNote) return;
+    const parts = activeNote.folderPath
+      .split(/[\\/]/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    if (parts.length === 0) return;
+
+    setExpandedFolders((prev) => {
+      const next = { ...prev };
+      let acc = "";
+      let changed = false;
+      for (const seg of parts) {
+        acc = acc ? `${acc}/${seg}` : seg;
+        if (!next[acc]) {
+          next[acc] = true;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [activeSlug, notes]);
+
+  const filteredTreeNotes = useMemo(() => {
+    const q = treeFilter.trim().toLowerCase();
+    return notes.filter((n) => {
+      if (quickMode === "pinned" && !n.isPinned) return false;
+      if (
+        quickMode === "open_tickets" &&
+        !(n.noteType === "ticket" && isTicketOpenStatus(n.properties.status))
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        n.title.toLowerCase().includes(q) ||
+        n.folderPath.toLowerCase().includes(q) ||
+        n.tags.some((t) => t.toLowerCase().includes(q))
+      );
+    });
+  }, [notes, treeFilter, quickMode]);
+
+  const folderTree = useMemo(
+    () => buildKnowledgeFolderTree(filteredTreeNotes),
+    [filteredTreeNotes]
+  );
+
+  const toggleFolder = (path: string) => {
+    setExpandedFolders((prev) => ({ ...prev, [path]: !prev[path] }));
+  };
+
+  const openNewNote = (opts?: {
+    folderPath?: string;
+    mode?: "note" | "ticket";
+    ticketStage?: TicketStage;
+  }) => {
+    setModalFolderPath(opts?.folderPath ?? "");
+    setModalMode(opts?.mode ?? "note");
+    setModalTicketStage(opts?.ticketStage ?? "todo");
+    setModalOpen(true);
+  };
+
+  const upsertLocalNote = (note: NoteSummaryDTO) => {
+    setNotes((prev) => {
+      const exists = prev.some((n) => n.id === note.id);
+      if (exists) return prev.map((n) => (n.id === note.id ? note : n));
+      return [note, ...prev];
+    });
+  };
+
+  const defaultSpaceForModal = useMemo(() => {
+    if (!modalFolderPath) return "projects";
+    const top = modalFolderPath.split(/[\\/]/)[0] || "";
+    return resolveNoteSpace(top, "general" as NoteType);
+  }, [modalFolderPath]);
+
+  const sidebarContent = (isMobile = false) => (
+    <div className="flex flex-col h-full bg-white">
+      {/* Sidebar Header */}
+      <div className="px-3 py-2.5 border-b border-[#e5ebe7] bg-[#f8faf8] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Layers className="w-4 h-4 text-[#2d6a3e] shrink-0" />
+          <span className="text-xs font-extrabold text-[#141f17] truncate">
+            Conhecimento ({notes.length})
+          </span>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => openNewNote({ mode: "note" })}
+            title="Nova Nota"
+            className="h-7 px-2 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+          >
+            <Plus className="w-3 h-3" />
+            <span>Nota</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => openNewNote({ mode: "ticket" })}
+            title="Novo Chamado"
+            className="h-7 w-7 rounded-lg border border-[#cfd8d2] bg-white hover:bg-[#eff3f0] text-[#d97706] flex items-center justify-center cursor-pointer"
+          >
+            <Ticket className="w-3.5 h-3.5" />
+          </button>
+          {isMobile ? (
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(false)}
+              className="h-7 w-7 rounded-lg hover:bg-[#e5ebe7] text-[#526657] flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(true)}
+              title="Recolher barra lateral"
+              className="h-7 w-7 rounded-lg hover:bg-[#e5ebe7] text-[#526657] flex items-center justify-center cursor-pointer"
+            >
+              <PanelLeftClose className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Workspace Quick Views */}
+      <div className="p-2 border-b border-[#e5ebe7] grid grid-cols-3 gap-1 text-[11px] font-bold">
+        <NavLink
+          href="/notas"
+          onClick={() => isMobile && setMobileSidebarOpen(false)}
+          className={`h-7 rounded-lg flex items-center justify-center gap-1 border transition-colors ${
+            pathname === "/notas"
+              ? "bg-[#eff5f0] border-[#a5d6a7] text-[#1b5e20]"
+              : "bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0]"
+          }`}
+        >
+          <Home className="w-3 h-3" />
+          <span>Início</span>
+        </NavLink>
+        <NavLink
+          href="/notas?view=tickets"
+          onClick={() => isMobile && setMobileSidebarOpen(false)}
+          className="h-7 rounded-lg flex items-center justify-center gap-1 border bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0] hover:text-[#141f17]"
+        >
+          <Ticket className="w-3 h-3 text-[#d97706]" />
+          <span>Chamados</span>
+        </NavLink>
+        <NavLink
+          href="/notas?view=graph"
+          onClick={() => isMobile && setMobileSidebarOpen(false)}
+          className="h-7 rounded-lg flex items-center justify-center gap-1 border bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0] hover:text-[#141f17]"
+        >
+          <Network className="w-3 h-3 text-[#2d6a3e]" />
+          <span>Grafo</span>
+        </NavLink>
+      </div>
+
+      {/* Tree Filter + Quick Mode */}
+      <div className="p-2 border-b border-[#e5ebe7] space-y-1.5">
+        <div className="relative">
+          <Search className="w-3.5 h-3.5 text-[#526657] absolute left-2.5 top-2" />
+          <input
+            type="text"
+            value={treeFilter}
+            onChange={(e) => setTreeFilter(e.target.value)}
+            placeholder="Filtrar pasta ou nota..."
+            className="w-full h-7 pl-8 pr-6 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] text-[11px] focus:outline-none focus:bg-white focus:border-[#2d6a3e]"
+          />
+          {treeFilter && (
+            <button
+              type="button"
+              onClick={() => setTreeFilter("")}
+              className="absolute right-1.5 top-1.5 text-[#526657] hover:text-[#141f17] cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1 text-[10px] font-bold">
+          {[
+            { id: "all", label: "Árvore" },
+            { id: "open_tickets", label: "Abertos" },
+            { id: "pinned", label: "Fixadas" },
+          ].map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setQuickMode(m.id as typeof quickMode)}
+              className={`flex-1 py-1 rounded-md border cursor-pointer transition-colors ${
+                quickMode === m.id
+                  ? "bg-[#141f17] text-white border-[#141f17]"
+                  : "bg-[#f8faf8] text-[#526657] border-[#e4ebe6] hover:bg-[#eff3f0]"
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Real Folder Hierarchy Tree */}
+      <div className="flex-1 overflow-y-auto thin-scroll p-2 space-y-0.5">
+        {folderTree.length === 0 ? (
+          <div className="py-8 text-center text-xs text-[#526657]">
+            Nenhuma nota corresponde ao filtro.
+          </div>
+        ) : (
+          folderTree.map((folder) => (
+            <FolderTreeBranch
+              key={folder.path}
+              folder={folder}
+              depth={0}
+              activeSlug={activeSlug}
+              expandedFolders={expandedFolders}
+              toggleFolder={toggleFolder}
+              forceExpand={
+                treeFilter.trim().length > 0 || quickMode !== "all"
+              }
+              onCreateInside={(fp) =>
+                openNewNote({ folderPath: fp, mode: "note" })
+              }
+              onNavigate={() => isMobile && setMobileSidebarOpen(false)}
+            />
+          ))
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <KnowledgeWorkspaceContext.Provider
+      value={{
+        notes,
+        sidebarCollapsed,
+        setSidebarCollapsed,
+        mobileSidebarOpen,
+        setMobileSidebarOpen,
+        openNewNote,
+        upsertLocalNote,
+      }}
+    >
+      <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
+        <TopNavbar />
+
+        <div className="flex-1 flex min-h-0">
+          {/* Persistent Desktop Folder Sidebar */}
+          {!sidebarCollapsed && (
+            <aside className="hidden lg:flex w-72 xl:w-[300px] shrink-0 border-r border-[#d8e0da] bg-white sticky top-0 h-[calc(100dvh-44px)] flex-col">
+              {sidebarContent(false)}
+            </aside>
+          )}
+
+          {/* Mobile Drawer */}
+          {mobileSidebarOpen && (
+            <div
+              className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] flex lg:hidden"
+              onClick={() => setMobileSidebarOpen(false)}
+            >
+              <aside
+                className="w-80 max-w-[88vw] h-full border-r border-[#cfd8d2] shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {sidebarContent(true)}
+              </aside>
+            </div>
+          )}
+
+          {/* Center + Right Workspace Pane */}
+          <div className="flex-1 min-w-0 flex flex-col">
+            {sidebarCollapsed && (
+              <div className="hidden lg:flex items-center gap-2 px-4 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setSidebarCollapsed(false)}
+                  className="h-8 px-2.5 rounded-lg border border-[#cfd8d2] bg-white hover:bg-[#eff3f0] text-xs font-bold text-[#141f17] flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                >
+                  <PanelLeftOpen className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                  <span>Mostrar Árvore</span>
+                </button>
+              </div>
+            )}
+            {children}
+          </div>
+        </div>
+
+        <NewNoteModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          defaultSpace={defaultSpaceForModal}
+          initialFolderPath={modalFolderPath}
+          initialMode={modalMode}
+          initialTicketStage={modalTicketStage}
+          allNotes={notes}
+          onCreatedNote={() => router.refresh()}
+        />
+      </div>
+    </KnowledgeWorkspaceContext.Provider>
+  );
+}

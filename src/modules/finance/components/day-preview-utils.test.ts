@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { DayLineItem } from "../../../lib/cashflow-engine";
-import { dayHasHoverPreview, sortDayItemsForPreview } from "./day-preview-utils";
+import {
+  dayHasHoverPreview,
+  extractDayPreviewAnchorRect,
+  resolveHoveredDayState,
+  sortDayItemsForPreview,
+} from "./day-preview-utils";
 
 describe("dayHasHoverPreview", () => {
   it("returns false for default empty days with no transactions or override", () => {
@@ -110,5 +115,91 @@ describe("sortDayItemsForPreview", () => {
     const sorted = sortDayItemsForPreview(input);
     expect(sorted.map((i) => i.id)).toEqual(["3", "2", "4", "1"]);
     expect(input.map((i) => i.id)).toEqual(["1", "2", "3", "4"]);
+  });
+});
+
+describe("extractDayPreviewAnchorRect", () => {
+  it("extracts plain anchor bounds from any hovered column element", () => {
+    const rect = extractDayPreviewAnchorRect({
+      getBoundingClientRect: () => ({
+        left: 240,
+        right: 320,
+        top: 180,
+        bottom: 204,
+      }),
+    });
+
+    expect(rect).toEqual({
+      left: 240,
+      right: 320,
+      top: 180,
+      bottom: 204,
+    });
+  });
+});
+
+describe("resolveHoveredDayState", () => {
+  const columnElement = {
+    getBoundingClientRect: () => ({
+      left: 510,
+      right: 600,
+      top: 300,
+      bottom: 324,
+    }),
+  };
+
+  it("returns date and column rect when hovering any column of a day with preview data", () => {
+    const state = resolveHoveredDayState(
+      {
+        date: "2026-11-28",
+        items: [],
+        incomeTotal: 0,
+        fixedExpenseTotal: 150,
+        isDailyOverridden: false,
+        dailyAmount: 50,
+        dailyNote: "",
+      },
+      columnElement
+    );
+
+    expect(state).toEqual({
+      date: "2026-11-28",
+      rect: { left: 510, right: 600, top: 300, bottom: 324 },
+    });
+  });
+
+  it("returns null when hover is disabled during drag-and-drop", () => {
+    const state = resolveHoveredDayState(
+      {
+        date: "2026-11-28",
+        items: [],
+        incomeTotal: 500,
+        fixedExpenseTotal: 0,
+        isDailyOverridden: false,
+        dailyAmount: 0,
+        dailyNote: "",
+      },
+      columnElement,
+      true
+    );
+
+    expect(state).toBeNull();
+  });
+
+  it("returns null when the day has no previewable activity", () => {
+    const state = resolveHoveredDayState(
+      {
+        date: "2026-11-29",
+        items: [],
+        incomeTotal: 0,
+        fixedExpenseTotal: 0,
+        isDailyOverridden: false,
+        dailyAmount: 60,
+        dailyNote: "",
+      },
+      columnElement
+    );
+
+    expect(state).toBeNull();
   });
 });

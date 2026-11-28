@@ -236,10 +236,14 @@ export function isTicketOpenStatus(status?: string | null): boolean {
   return (
     st !== "prod" &&
     st !== "done" &&
+    st !== "completed" &&
+    st !== "closed" &&
     st !== "concluido" &&
     st !== "concluído" &&
+    st !== "finalizado" &&
     st !== "fechado" &&
-    st !== "cancelado"
+    st !== "cancelado" &&
+    st !== "cancelled"
   );
 }
 

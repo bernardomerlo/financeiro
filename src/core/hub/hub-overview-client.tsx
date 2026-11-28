@@ -17,9 +17,11 @@ import {
   LayoutGrid,
   Library,
   Moon,
+  Network,
   Pill,
   Sparkles,
   Table2,
+  Ticket,
   Wallet,
 } from "lucide-react";
 import { useCashflowStore } from "@/store/use-cashflow-store";
@@ -50,6 +52,14 @@ interface HubReadingBookPreview {
   progressPct: number;
 }
 
+interface HubOpenTicketPreview {
+  id: string;
+  slug: string;
+  title: string;
+  status: string;
+  systemLabel: string;
+}
+
 interface HubOverviewClientProps {
   initialCashflowData: {
     settings: CashflowSettings;
@@ -64,6 +74,7 @@ interface HubOverviewClientProps {
   initialLibrarySummary?: LibraryDashboardData["summary"];
   initialReadingBooks?: HubReadingBookPreview[];
   initialKnowledgeStats?: KnowledgeDashboardData["stats"];
+  initialOpenTickets?: HubOpenTicketPreview[];
 }
 
 export function HubOverviewClient({
@@ -74,6 +85,7 @@ export function HubOverviewClient({
   initialLibrarySummary,
   initialReadingBooks = [],
   initialKnowledgeStats,
+  initialOpenTickets = [],
 }: HubOverviewClientProps) {
   const {
     isHydrated,
@@ -217,57 +229,71 @@ export function HubOverviewClient({
         simulationImpact={projection.totalSimulationImpactOnCurrentMonth}
       />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3 py-5 pb-16 space-y-4">
+      <main className="flex-1 max-w-[1640px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16 space-y-6">
         {/* Hub Banner + Today Cockpit */}
-        <div className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#2d6a3e] text-white flex items-center justify-center shrink-0">
-                <LayoutGrid className="w-5 h-5" />
+        <section className="bg-white rounded-2xl border border-[#cfd8d2] p-5 sm:p-6 shadow-2xs space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-[#2d6a3e] text-white flex items-center justify-center shrink-0 shadow-xs">
+                <LayoutGrid className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="text-base font-extrabold text-[#141f17]">
+                <h1 className="text-lg sm:text-xl font-extrabold text-[#141f17] tracking-tight">
                   Personal Hub • Cockpit de Hoje
                 </h1>
-                <p className="text-xs text-[#526657] capitalize">
+                <p className="text-sm text-[#526657] capitalize">
                   {formatFullDate(initialTodayBujo.date)}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <Link
                 href="/bujo"
-                className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5"
+                className="h-10 px-4 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-2xs transition-colors"
               >
-                <BookOpenCheck className="w-3.5 h-3.5" />
+                <BookOpenCheck className="w-4 h-4" />
                 <span>Abrir BuJo de Hoje</span>
               </Link>
               <Link
-                href="/financeiro"
-                className="h-8 px-3 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-xs font-semibold text-[#141f17] flex items-center gap-1.5"
+                href="/notas?view=tickets"
+                className="h-10 px-4 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-xs sm:text-sm font-semibold text-[#141f17] flex items-center gap-2 transition-colors"
               >
-                <Wallet className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                <Ticket className="w-4 h-4 text-[#d97706]" />
+                <span>Chamados</span>
+              </Link>
+              <Link
+                href="/notas?view=graph"
+                className="h-10 px-4 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-xs sm:text-sm font-semibold text-[#141f17] flex items-center gap-2 transition-colors"
+              >
+                <Network className="w-4 h-4 text-[#2d6a3e]" />
+                <span>Grafo Hub</span>
+              </Link>
+              <Link
+                href="/financeiro"
+                className="h-10 px-4 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-xs sm:text-sm font-semibold text-[#141f17] flex items-center gap-2 transition-colors"
+              >
+                <Wallet className="w-4 h-4 text-[#2d6a3e]" />
                 <span>Planilha Financeira</span>
               </Link>
             </div>
           </div>
 
           {/* Unified Today Strip */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 pt-2 border-t border-[#e4ebe6]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-[#e4ebe6]">
             <Link
               href="/bujo"
-              className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] transition-colors"
+              className="p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] transition-colors space-y-1.5"
             >
-              <div className="text-[11px] text-[#526657] font-medium flex items-center gap-1">
-                <CalendarCheck className="w-3.5 h-3.5 text-[#2d6a3e]" />
+              <div className="text-xs text-[#526657] font-semibold flex items-center gap-1.5">
+                <CalendarCheck className="w-4 h-4 text-[#2d6a3e]" />
                 <span>Tarefas Hoje</span>
               </div>
-              <div className="text-sm font-extrabold text-[#141f17] mt-0.5 tabular-nums">
+              <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
                 {todayPendingCount} pendente(s) • {todayDoneCount} feita(s)
               </div>
               {initialTodayBujo.rolledOverTasks.length > 0 && (
-                <div className="text-[10px] font-semibold text-[#7c5800] mt-0.5">
+                <div className="text-xs font-semibold text-[#7c5800]">
                   +{initialTodayBujo.rolledOverTasks.length} rolada(s) de ontem
                 </div>
               )}
@@ -275,13 +301,13 @@ export function HubOverviewClient({
 
             <Link
               href="/saude"
-              className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] transition-colors"
+              className="p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] transition-colors space-y-1.5"
             >
-              <div className="text-[11px] text-[#526657] font-medium flex items-center gap-1">
-                <Moon className="w-3.5 h-3.5 text-[#0284c7]" />
+              <div className="text-xs text-[#526657] font-semibold flex items-center gap-1.5">
+                <Moon className="w-4 h-4 text-[#0284c7]" />
                 <span>Sono Hoje</span>
               </div>
-              <div className="text-sm font-extrabold text-[#141f17] mt-0.5 tabular-nums">
+              <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
                 {initialTodayBujo.sleep.minutes != null
                   ? formatDurationHoursMinutes(initialTodayBujo.sleep.minutes)
                   : "Aguardando sync"}
@@ -293,139 +319,140 @@ export function HubOverviewClient({
 
             <Link
               href="/bujo"
-              className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] transition-colors"
+              className="p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] transition-colors space-y-2"
             >
-              <div className="text-[11px] text-[#526657] font-medium">
+              <div className="text-xs text-[#526657] font-semibold">
                 Hábitos de Hoje
               </div>
-              <div className="flex items-center gap-2 mt-1 text-xs font-bold">
+              <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
                 <span
-                  className={
+                  className={`inline-flex items-center gap-1 ${
                     initialTodayBujo.gym.value
                       ? "text-[#1b5e20]"
-                      : "text-[#9aa89e]"
-                  }
-                  title="Academia"
+                      : "text-[#8a9a8f]"
+                  }`}
                 >
-                  <Dumbbell className="w-4 h-4 inline" />
+                  <Dumbbell className="w-4 h-4" />
+                  <span>Academia</span>
                 </span>
                 <span
-                  className={
+                  className={`inline-flex items-center gap-1 ${
                     initialTodayBujo.cardio.value
                       ? "text-[#0369a1]"
-                      : "text-[#9aa89e]"
-                  }
-                  title="Cardio"
+                      : "text-[#8a9a8f]"
+                  }`}
                 >
-                  <Footprints className="w-4 h-4 inline" />
+                  <Footprints className="w-4 h-4" />
+                  <span>Cardio</span>
                 </span>
                 <span
-                  className={
+                  className={`inline-flex items-center gap-1 ${
                     initialTodayBujo.vitamin
                       ? "text-[#6b21a8]"
-                      : "text-[#9aa89e]"
-                  }
-                  title="Vitamina"
+                      : "text-[#8a9a8f]"
+                  }`}
                 >
-                  <Pill className="w-4 h-4 inline" />
+                  <Pill className="w-4 h-4" />
+                  <span>Vitamina</span>
                 </span>
                 <span
-                  className={
+                  className={`inline-flex items-center gap-1 ${
                     initialTodayBujo.reading.value
                       ? "text-[#7c5800]"
-                      : "text-[#9aa89e]"
-                  }
-                  title="Leitura"
+                      : "text-[#8a9a8f]"
+                  }`}
                 >
-                  <BookOpen className="w-4 h-4 inline" />
+                  <BookOpen className="w-4 h-4" />
+                  <span>Leitura</span>
                 </span>
               </div>
             </Link>
 
             <Link
               href="/financeiro"
-              className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] transition-colors"
+              className="p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] transition-colors space-y-1.5"
             >
-              <div className="text-[11px] text-[#526657] font-medium">
-                Diário Hoje / Saldo
+              <div className="text-xs text-[#526657] font-semibold flex items-center gap-1.5">
+                <Wallet className="w-4 h-4 text-[#2d6a3e]" />
+                <span>Diário Hoje / Saldo</span>
               </div>
-              <div className="text-sm font-extrabold text-[#141f17] mt-0.5 tabular-nums">
+              <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
                 {formatBRL(initialTodayBujo.financeSummary.dailySpent)} /{" "}
                 {formatBRL(currentBalance)}
               </div>
             </Link>
           </div>
-        </div>
+        </section>
 
-        {/* Modules Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
+        {/* Spacious Bento Grid (3 cols top row, 2 wide cols bottom row on XL) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-5">
           {/* MODULE 1: BULLET JOURNAL */}
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs flex flex-col justify-between space-y-4">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] flex items-center justify-center">
+          <section className="xl:col-span-2 bg-white rounded-2xl border border-[#cfd8d2] p-5 sm:p-6 shadow-2xs flex flex-col justify-between gap-5">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] flex items-center justify-center shrink-0">
                     <BookOpenCheck className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-extrabold text-[#141f17]">
+                    <h2 className="text-base font-extrabold text-[#141f17]">
                       Bullet Journal
                     </h2>
-                    <p className="text-[11px] text-[#526657]">
+                    <p className="text-xs text-[#526657]">
                       Diário, Hábitos, Log Anual & Heatmap
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs space-y-1">
-                <div className="text-[11px] text-[#526657]">
+              <div className="p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] text-xs sm:text-sm space-y-1.5">
+                <div className="text-xs font-semibold text-[#526657]">
                   Considerações de Hoje:
                 </div>
-                <div className="text-[#141f17] line-clamp-2 font-medium">
+                <div className="text-[#141f17] line-clamp-3 font-medium leading-relaxed">
                   {initialTodayBujo.todayNote.trim() ||
                     "Nada escrito para hoje ainda — clique para escrever."}
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-[#e4ebe6]">
+            <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#e4ebe6]">
               <Link
                 href="/bujo"
-                className="h-8 px-2 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center justify-center gap-1"
+                className="h-9 px-3 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors"
               >
                 <span>Diário</span>
               </Link>
               <Link
                 href="/bujo/mes"
-                className="h-8 px-2 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs font-semibold flex items-center justify-center gap-1"
+                className="h-9 px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
               >
-                <CalendarRange className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                <CalendarRange className="w-4 h-4 text-[#2d6a3e]" />
                 <span>Mês</span>
               </Link>
               <Link
                 href="/bujo/anual"
-                className="h-8 px-2 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs font-semibold flex items-center justify-center gap-1"
+                className="h-9 px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                <Sparkles className="w-4 h-4 text-[#2d6a3e]" />
                 <span>Anual</span>
               </Link>
             </div>
-          </div>
+          </section>
 
           {/* MODULE 2: FINANCEIRO */}
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs flex flex-col justify-between space-y-4">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] flex items-center justify-center">
+          <section className="xl:col-span-2 bg-white rounded-2xl border border-[#cfd8d2] p-5 sm:p-6 shadow-2xs flex flex-col justify-between gap-5">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] flex items-center justify-center shrink-0">
                     <Wallet className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-extrabold text-[#141f17]">
+                    <h2 className="text-base font-extrabold text-[#141f17]">
                       Financeiro (CashFlow)
                     </h2>
-                    <p className="text-[11px] text-[#526657]">
+                    <p className="text-xs text-[#526657]">
                       Fluxo trimestral & MacroDroid
                     </p>
                   </div>
@@ -433,143 +460,231 @@ export function HubOverviewClient({
                 {pendingNotificationsCount > 0 && (
                   <Link
                     href="/financeiro/notificacoes"
-                    className="px-2 py-0.5 rounded-full bg-[#1b5e20] text-white text-[10px] font-bold"
+                    className="px-2.5 py-1 rounded-full bg-[#1b5e20] text-white text-xs font-bold tabular-nums"
                   >
-                    {pendingNotificationsCount}
+                    {pendingNotificationsCount} pendente(s)
                   </Link>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
-                  <div className="text-[11px] font-medium text-[#526657]">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1">
+                  <div className="text-xs font-medium text-[#526657]">
                     Saldo Hoje
                   </div>
-                  <div className="text-sm font-extrabold text-[#141f17] tabular-nums">
+                  <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
                     {formatBRL(currentBalance)}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
-                  <div className="text-[11px] font-medium text-[#526657]">
+                <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1">
+                  <div className="text-xs font-medium text-[#526657]">
                     Fim do Mês
                   </div>
-                  <div className="text-sm font-extrabold text-[#141f17] tabular-nums">
+                  <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
                     {formatBRL(projectedEndOfMonth)}
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-[#e4ebe6]">
+            <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#e4ebe6]">
               <Link
                 href="/financeiro"
-                className="h-8 px-2 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center justify-center gap-1"
+                className="h-9 px-3 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors"
               >
-                <Table2 className="w-3.5 h-3.5" />
+                <Table2 className="w-4 h-4" />
                 <span>Fluxo</span>
               </Link>
               <Link
                 href="/financeiro/insights"
-                className="h-8 px-2 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs font-semibold flex items-center justify-center gap-1"
+                className="h-9 px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
               >
-                <BarChart3 className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                <BarChart3 className="w-4 h-4 text-[#2d6a3e]" />
                 <span>Metas</span>
               </Link>
               <Link
                 href="/financeiro/notificacoes"
-                className="h-8 px-2 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs font-semibold flex items-center justify-center gap-1"
+                className="h-9 px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
               >
-                <Bell className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                <Bell className="w-4 h-4 text-[#2d6a3e]" />
                 <span>Notif.</span>
               </Link>
             </div>
-          </div>
+          </section>
 
-          {/* MODULE 3: SAMSUNG HEALTH */}
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs flex flex-col justify-between space-y-4">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] flex items-center justify-center">
-                    <HeartPulse className="w-5 h-5" />
+          {/* MODULE 3: CONHECIMENTO & CHAMADOS */}
+          <section className="xl:col-span-2 bg-white rounded-2xl border border-[#cfd8d2] p-5 sm:p-6 shadow-2xs flex flex-col justify-between gap-5">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 flex items-center justify-center shrink-0">
+                    <Layers className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-extrabold text-[#141f17]">
-                      Samsung Health
+                    <h2 className="text-base font-extrabold text-[#141f17]">
+                      Conhecimento & Chamados
                     </h2>
-                    <p className="text-[11px] text-[#526657]">
-                      Sono & Exercícios (S24 Ultra)
+                    <p className="text-xs text-[#526657]">
+                      {initialKnowledgeStats
+                        ? `${initialKnowledgeStats.totalNotes} notas • ${initialKnowledgeStats.systemsCount} sistemas • ${initialKnowledgeStats.openTicketsCount} chamados abertos`
+                        : "Base pessoal, Life Manager & Grafo"}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
-                  <div className="text-[11px] font-medium text-[#526657]">
+              {initialOpenTickets.length > 0 ? (
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-[#526657] flex items-center justify-between">
+                    <span>Chamados em Andamento</span>
+                    <Link
+                      href="/notas?view=tickets"
+                      className="text-[#2d6a3e] hover:underline"
+                    >
+                      Gerenciar →
+                    </Link>
+                  </div>
+                  <div className="space-y-1.5">
+                    {initialOpenTickets.slice(0, 3).map((t) => (
+                      <Link
+                        key={t.id}
+                        href={`/notas/${t.slug}`}
+                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] text-xs transition-colors"
+                      >
+                        <div className="min-w-0 flex items-center gap-2">
+                          <span className="font-extrabold text-[#141f17] shrink-0">
+                            {t.title}
+                          </span>
+                          <span className="text-[#526657] truncate">
+                            {t.systemLabel}
+                          </span>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full bg-[#fff3cd] border border-[#ffe69c] text-[11px] font-bold text-[#7c5800] shrink-0">
+                          {t.status}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] text-xs sm:text-sm text-[#526657]">
+                  Base pessoal conectada ao BuJo, busca FTS5 e Grafo do Hub.
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#e4ebe6]">
+              <Link
+                href="/notas"
+                className="h-9 px-3 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Layers className="w-4 h-4" />
+                <span>Notas</span>
+              </Link>
+              <Link
+                href="/notas?view=tickets"
+                className="h-9 px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Ticket className="w-4 h-4 text-[#d97706]" />
+                <span>Chamados</span>
+              </Link>
+              <Link
+                href="/notas?view=graph"
+                className="h-9 px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Network className="w-4 h-4 text-[#2d6a3e]" />
+                <span>Grafo</span>
+              </Link>
+            </div>
+          </section>
+
+          {/* MODULE 4: SAMSUNG HEALTH */}
+          <section className="xl:col-span-3 bg-white rounded-2xl border border-[#cfd8d2] p-5 sm:p-6 shadow-2xs flex flex-col justify-between gap-5">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] flex items-center justify-center shrink-0">
+                    <HeartPulse className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-extrabold text-[#141f17]">
+                      Samsung Health
+                    </h2>
+                    <p className="text-xs text-[#526657]">
+                      Sono & Exercícios (S24 Ultra)
+                    </p>
+                  </div>
+                </div>
+                {latestSleep && (
+                  <span className="px-2.5 py-1 rounded-full bg-[#f8faf8] border border-[#e4ebe6] text-xs font-semibold text-[#526657]">
+                    Último registro: {formatShortDate(latestSleep.date)}
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1">
+                  <div className="text-xs font-medium text-[#526657]">
                     Último Sono
                   </div>
-                  <div className="text-sm font-extrabold text-[#141f17] tabular-nums">
+                  <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
                     {latestSleep
-                      ? `${formatDurationHoursMinutes(
-                          latestSleep.durationMinutes
-                        )}${
-                          latestSleep.sleepScore != null
-                            ? ` (${latestSleep.sleepScore})`
-                            : ""
-                        }`
+                      ? formatDurationHoursMinutes(latestSleep.durationMinutes)
                       : "Sem sync"}
                   </div>
-                  {latestSleep && (
-                    <div className="text-[10px] text-[#526657]">
-                      {formatShortDate(latestSleep.date)}
+                  {latestSleep?.sleepScore != null && (
+                    <div className="text-xs font-semibold text-[#2d6a3e]">
+                      Score {latestSleep.sleepScore}
                     </div>
                   )}
                 </div>
-                <div className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
-                  <div className="text-[11px] font-medium text-[#526657]">
-                    Exercícios
+                <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1">
+                  <div className="text-xs font-medium text-[#526657]">
+                    Treinos Sincronizados
                   </div>
-                  <div className="text-sm font-extrabold text-[#141f17] tabular-nums">
+                  <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
                     {totalExercises > 0
                       ? `${totalExercises} (${formatDurationHoursMinutes(
                           totalExerciseMinutes
                         )})`
                       : "0 treinos"}
                   </div>
-                  {totalCalories > 0 && (
-                    <div className="text-[10px] text-[#526657]">
-                      {totalCalories} kcal
-                    </div>
-                  )}
+                </div>
+                <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1">
+                  <div className="text-xs font-medium text-[#526657]">
+                    Calorias Totais
+                  </div>
+                  <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
+                    {totalCalories > 0 ? `${totalCalories} kcal` : "—"}
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 pt-2 border-t border-[#e4ebe6]">
+            <div className="flex items-center gap-2 pt-3 border-t border-[#e4ebe6]">
               <Link
                 href="/saude"
-                className="flex-1 h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                className="flex-1 h-9 px-4 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors"
               >
                 <span>Abrir Painel de Saúde</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-          </div>
+          </section>
 
-          {/* MODULE 4: BIBLIOTECA */}
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs flex flex-col justify-between space-y-4">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#fff3cd] border border-[#ffe69c] text-[#7c5800] flex items-center justify-center">
+          {/* MODULE 5: BIBLIOTECA */}
+          <section className="md:col-span-2 xl:col-span-3 bg-white rounded-2xl border border-[#cfd8d2] p-5 sm:p-6 shadow-2xs flex flex-col justify-between gap-5">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-[#fff3cd] border border-[#ffe69c] text-[#7c5800] flex items-center justify-center shrink-0">
                     <Library className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-extrabold text-[#141f17]">
+                    <h2 className="text-base font-extrabold text-[#141f17]">
                       Biblioteca
                     </h2>
-                    <p className="text-[11px] text-[#526657]">
+                    <p className="text-xs text-[#526657]">
                       Livros, Progresso & Resumos
                     </p>
                   </div>
@@ -577,115 +692,63 @@ export function HubOverviewClient({
               </div>
 
               {initialLibrarySummary ? (
-                <div className="space-y-2">
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
-                      <div className="text-[10px] text-[#526657]">Acervo / Lidos</div>
-                      <div className="text-xs font-extrabold text-[#141f17] tabular-nums">
-                        {initialLibrarySummary.totalBooks} /{" "}
-                        {initialLibrarySummary.finishedCount}
-                      </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1">
+                    <div className="text-xs font-medium text-[#526657]">
+                      Acervo / Lidos
                     </div>
-                    <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
-                      <div className="text-[10px] text-[#526657]">Páginas Ano</div>
-                      <div className="text-xs font-extrabold text-[#141f17] tabular-nums">
-                        {initialLibrarySummary.pagesReadCurrentYear}
-                      </div>
+                    <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
+                      {initialLibrarySummary.totalBooks} /{" "}
+                      {initialLibrarySummary.finishedCount}
                     </div>
                   </div>
-                  {initialReadingBooks[0] && (
-                    <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-[11px]">
-                      <div className="font-bold text-[#141f17] truncate">
+                  <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1">
+                    <div className="text-xs font-medium text-[#526657]">
+                      Páginas no Ano
+                    </div>
+                    <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
+                      {initialLibrarySummary.pagesReadCurrentYear}
+                    </div>
+                  </div>
+                  {initialReadingBooks[0] ? (
+                    <Link
+                      href={`/biblioteca/${initialReadingBooks[0].id}`}
+                      className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] space-y-1.5 transition-colors"
+                    >
+                      <div className="text-xs font-bold text-[#141f17] truncate">
                         Lendo: {initialReadingBooks[0].title}
                       </div>
-                      <div className="text-[#526657] text-[10px] tabular-nums">
+                      <div className="text-xs text-[#526657] tabular-nums">
                         {initialReadingBooks[0].currentPage}
                         {initialReadingBooks[0].totalPages
                           ? ` / ${initialReadingBooks[0].totalPages} pág.`
                           : " pág."}{" "}
                         ({initialReadingBooks[0].progressPct}%)
                       </div>
+                    </Link>
+                  ) : (
+                    <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] text-xs text-[#526657] flex items-center">
+                      Nenhum livro em leitura ativa
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs text-[#526657]">
+                <div className="p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] text-xs sm:text-sm text-[#526657]">
                   Estante e logs de leitura conectados ao BuJo.
                 </div>
               )}
             </div>
 
-            <div className="flex items-center gap-2 pt-2 border-t border-[#e4ebe6]">
+            <div className="flex items-center gap-2 pt-3 border-t border-[#e4ebe6]">
               <Link
                 href="/biblioteca"
-                className="flex-1 h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                className="flex-1 h-9 px-4 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors"
               >
                 <span>Abrir Biblioteca</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-          </div>
-
-          {/* MODULE 5: CONHECIMENTO */}
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs flex flex-col justify-between space-y-4">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 flex items-center justify-center">
-                    <Layers className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h2 className="text-sm font-extrabold text-[#141f17]">
-                      Conhecimento
-                    </h2>
-                    <p className="text-[11px] text-[#526657]">
-                      Notas, Sistemas & Chamados
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {initialKnowledgeStats ? (
-                <div className="space-y-2">
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
-                      <div className="text-[10px] text-[#526657]">Notas / Tech</div>
-                      <div className="text-xs font-extrabold text-[#141f17] tabular-nums">
-                        {initialKnowledgeStats.totalNotes} /{" "}
-                        {initialKnowledgeStats.techCount}
-                      </div>
-                    </div>
-                    <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
-                      <div className="text-[10px] text-[#526657]">Chamados Abertos</div>
-                      <div className="text-xs font-extrabold text-[#141f17] tabular-nums">
-                        {initialKnowledgeStats.openTicketsCount} /{" "}
-                        {initialKnowledgeStats.totalTicketsCount}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-[11px] text-[#526657]">
-                    {initialKnowledgeStats.systemsCount} sistemas •{" "}
-                    {initialKnowledgeStats.contactsCount} contatos •{" "}
-                    {initialKnowledgeStats.coursesCount} matérias
-                  </div>
-                </div>
-              ) : (
-                <div className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs text-[#526657]">
-                  Base pessoal conectada ao BuJo e busca Ctrl+K.
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2 pt-2 border-t border-[#e4ebe6]">
-              <Link
-                href="/notas"
-                className="flex-1 h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center justify-center gap-1.5"
-              >
-                <span>Abrir Conhecimento</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
+          </section>
         </div>
       </main>
     </div>

@@ -15,3 +15,12 @@ export const notes = sqliteTable("notes", {
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
+
+export const knowledgeAssets = sqliteTable("knowledge_assets", {
+  id: text("id").primaryKey(),
+  filename: text("filename").notNull(),
+  mimeType: text("mime_type").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  dataBase64: text("data_base64").notNull(),
+  createdAt: text("created_at").notNull(),
+});

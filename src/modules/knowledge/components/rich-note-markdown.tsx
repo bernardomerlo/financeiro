@@ -1,16 +1,64 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { Check, Copy } from "lucide-react";
 import { NavLink } from "@/core/components/nav-link";
+import { slugifySegment } from "@/modules/knowledge/knowledge-utils";
 
 function renderInlineRichText(text: string): React.ReactNode[] {
-  // Split by markdown links [label](href), bare https URLs, **bold**, and `code`
+  // Split by markdown links [label](href), stray [[wikilink]], bare https URLs, **bold**, and `code`
   const tokenRegex =
-    /(\[[^\]]+\]\([^)]+\)|https?:\/\/[^\s)]+|\*\*[^*]+\*\*|`[^`]+`)/g;
+    /(\[[^\]]+\]\([^)]+\)|!?\[\[[^\]]+\]\]|https?:\/\/[^\s)]+|\*\*[^*]+\*\*|`[^`]+`)/g;
   const parts = text.split(tokenRegex);
 
   return parts.map((part, idx) => {
     if (!part) return null;
+
+    if (part.startsWith("![[") && part.endsWith("]]")) {
+      const inner = part.slice(3, -2).split("|")[0]?.trim() ?? "";
+      if (/\.(png|jpe?g|gif|webp|svg)$/i.test(inner)) {
+        return (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={idx}
+            src={`/uploads/knowledge/${encodeURIComponent(inner)}`}
+            alt={inner}
+            className="my-2 max-w-full rounded-xl border border-[#cfd8d2] bg-white shadow-2xs"
+            loading="lazy"
+          />
+        );
+      }
+      return (
+        <span
+          key={idx}
+          className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] text-[11px] text-[#526657]"
+        >
+          {inner}
+        </span>
+      );
+    }
+
+    if (part.startsWith("[[") && part.endsWith("]]")) {
+      const raw = part.slice(2, -2).trim();
+      const [targetAndSec, alias] = raw.split("|");
+      const target = (targetAndSec || raw).split("#")[0].trim();
+      const label = (alias || targetAndSec || raw).trim();
+      const isDate = /^\d{4}-\d{2}-\d{2}$/.test(target);
+      const href = isDate
+        ? `/bujo/${target}`
+        : `/notas?q=${encodeURIComponent(target || slugifySegment(raw))}`;
+
+      return (
+        <NavLink
+          key={idx}
+          href={href}
+          spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] inline"
+          className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-semibold hover:underline"
+        >
+          <span>{label}</span>
+        </NavLink>
+      );
+    }
 
     if (part.startsWith("[") && part.includes("](") && part.endsWith(")")) {
       const m = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
@@ -35,6 +83,7 @@ function renderInlineRichText(text: string): React.ReactNode[] {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
             className="text-[#0369a1] underline hover:text-[#0284c7] break-all"
           >
             {label}
@@ -50,6 +99,7 @@ function renderInlineRichText(text: string): React.ReactNode[] {
           href={part}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
           className="text-[#0369a1] underline hover:text-[#0284c7] break-all"
         >
           {part}
@@ -69,7 +119,7 @@ function renderInlineRichText(text: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="px-1 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] font-mono text-[11px] text-[#141f17]"
+          className="px-1 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] font-mono text-[11.5px] text-[#141f17]"
         >
           {part.slice(1, -1)}
         </code>
@@ -80,12 +130,52 @@ function renderInlineRichText(text: string): React.ReactNode[] {
   });
 }
 
+function CopyableCodeBlock({
+  lang,
+  code,
+}: {
+  lang: string;
+  code: string;
+}) {
+  const [copied, setCopied] = useState(false);
+
+  return (
+    <div className="my-2 rounded-xl border border-[#cfd8d2] bg-[#141f17] text-[#e8f0ea] overflow-hidden">
+      <div className="px-3 py-1.5 bg-[#1f2e24] border-b border-[#2c4032] flex items-center justify-between">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-[#9ad69f]">
+          {lang === "chess" ? "♟️ Xadrez / PGN" : lang || "código"}
+        </span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            void navigator.clipboard.writeText(code);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1400);
+          }}
+          className="text-[10px] font-semibold text-[#c5d1c8] hover:text-white inline-flex items-center gap-1 cursor-pointer"
+        >
+          {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+          <span>{copied ? "Copiado" : "Copiar"}</span>
+        </button>
+      </div>
+      <pre className="p-3 text-xs font-mono overflow-x-auto leading-relaxed">
+        {code}
+      </pre>
+    </div>
+  );
+}
+
 export function RichNoteMarkdown({
   content,
-  emptyText = "Nota vazia — clique em Editar para escrever.",
+  emptyText = "Nota vazia — comece a escrever abaixo.",
+  lineOffset = 0,
+  onToggleCheckboxLine,
 }: {
   content: string;
   emptyText?: string;
+  lineOffset?: number;
+  onToggleCheckboxLine?: (absoluteLineIdx: number, nextChecked: boolean) => void;
 }) {
   if (!content.trim()) {
     return <p className="text-xs italic text-[#526657]">{emptyText}</p>;
@@ -98,7 +188,7 @@ export function RichNoteMarkdown({
     const line = lines[i];
     const trimmed = line.trim();
 
-    // Fenced code blocks (including ```chess, ```sql, ```python, etc.)
+    // Fenced code blocks
     if (trimmed.startsWith("```")) {
       const lang = trimmed.slice(3).trim().toLowerCase();
       const codeLines: string[] = [];
@@ -110,19 +200,11 @@ export function RichNoteMarkdown({
       i = j;
 
       blocks.push(
-        <div
+        <CopyableCodeBlock
           key={`code_${i}`}
-          className="my-2 rounded-xl border border-[#cfd8d2] bg-[#141f17] text-[#e8f0ea] overflow-hidden"
-        >
-          {lang && (
-            <div className="px-3 py-1 bg-[#1f2e24] border-b border-[#2c4032] text-[10px] font-bold uppercase tracking-wider text-[#9ad69f]">
-              {lang === "chess" ? "♟️ Xadrez / PGN" : lang}
-            </div>
-          )}
-          <pre className="p-3 text-[11px] font-mono overflow-x-auto leading-relaxed">
-            {codeLines.join("\n")}
-          </pre>
-        </div>
+          lang={lang}
+          code={codeLines.join("\n")}
+        />
       );
       continue;
     }
@@ -147,24 +229,83 @@ export function RichNoteMarkdown({
       continue;
     }
 
+    // GFM Markdown Table
+    if (
+      trimmed.startsWith("|") &&
+      i + 1 < lines.length &&
+      /^\|[\s:|-]+\|$/.test(lines[i + 1].trim())
+    ) {
+      const parseRow = (r: string) =>
+        r
+          .trim()
+          .replace(/^\|/, "")
+          .replace(/\|$/, "")
+          .split("|")
+          .map((c) => c.trim());
+
+      const headers = parseRow(trimmed);
+      const rows: string[][] = [];
+      let j = i + 2;
+      while (j < lines.length && lines[j].trim().startsWith("|")) {
+        rows.push(parseRow(lines[j]));
+        j++;
+      }
+      i = j - 1;
+
+      blocks.push(
+        <div
+          key={`tbl_${i}`}
+          className="my-2 overflow-x-auto rounded-xl border border-[#cfd8d2]"
+        >
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="bg-[#f4f6f4] border-b border-[#d8e0da]">
+                {headers.map((h, hi) => (
+                  <th
+                    key={hi}
+                    className="px-3 py-2 font-extrabold text-[#141f17]"
+                  >
+                    {renderInlineRichText(h)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#eff3f0] bg-white">
+              {rows.map((row, ri) => (
+                <tr key={ri}>
+                  {headers.map((_, ci) => (
+                    <td key={ci} className="px-3 py-1.5 text-[#37473b]">
+                      {renderInlineRichText(row[ci] ?? "")}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+      continue;
+    }
+
     if (!trimmed) {
       blocks.push(<div key={`sp_${i}`} className="h-1.5" />);
       continue;
     }
 
     if (/^---+$/.test(trimmed)) {
-      blocks.push(<hr key={`hr_${i}`} className="my-2 border-[#d8e0da]" />);
+      blocks.push(<hr key={`hr_${i}`} className="my-2.5 border-[#d8e0da]" />);
       continue;
     }
 
-    // Embedded markdown image ![alt|width](/uploads/knowledge/...)
+    // Embedded markdown image ![alt|width](/url)
     const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     if (imgMatch) {
       const altParts = imgMatch[1].split("|");
       const alt = altParts[0] || "Imagem da nota";
-      const explicitW = altParts[1] && /^\d+$/.test(altParts[1].trim())
-        ? Number(altParts[1].trim())
-        : null;
+      const explicitW =
+        altParts[1] && /^\d+$/.test(altParts[1].trim())
+          ? Number(altParts[1].trim())
+          : null;
 
       blocks.push(
         <div key={`img_${i}`} className="my-2">
@@ -189,13 +330,13 @@ export function RichNoteMarkdown({
         quoteLines.push(lines[i].trim().replace(/^>\s?/, ""));
       }
       const first = quoteLines[0] ?? "";
-      const calloutM = first.match(/^\[!(important|warning|note|tip)\]/i);
-      const isWarning = calloutM && /important|warning/i.test(calloutM[1]);
+      const calloutM = first.match(/^\[!(important|warning|note|tip|bug)\]/i);
+      const isWarning = calloutM && /important|warning|bug/i.test(calloutM[1]);
       const bodyLines = calloutM ? quoteLines.slice(1) : quoteLines;
       blocks.push(
         <div
           key={`qt_${i}`}
-          className={`my-2 p-2.5 rounded-lg border-l-4 text-xs space-y-1 ${
+          className={`my-2 p-3 rounded-xl border-l-4 text-xs sm:text-sm space-y-1 ${
             isWarning
               ? "bg-[#fff3cd]/60 border-[#d97706] text-[#5c4300]"
               : "bg-[#e8f5e9]/60 border-[#2d6a3e] text-[#141f17]"
@@ -221,7 +362,7 @@ export function RichNoteMarkdown({
         <div
           key={`h_${i}`}
           className={`font-extrabold text-[#141f17] pt-2 ${
-            lvl === 1 ? "text-base" : lvl === 2 ? "text-sm" : "text-xs"
+            lvl === 1 ? "text-lg" : lvl === 2 ? "text-base" : "text-sm"
           }`}
         >
           {renderInlineRichText(headingMatch[2])}
@@ -234,22 +375,30 @@ export function RichNoteMarkdown({
     if (taskMatch) {
       const indent = Math.min(36, Math.floor(taskMatch[1].length / 2) * 14);
       const done = taskMatch[2].toLowerCase() === "x";
+      const absLine = lineOffset + i;
       blocks.push(
         <div
           key={`tsk_${i}`}
           style={{ paddingLeft: `${indent}px` }}
-          className="flex items-start gap-2 text-xs"
+          className="flex items-start gap-2 text-xs sm:text-sm py-0.5"
         >
-          <span
-            className={`mt-0.5 inline-flex items-center justify-center w-3.5 h-3.5 rounded border text-[10px] shrink-0 ${
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleCheckboxLine?.(absLine, !done);
+            }}
+            className={`mt-0.5 inline-flex items-center justify-center w-4 h-4 rounded border text-[10px] shrink-0 transition-colors ${
+              onToggleCheckboxLine ? "cursor-pointer hover:border-[#2d6a3e]" : ""
+            } ${
               done
                 ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
                 : "bg-white border-[#8fa395]"
             }`}
           >
             {done ? "✓" : ""}
-          </span>
-          <span className={done ? "line-through text-[#526657]" : ""}>
+          </button>
+          <span className={done ? "line-through text-[#526657]" : "text-[#141f17]"}>
             {renderInlineRichText(taskMatch[3])}
           </span>
         </div>
@@ -264,17 +413,19 @@ export function RichNoteMarkdown({
         <div
           key={`bl_${i}`}
           style={{ paddingLeft: `${indent}px` }}
-          className="flex items-start gap-1.5 text-xs"
+          className="flex items-start gap-2 text-xs sm:text-sm"
         >
           <span className="text-[#2d6a3e] font-bold mt-0.5">•</span>
-          <span className="flex-1">{renderInlineRichText(bulletMatch[2])}</span>
+          <span className="flex-1 text-[#141f17]">
+            {renderInlineRichText(bulletMatch[2])}
+          </span>
         </div>
       );
       continue;
     }
 
     blocks.push(
-      <p key={`p_${i}`} className="text-xs text-[#141f17] leading-relaxed">
+      <p key={`p_${i}`} className="text-xs sm:text-sm text-[#141f17] leading-relaxed">
         {renderInlineRichText(line)}
       </p>
     );

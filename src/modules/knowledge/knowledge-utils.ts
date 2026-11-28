@@ -304,6 +304,20 @@ export function extractNoteOutboundLinks(
     }
   }
 
+  // Also capture any raw [[target#sec|alias]] links if typed directly without autocomplete
+  const wikiRegex = /(!)?\[\[([^\]]+)\]\]/g;
+  while ((m = wikiRegex.exec(markdown)) !== null) {
+    if (m[1] === "!") continue;
+    const raw = m[2].trim();
+    const target = (raw.split("|")[0] ?? raw).split("#")[0].trim();
+    if (!target) continue;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(target)) {
+      pushUnique(target, target);
+    } else {
+      pushUnique(normalizeLookupKey(target), target);
+    }
+  }
+
   for (const s of extraSlugs) {
     pushUnique(s, s);
   }

@@ -58,7 +58,8 @@ import { DayDetailDrawer } from "./day-detail-drawer";
 import { DayTransactionsHoverPreview } from "./day-transactions-hover-preview";
 import {
   dayHasHoverPreview,
-  type DayPreviewAnchorRect,
+  resolveHoveredDayState,
+  type DayPreviewHoverState,
 } from "./day-preview-utils";
 import { SettingsAndRecurringModals } from "./settings-and-recurring-modals";
 import { SimulationFloatingBar } from "./simulation-floating-bar";
@@ -125,10 +126,8 @@ export function InsightsClient({
   const [activeTab, setActiveTab] = useState<DashboardViewTab>("overview");
   const [hoveredCurveDay, setHoveredCurveDay] =
     useState<ComputedDayRow | null>(null);
-  const [hoveredAuditDay, setHoveredAuditDay] = useState<{
-    date: string;
-    rect: DayPreviewAnchorRect;
-  } | null>(null);
+  const [hoveredAuditDay, setHoveredAuditDay] =
+    useState<DayPreviewHoverState | null>(null);
 
   // Category / Tag dashboard filters
   const [tagPeriodScope, setTagPeriodScope] = useState<"month" | "quarter">(
@@ -2828,6 +2827,53 @@ export function InsightsClient({
                         cumulativeDiff,
                       }) => {
                         const hasPreview = dayHasHoverPreview(day);
+                        const handleAuditCellEnter = (
+                          e: React.MouseEvent<HTMLTableCellElement>
+                        ) => {
+                          setHoveredAuditDay(
+                            resolveHoveredDayState(day, e.currentTarget)
+                          );
+                        };
+                        const auditNumericCells = [
+                          {
+                            value: formatBRL(day.dailyTarget),
+                            className: "text-right",
+                          },
+                          {
+                            value: formatBRL(day.dailyAmount),
+                            className: `text-right font-semibold ${
+                              day.dailyAmount > day.dailyTarget
+                                ? "text-[#9e1c1c]"
+                                : "text-[#141f17]"
+                            }`,
+                          },
+                          {
+                            value: formatBRL(dayDiff, true),
+                            className: `text-right font-semibold ${
+                              dayDiff >= 0 ? "text-[#1b5e20]" : "text-[#9e1c1c]"
+                            }`,
+                          },
+                          {
+                            value: formatBRL(runningAllowed),
+                            className: "text-right text-[#4e6153]",
+                          },
+                          {
+                            value: formatBRL(runningSpent),
+                            className: "text-right font-semibold",
+                          },
+                          {
+                            value: formatBRL(cumulativeDiff, true),
+                            className: `text-right font-bold ${
+                              cumulativeDiff >= 0
+                                ? "text-[#1b5e20]"
+                                : "text-[#9e1c1c]"
+                            }`,
+                          },
+                          {
+                            value: formatBRL(day.projectedBalance),
+                            className: `text-right font-bold ${day.liquidity.bgClass}`,
+                          },
+                        ];
                         return (
                           <tr
                             key={day.date}
@@ -2845,24 +2891,7 @@ export function InsightsClient({
                             }`}
                           >
                             <td
-                              onMouseEnter={(e) => {
-                                if (hasPreview) {
-                                  const r =
-                                    e.currentTarget.getBoundingClientRect();
-                                  setHoveredAuditDay({
-                                    date: day.date,
-                                    rect: {
-                                      left: r.left,
-                                      right: r.right,
-                                      top: r.top,
-                                      bottom: r.bottom,
-                                    },
-                                  });
-                                } else {
-                                  setHoveredAuditDay(null);
-                                }
-                              }}
-                              onMouseLeave={() => setHoveredAuditDay(null)}
+                              onMouseEnter={handleAuditCellEnter}
                               className="py-1.5 px-3"
                             >
                               <span
@@ -2875,45 +2904,15 @@ export function InsightsClient({
                                 {formatFullDate(day.date)}
                               </span>
                             </td>
-                          <td className="py-1.5 px-3 text-right">
-                            {formatBRL(day.dailyTarget)}
-                          </td>
-                          <td
-                            className={`py-1.5 px-3 text-right font-semibold ${
-                              day.dailyAmount > day.dailyTarget
-                                ? "text-[#9e1c1c]"
-                                : "text-[#141f17]"
-                            }`}
-                          >
-                            {formatBRL(day.dailyAmount)}
-                          </td>
-                          <td
-                            className={`py-1.5 px-3 text-right font-semibold ${
-                              dayDiff >= 0 ? "text-[#1b5e20]" : "text-[#9e1c1c]"
-                            }`}
-                          >
-                            {formatBRL(dayDiff, true)}
-                          </td>
-                          <td className="py-1.5 px-3 text-right text-[#4e6153]">
-                            {formatBRL(runningAllowed)}
-                          </td>
-                          <td className="py-1.5 px-3 text-right font-semibold">
-                            {formatBRL(runningSpent)}
-                          </td>
-                          <td
-                            className={`py-1.5 px-3 text-right font-bold ${
-                              cumulativeDiff >= 0
-                                ? "text-[#1b5e20]"
-                                : "text-[#9e1c1c]"
-                            }`}
-                          >
-                            {formatBRL(cumulativeDiff, true)}
-                          </td>
-                          <td
-                            className={`py-1.5 px-3 text-right font-bold ${day.liquidity.bgClass}`}
-                          >
-                            {formatBRL(day.projectedBalance)}
-                          </td>
+                          {auditNumericCells.map((cell, cellIdx) => (
+                            <td
+                              key={cellIdx}
+                              onMouseEnter={handleAuditCellEnter}
+                              className={`py-1.5 px-3 ${cell.className}`}
+                            >
+                              {cell.value}
+                            </td>
+                          ))}
                         </tr>
                         );
                       }

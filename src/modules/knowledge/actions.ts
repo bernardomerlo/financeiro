@@ -3,19 +3,30 @@
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { client, db, ensureSchema } from "@/db";
+import { getTodayIsoDate } from "@/lib/cashflow-engine";
 import { bujoEntityLinks } from "@/modules/bujo/schema";
 import {
   buildNoteSlug,
   extractNoteOutboundLinks,
+  parsePropertiesJson,
 } from "./knowledge-utils";
+import {
+  applyTicketStatusTransition,
+  normalizeTicketStage,
+  type TicketStage,
+} from "./ticket-lifecycle";
 import { notes } from "./schema";
-import type { NoteProperties, NoteType } from "./types";
+import type { NoteEntityRef, NoteProperties, NoteType } from "./types";
 
-function revalidateKnowledgePaths(slug?: string) {
+function revalidateKnowledgePaths(slug?: string, bujoDate?: string) {
   revalidatePath("/");
   revalidatePath("/notas");
+  revalidatePath("/bujo");
   if (slug) {
     revalidatePath(`/notas/${slug}`);
+  }
+  if (bujoDate) {
+    revalidatePath(`/bujo/${bujoDate}`);
   }
   revalidatePath("/financeiro/insights");
 }
@@ -283,4 +294,151 @@ export async function deleteNoteAction(id: string): Promise<{ ok: boolean }> {
 
   revalidateKnowledgePaths(existing[0]?.slug);
   return { ok: true };
+}
+
+export async function transitionTicketStatusAction(input: {
+  id: string;
+  nextStatus: string;
+  dateIso?: string;
+}): Promise<{
+  ok: boolean;
+  nextStage: TicketStage;
+  properties: NoteProperties;
+  contentMarkdown: string;
+}> {
+  await ensureSchema();
+
+  const existing = await db
+    .select()
+    .from(notes)
+    .where(eq(notes.id, input.id))
+    .limit(1);
+  const cur = existing[0];
+  if (!cur) {
+    throw new Error("Chamado não encontrado.");
+  }
+
+  const todayIso =
+    input.dateIso ||
+    getTodayIsoDate(new Date(), process.env.APP_TIMEZONE || undefined);
+  const currentProps = parsePropertiesJson(cur.propertiesJson);
+  const currentTags = JSON.parse(cur.tags || "[]") as string[];
+
+  const result = applyTicketStatusTransition({
+    properties: currentProps,
+    contentMarkdown: cur.contentMarkdown,
+    nextStatus: input.nextStatus,
+    dateIso: todayIso,
+  });
+
+  const nowIso = new Date().toISOString();
+  await db
+    .update(notes)
+    .set({
+      propertiesJson: JSON.stringify(result.properties),
+      contentMarkdown: result.contentMarkdown,
+      updatedAt: nowIso,
+    })
+    .where(eq(notes.id, cur.id));
+
+  await syncNoteFtsAndLinks({
+    id: cur.id,
+    title: cur.title,
+    category: cur.category,
+    folderPath: cur.folderPath,
+    tags: currentTags,
+    contentMarkdown: result.contentMarkdown,
+    properties: result.properties,
+  });
+
+  revalidateKnowledgePaths(cur.slug, todayIso);
+  return {
+    ok: true,
+    nextStage: result.nextStage,
+    properties: result.properties,
+    contentMarkdown: result.contentMarkdown,
+  };
+}
+
+export async function createTicketAction(input: {
+  kind: "css" | "bg" | "tk";
+  codeOrTitle: string;
+  systemNote?: { title: string; slug: string; folderPath: string } | null;
+  childTicket?: { label: string; slug: string | null } | null;
+  status?: string;
+  externalUrl?: string;
+  description?: string;
+  tags?: string[];
+  dateIso?: string;
+}): Promise<{ ok: boolean; id: string; slug: string }> {
+  await ensureSchema();
+
+  const raw = input.codeOrTitle.trim();
+  if (!raw) {
+    throw new Error("Informe o número ou título do chamado.");
+  }
+
+  let title = raw;
+  const upper = raw.toUpperCase();
+  if (input.kind === "css" && !upper.startsWith("CSS-")) {
+    title = `CSS-${raw}`;
+  } else if (input.kind === "bg" && !upper.startsWith("BG-")) {
+    title = `BG-${raw}`;
+  } else if (input.kind === "tk" && !upper.startsWith("TK-") && /^\d+$/.test(raw)) {
+    title = `TK-${raw}`;
+  }
+
+  const todayIso =
+    input.dateIso ||
+    getTodayIsoDate(new Date(), process.env.APP_TIMEZONE || undefined);
+  const stage = normalizeTicketStage(input.status ?? "todo");
+  const folderPath = input.systemNote?.folderPath || "Empresas/SEFAZ";
+  const category = folderPath.split("/")[0] || "Empresas";
+
+  const numericId = raw.replace(/^(CSS|BG|TK)-/i, "").trim();
+  const autoUrl =
+    input.externalUrl?.trim() ||
+    (input.kind === "css" && /^\d+$/.test(numericId)
+      ? `https://css.sefaz.es.gov.br/front/ticket.form.php?id=${numericId}`
+      : input.kind !== "css" && /^\d+$/.test(numericId)
+      ? `https://azure.sefaz.es.gov.br/SUAREC/SUDES/_backlogs/backlog/Alpha/Epics/?workitem=${numericId}`
+      : "");
+
+  const systemRef: NoteEntityRef[] = input.systemNote
+    ? [{ label: input.systemNote.title, slug: input.systemNote.slug }]
+    : [];
+  const child: NoteEntityRef[] =
+    input.childTicket && input.childTicket.label.trim()
+      ? [
+          {
+            label: input.childTicket.label.trim(),
+            slug: input.childTicket.slug,
+          },
+        ]
+      : [];
+
+  const properties: NoteProperties = {
+    status: stage,
+    start: todayIso,
+    end: stage === "done" ? todayIso : null,
+    externalUrl: autoUrl || null,
+    systemRef,
+    ...(child.length > 0 ? { child } : {}),
+  };
+
+  const descPart = input.description?.trim() ? `${input.description.trim()}\n\n` : "";
+  const contentMarkdown = `${descPart}# History\n\n- [${todayIso}](/bujo/${todayIso}) - ${stage}\n`;
+
+  const created = await createNoteAction({
+    title,
+    category,
+    folderPath,
+    noteType: "ticket",
+    tags: input.tags ?? [],
+    properties,
+    contentMarkdown,
+  });
+
+  revalidateKnowledgePaths(created.slug, todayIso);
+  return created;
 }

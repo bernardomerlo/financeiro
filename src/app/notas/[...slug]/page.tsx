@@ -1,5 +1,6 @@
 import React from "react";
 import { notFound } from "next/navigation";
+import { getTodayIsoDate } from "@/lib/cashflow-engine";
 import {
   getKnowledgeDashboardData,
   getNoteDetailBySlug,
@@ -25,7 +26,16 @@ export default async function NotaDetailPage({
     notFound();
   }
 
+  const todayIso = getTodayIsoDate(
+    new Date(),
+    process.env.APP_TIMEZONE || undefined
+  );
+
   return (
-    <NoteDetailClient initialDetail={detail} allNotes={dashboard.notes} />
+    <NoteDetailClient
+      initialDetail={detail}
+      allNotes={dashboard.notes}
+      todayIso={todayIso}
+    />
   );
 }

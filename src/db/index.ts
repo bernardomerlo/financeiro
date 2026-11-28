@@ -245,6 +245,14 @@ async function runSchemaMigration() {
       `CREATE INDEX IF NOT EXISTS idx_notes_category ON notes(category)`,
       `CREATE INDEX IF NOT EXISTS idx_notes_type ON notes(note_type)`,
       `CREATE INDEX IF NOT EXISTS idx_notes_updated ON notes(updated_at)`,
+      `CREATE TABLE IF NOT EXISTS knowledge_assets (
+        id TEXT PRIMARY KEY,
+        filename TEXT NOT NULL,
+        mime_type TEXT NOT NULL,
+        size_bytes INTEGER NOT NULL,
+        data_base64 TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )`,
     ],
     "write"
   );

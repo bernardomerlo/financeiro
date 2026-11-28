@@ -6,6 +6,7 @@ import { healthExercises, healthSleeps } from "@/modules/health/schema";
 import { books, readingLogs } from "@/modules/library/schema";
 import { notes } from "@/modules/knowledge/schema";
 import { parseBrazilianBankNotification } from "@/lib/notification-parser";
+import { isTicketOpenStatus } from "@/modules/knowledge/knowledge-spaces";
 import type { CrossInsightsPayload } from "./cross-insights";
 
 export async function getCrossModuleInsightsData(): Promise<CrossInsightsPayload> {
@@ -120,8 +121,7 @@ export async function getCrossModuleInsightsData(): Promise<CrossInsightsPayload
       totalTicketsCount += 1;
       try {
         const parsed = JSON.parse(n.propertiesJson || "{}") as { status?: string };
-        const st = (parsed.status ?? "").trim().toLowerCase();
-        if (st !== "prod" && st !== "done" && st !== "concluido" && st !== "concluído") {
+        if (isTicketOpenStatus(parsed.status)) {
           openTicketsCount += 1;
         }
       } catch {

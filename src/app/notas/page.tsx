@@ -1,24 +1,52 @@
-import React from "react";
-import { getKnowledgeDashboardData } from "@/modules/knowledge/queries";
-import { KnowledgeHomeClient } from "@/modules/knowledge/components/knowledge-home-client";
+import React, { Suspense } from "react";
+import { getTodayIsoDate } from "@/lib/cashflow-engine";
+import {
+  getEnrichedTicketsData,
+  getKnowledgeDashboardData,
+} from "@/modules/knowledge/queries";
+import {
+  KnowledgeHomeClient,
+  type KnowledgeMainView,
+} from "@/modules/knowledge/components/knowledge-home-client";
 
 export const dynamic = "force-dynamic";
 
 export default async function NotasPage({
   searchParams,
 }: {
-  searchParams: Promise<{ space?: string; q?: string }>;
+  searchParams: Promise<{
+    view?: string;
+    folder?: string;
+    focus?: string;
+    q?: string;
+  }>;
 }) {
-  const [initialData, params] = await Promise.all([
+  const [initialData, initialTickets, params] = await Promise.all([
     getKnowledgeDashboardData(),
+    getEnrichedTicketsData(),
     searchParams,
   ]);
 
+  const todayIso = getTodayIsoDate(
+    new Date(),
+    process.env.APP_TIMEZONE || undefined
+  );
+  const viewParam: KnowledgeMainView =
+    params.view === "tickets" || params.view === "graph"
+      ? params.view
+      : "home";
+
   return (
-    <KnowledgeHomeClient
-      initialData={initialData}
-      initialSpace={params.space}
-      initialQuery={params.q ?? ""}
-    />
+    <Suspense fallback={null}>
+      <KnowledgeHomeClient
+        initialData={initialData}
+        initialTickets={initialTickets}
+        todayIso={todayIso}
+        initialView={viewParam}
+        initialFolder={params.folder ?? ""}
+        initialFocusSlug={params.focus ?? ""}
+        initialQuery={params.q ?? ""}
+      />
+    </Suspense>
   );
 }

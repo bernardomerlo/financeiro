@@ -11,11 +11,18 @@ import {
 } from "./knowledge-utils";
 import {
   getNoteContextLabel,
+  isTicketOpenStatus,
   resolveNoteSpace,
   SEARCH_HL_END,
   SEARCH_HL_START,
   type KnowledgeSpaceId,
 } from "./knowledge-spaces";
+import {
+  buildTicketTimeline,
+  linkTicketHierarchy,
+  type EnrichedTicket,
+} from "./ticket-lifecycle";
+import { getTodayIsoDate } from "@/lib/cashflow-engine";
 import type {
   KnowledgeDashboardData,
   KnowledgeSearchHit,
@@ -73,10 +80,9 @@ export async function getKnowledgeDashboardData(): Promise<KnowledgeDashboardDat
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "pt-BR"));
 
   const tickets = mapped.filter((n) => n.noteType === "ticket");
-  const openTicketsCount = tickets.filter((t) => {
-    const st = (t.properties.status ?? "").trim().toLowerCase();
-    return st !== "prod" && st !== "done" && st !== "concluido" && st !== "concluído";
-  }).length;
+  const openTicketsCount = tickets.filter((t) =>
+    isTicketOpenStatus(t.properties.status)
+  ).length;
 
   return {
     notes: mapped,
@@ -93,6 +99,25 @@ export async function getKnowledgeDashboardData(): Promise<KnowledgeDashboardDat
       projectsCount: mapped.filter((n) => n.noteType === "project" || n.noteType === "kanban").length,
     },
   };
+}
+
+export async function getEnrichedTicketsData(): Promise<EnrichedTicket[]> {
+  await ensureSchema();
+  const todayIso = getTodayIsoDate(
+    new Date(),
+    process.env.APP_TIMEZONE || undefined
+  );
+  const rows = await db
+    .select()
+    .from(notes)
+    .where(eq(notes.isArchived, 0))
+    .orderBy(desc(notes.updatedAt), asc(notes.title));
+
+  const ticketRows = rows.filter((r) => r.noteType === "ticket");
+  const enriched = ticketRows.map((row) =>
+    buildTicketTimeline(mapSummary(row), row.contentMarkdown, todayIso)
+  );
+  return linkTicketHierarchy(enriched);
 }
 
 export async function getNoteDetailBySlug(
