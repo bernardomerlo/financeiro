@@ -11,11 +11,14 @@ import {
   SlidersHorizontal,
   Bell,
   HeartPulse,
+  Layers,
   LayoutGrid,
   Library,
+  Search,
   Wallet,
   BookOpenCheck,
 } from "lucide-react";
+import { openGlobalSearchPalette } from "./global-command-palette";
 import { useCashflowStore } from "@/store/use-cashflow-store";
 import {
   addMonthsToYearMonth,
@@ -69,6 +72,8 @@ export function TopNavbar({
   const isHealthModule = pathname.startsWith("/saude");
   const isBujoModule = pathname.startsWith("/bujo");
   const isLibraryModule = pathname.startsWith("/biblioteca");
+  const isNotesModule =
+    pathname.startsWith("/notas") || pathname.startsWith("/conhecimento");
   const isFinanceModule =
     pathname.startsWith("/financeiro") ||
     pathname.startsWith("/insights") ||
@@ -268,6 +273,18 @@ export function TopNavbar({
               <span>Biblioteca</span>
             </NavLink>
             <NavLink
+              href="/notas"
+              icon={<Layers className="w-3 h-3 text-[#2d6a3e] shrink-0" />}
+              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
+              className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 ${
+                isNotesModule
+                  ? "bg-white text-[#141f17] shadow-2xs"
+                  : "text-[#4e6153]"
+              }`}
+            >
+              <span>Notas</span>
+            </NavLink>
+            <NavLink
               href="/financeiro"
               icon={<Wallet className="w-3 h-3 text-[#2d6a3e] shrink-0" />}
               spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
@@ -295,6 +312,16 @@ export function TopNavbar({
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={openGlobalSearchPalette}
+            className="w-8 h-8 rounded-lg border border-[#d5ded8] bg-[#f8faf8] active:bg-[#eff3f0] text-[#4e6153] flex items-center justify-center cursor-pointer"
+            aria-label="Buscar no Hub (Ctrl+K)"
+            title="Buscar no Hub (Ctrl+K)"
+          >
+            <Search className="w-3.5 h-3.5 text-[#2d6a3e]" />
+          </button>
+
           <NavLink
             href="/financeiro/notificacoes"
             icon={<Bell className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />}
@@ -388,6 +415,19 @@ export function TopNavbar({
             </NavLink>
 
             <NavLink
+              href="/notas"
+              icon={<Layers className="w-3.5 h-3.5 shrink-0" />}
+              className={`px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                isNotesModule
+                  ? "bg-[#2d6a3e] text-white"
+                  : "text-[#c5d1c8] hover:text-white"
+              }`}
+              title="Conhecimento & Notas"
+            >
+              <span>Notas</span>
+            </NavLink>
+
+            <NavLink
               href="/financeiro"
               icon={<Wallet className="w-3.5 h-3.5 shrink-0" />}
               className={`px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors ${
@@ -413,6 +453,19 @@ export function TopNavbar({
               <span>Saúde</span>
             </NavLink>
           </div>
+
+          <button
+            type="button"
+            onClick={openGlobalSearchPalette}
+            className="h-8 px-2.5 rounded-lg border border-[#d5ded8] bg-[#f8faf8] hover:bg-[#eff3f0] text-xs font-semibold text-[#4e6153] flex items-center gap-1.5 cursor-pointer"
+            title="Buscar Notas, Livros e BuJo (Ctrl+K)"
+          >
+            <Search className="w-3.5 h-3.5 text-[#2d6a3e]" />
+            <span className="hidden xl:inline">Buscar</span>
+            <kbd className="px-1 py-0.5 rounded bg-white border border-[#d5ded8] text-[9px] font-bold text-[#526657]">
+              Ctrl+K
+            </kbd>
+          </button>
 
           {/* Financeiro Sub-navigation */}
           {isFinanceModule && (

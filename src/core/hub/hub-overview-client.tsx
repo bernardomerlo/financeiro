@@ -13,6 +13,7 @@ import {
   Dumbbell,
   Footprints,
   HeartPulse,
+  Layers,
   LayoutGrid,
   Library,
   Moon,
@@ -37,6 +38,7 @@ import type { MobileNotificationRecord } from "@/app/actions";
 import type { HealthDashboardData } from "@/modules/health/actions";
 import type { BujoDayViewData } from "@/modules/bujo/types";
 import type { LibraryDashboardData } from "@/modules/library/types";
+import type { KnowledgeDashboardData } from "@/modules/knowledge/types";
 import { TopNavbar } from "@/core/components/top-navbar";
 
 interface HubReadingBookPreview {
@@ -61,6 +63,7 @@ interface HubOverviewClientProps {
   initialTodayBujo: BujoDayViewData;
   initialLibrarySummary?: LibraryDashboardData["summary"];
   initialReadingBooks?: HubReadingBookPreview[];
+  initialKnowledgeStats?: KnowledgeDashboardData["stats"];
 }
 
 export function HubOverviewClient({
@@ -70,6 +73,7 @@ export function HubOverviewClient({
   initialTodayBujo,
   initialLibrarySummary,
   initialReadingBooks = [],
+  initialKnowledgeStats,
 }: HubOverviewClientProps) {
   const {
     isHydrated,
@@ -354,7 +358,7 @@ export function HubOverviewClient({
         </div>
 
         {/* Modules Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
           {/* MODULE 1: BULLET JOURNAL */}
           <div className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs flex flex-col justify-between space-y-4">
             <div className="space-y-3">
@@ -617,6 +621,67 @@ export function HubOverviewClient({
                 className="flex-1 h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center justify-center gap-1.5"
               >
                 <span>Abrir Biblioteca</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* MODULE 5: CONHECIMENTO */}
+          <div className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs flex flex-col justify-between space-y-4">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 flex items-center justify-center">
+                    <Layers className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-extrabold text-[#141f17]">
+                      Conhecimento
+                    </h2>
+                    <p className="text-[11px] text-[#526657]">
+                      Notas, Sistemas & Chamados
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {initialKnowledgeStats ? (
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
+                      <div className="text-[10px] text-[#526657]">Notas / Tech</div>
+                      <div className="text-xs font-extrabold text-[#141f17] tabular-nums">
+                        {initialKnowledgeStats.totalNotes} /{" "}
+                        {initialKnowledgeStats.techCount}
+                      </div>
+                    </div>
+                    <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
+                      <div className="text-[10px] text-[#526657]">Chamados Abertos</div>
+                      <div className="text-xs font-extrabold text-[#141f17] tabular-nums">
+                        {initialKnowledgeStats.openTicketsCount} /{" "}
+                        {initialKnowledgeStats.totalTicketsCount}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-[11px] text-[#526657]">
+                    {initialKnowledgeStats.systemsCount} sistemas •{" "}
+                    {initialKnowledgeStats.contactsCount} contatos •{" "}
+                    {initialKnowledgeStats.coursesCount} matérias
+                  </div>
+                </div>
+              ) : (
+                <div className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs text-[#526657]">
+                  Base pessoal conectada ao BuJo e busca Ctrl+K.
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 pt-2 border-t border-[#e4ebe6]">
+              <Link
+                href="/notas"
+                className="flex-1 h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center justify-center gap-1.5"
+              >
+                <span>Abrir Conhecimento</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

@@ -72,6 +72,16 @@ export interface CrossInsightsPayload {
   notifications: CrossNotificationInput[];
   books?: CrossBookInput[];
   readingLogs?: CrossReadingLogInput[];
+  notesSummary?: {
+    totalNotes: number;
+    contactsCount: number;
+    systemsCount: number;
+    openTicketsCount: number;
+    totalTicketsCount: number;
+    coursesCount: number;
+    techCount: number;
+    projectsCount: number;
+  };
 }
 
 export interface UnifiedDayCrossRecord {
@@ -104,6 +114,7 @@ export type CrossDomainName =
   | "Treinos"
   | "BuJo"
   | "Biblioteca"
+  | "Conhecimento"
   | "Notificações";
 
 export interface CrossDomainInsightItem {
@@ -164,6 +175,11 @@ export interface CrossInsightsReport {
     booksFinished: number;
     readingLogsCount: number;
     readingPagesTotal: number;
+    notesTotal: number;
+    notesSystemsCount: number;
+    notesOpenTicketsCount: number;
+    notesCoursesCount: number;
+    notesContactsCount: number;
   };
   correlations: {
     sleepPairedDays: number;
@@ -829,6 +845,30 @@ export function computeCrossInsightsReport(input: {
     });
   }
 
+  const notesSummary = payload.notesSummary ?? {
+    totalNotes: 0,
+    contactsCount: 0,
+    systemsCount: 0,
+    openTicketsCount: 0,
+    totalTicketsCount: 0,
+    coursesCount: 0,
+    techCount: 0,
+    projectsCount: 0,
+  };
+
+  if (notesSummary.totalNotes > 0) {
+    insights.push({
+      id: "knowledge-vault-cross",
+      tone: notesSummary.openTicketsCount > 0 ? "info" : "positive",
+      domains: ["Conhecimento", "BuJo"],
+      title: `Acervo de Conhecimento: ${notesSummary.totalNotes} notas (${notesSummary.openTicketsCount} chamados em aberto)`,
+      summary: `Você mantém ${notesSummary.systemsCount} sistemas documentados, ${notesSummary.contactsCount} contatos, ${notesSummary.coursesCount} matérias e ${notesSummary.projectsCount} projetos conectados ao Bullet Journal e busca global Ctrl+K.`,
+      metricLabel: `${notesSummary.totalTicketsCount} chamados`,
+      actionHref: "/notas",
+      actionLabel: "Abrir Conhecimento",
+    });
+  }
+
   if (topFinanceTag) {
     insights.push({
       id: "finance-top-tag-automation",
@@ -880,6 +920,11 @@ export function computeCrossInsightsReport(input: {
       booksFinished,
       readingLogsCount,
       readingPagesTotal,
+      notesTotal: notesSummary.totalNotes,
+      notesSystemsCount: notesSummary.systemsCount,
+      notesOpenTicketsCount: notesSummary.openTicketsCount,
+      notesCoursesCount: notesSummary.coursesCount,
+      notesContactsCount: notesSummary.contactsCount,
     },
     correlations: {
       sleepPairedDays: elapsedSleepDays.length,

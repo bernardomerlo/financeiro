@@ -1578,28 +1578,32 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                   <span className="font-bold text-[#526657]">
                     Citado por:
                   </span>
-                  {dayState.backlinks.map((bl) => (
-                    <Link
-                      key={bl.id}
-                      href={
-                        bl.sourceType === "bujo_day"
-                          ? `/bujo/${bl.sourceId}`
-                          : "/bujo"
-                      }
-                      onClick={(e) => {
-                        if (
-                          bl.sourceType === "bujo_day" &&
-                          isValidIsoDate(bl.sourceId)
-                        ) {
-                          e.preventDefault();
-                          navigateToDay(bl.sourceId);
-                        }
-                      }}
-                      className="px-2 py-0.5 rounded bg-[#fff3cd] border border-[#ffe69c] text-[#7c5800] font-semibold hover:underline"
-                    >
-                      {bl.sourceId}
-                    </Link>
-                  ))}
+                  {dayState.backlinks.map((bl) => {
+                    const targetHref =
+                      bl.href ??
+                      (bl.sourceType === "bujo_day"
+                        ? `/bujo/${bl.sourceId}`
+                        : "/bujo");
+                    const displayLabel = bl.label ?? bl.sourceId;
+                    return (
+                      <Link
+                        key={bl.id}
+                        href={targetHref}
+                        onClick={(e) => {
+                          if (
+                            bl.sourceType === "bujo_day" &&
+                            isValidIsoDate(bl.sourceId)
+                          ) {
+                            e.preventDefault();
+                            navigateToDay(bl.sourceId);
+                          }
+                        }}
+                        className="px-2 py-0.5 rounded bg-[#fff3cd] border border-[#ffe69c] text-[#7c5800] font-semibold hover:underline"
+                      >
+                        {displayLabel}
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             )}

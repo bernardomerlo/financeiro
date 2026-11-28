@@ -1,0 +1,198 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import {
+  parseKanbanColumns,
+  serializeKanbanColumns,
+} from "@/modules/knowledge/knowledge-utils";
+import type { KanbanColumn } from "@/modules/knowledge/types";
+
+export function KanbanBoardView({
+  markdown,
+  onChangeMarkdown,
+}: {
+  markdown: string;
+  onChangeMarkdown: (nextMarkdown: string) => void;
+}) {
+  const parsed = parseKanbanColumns(markdown);
+  const [columns, setColumns] = useState<KanbanColumn[]>(parsed.columns);
+  const [draftByCol, setDraftByCol] = useState<Record<number, string>>({});
+
+  function commitColumns(next: KanbanColumn[]) {
+    setColumns(next);
+    onChangeMarkdown(serializeKanbanColumns(next, parsed.footer));
+  }
+
+  function handleAddCard(colIdx: number) {
+    const title = (draftByCol[colIdx] ?? "").trim();
+    if (!title) return;
+    const next = columns.map((col, idx) =>
+      idx === colIdx
+        ? {
+            ...col,
+            cards: [
+              ...col.cards,
+              { id: `kc_${Date.now()}`, title, done: false },
+            ],
+          }
+        : col
+    );
+    setDraftByCol((d) => ({ ...d, [colIdx]: "" }));
+    commitColumns(next);
+  }
+
+  function handleMoveCard(fromCol: number, cardIdx: number, delta: -1 | 1) {
+    const toCol = fromCol + delta;
+    if (toCol < 0 || toCol >= columns.length) return;
+    const card = columns[fromCol]?.cards[cardIdx];
+    if (!card) return;
+    const next = columns.map((col, idx) => {
+      if (idx === fromCol) {
+        return { ...col, cards: col.cards.filter((_, i) => i !== cardIdx) };
+      }
+      if (idx === toCol) {
+        return { ...col, cards: [...col.cards, card] };
+      }
+      return col;
+    });
+    commitColumns(next);
+  }
+
+  function handleToggleDone(colIdx: number, cardIdx: number) {
+    const next = columns.map((col, idx) =>
+      idx === colIdx
+        ? {
+            ...col,
+            cards: col.cards.map((c, ci) =>
+              ci === cardIdx ? { ...c, done: !c.done } : c
+            ),
+          }
+        : col
+    );
+    commitColumns(next);
+  }
+
+  function handleDeleteCard(colIdx: number, cardIdx: number) {
+    const next = columns.map((col, idx) =>
+      idx === colIdx
+        ? { ...col, cards: col.cards.filter((_, i) => i !== cardIdx) }
+        : col
+    );
+    commitColumns(next);
+  }
+
+  return (
+    <div className="flex gap-3 overflow-x-auto pb-2 thin-scroll">
+      {columns.map((col, colIdx) => (
+        <div
+          key={col.name}
+          className="w-64 shrink-0 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] p-2.5 flex flex-col gap-2"
+        >
+          <div className="flex items-center justify-between px-1">
+            <h3 className="text-xs font-extrabold text-[#141f17]">
+              {col.name}
+            </h3>
+            <span className="px-1.5 py-0.5 rounded-full bg-white border border-[#d5ded8] text-[10px] font-bold text-[#526657] tabular-nums">
+              {col.cards.length}
+            </span>
+          </div>
+
+          <div className="space-y-1.5 flex-1">
+            {col.cards.map((card, cardIdx) => (
+              <div
+                key={card.id}
+                className="p-2 rounded-lg bg-white border border-[#d5ded8] shadow-2xs space-y-1.5 text-xs"
+              >
+                <div className="flex items-start gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleDone(colIdx, cardIdx)}
+                    className={`mt-0.5 w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 cursor-pointer ${
+                      card.done
+                        ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
+                        : "bg-white border-[#8fa395]"
+                    }`}
+                  >
+                    {card.done && <Check className="w-2.5 h-2.5" />}
+                  </button>
+                  <span
+                    className={`flex-1 break-words ${
+                      card.done
+                        ? "line-through text-[#526657]"
+                        : "text-[#141f17] font-medium"
+                    }`}
+                  >
+                    {card.title}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between pt-1 border-t border-[#eff3f0]">
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={colIdx === 0}
+                      onClick={() => handleMoveCard(colIdx, cardIdx, -1)}
+                      className="p-0.5 rounded hover:bg-[#eff3f0] disabled:opacity-30 cursor-pointer"
+                      title="Mover para coluna anterior"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={colIdx === columns.length - 1}
+                      onClick={() => handleMoveCard(colIdx, cardIdx, 1)}
+                      className="p-0.5 rounded hover:bg-[#eff3f0] disabled:opacity-30 cursor-pointer"
+                      title="Mover para próxima coluna"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteCard(colIdx, cardIdx)}
+                    className="p-0.5 text-[#526657] hover:text-[#9e1c1c] cursor-pointer"
+                    title="Remover card"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleAddCard(colIdx);
+            }}
+            className="flex items-center gap-1 pt-1"
+          >
+            <input
+              type="text"
+              value={draftByCol[colIdx] ?? ""}
+              onChange={(e) =>
+                setDraftByCol((d) => ({ ...d, [colIdx]: e.target.value }))
+              }
+              placeholder="+ Card..."
+              className="flex-1 h-7 px-2 rounded-lg border border-[#c5d1c8] bg-white text-[11px]"
+            />
+            <button
+              type="submit"
+              className="h-7 w-7 rounded-lg bg-[#2d6a3e] text-white flex items-center justify-center shrink-0 cursor-pointer"
+              title="Adicionar card"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+          </form>
+        </div>
+      ))}
+    </div>
+  );
+}

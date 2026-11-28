@@ -134,6 +134,16 @@ describe("computeCrossInsightsReport", () => {
             pagesReadDelta: 45,
           },
         ],
+        notesSummary: {
+          totalNotes: 160,
+          contactsCount: 32,
+          systemsCount: 27,
+          openTicketsCount: 5,
+          totalTicketsCount: 23,
+          coursesCount: 30,
+          techCount: 29,
+          projectsCount: 11,
+        },
       },
     });
 
@@ -163,6 +173,9 @@ describe("computeCrossInsightsReport", () => {
     // Must surface actionable cross-domain insights
     expect(report.coverage.booksFinished).toBe(1);
     expect(report.coverage.readingPagesTotal).toBe(45);
+    expect(report.coverage.notesTotal).toBe(160);
+    expect(report.coverage.notesOpenTicketsCount).toBe(5);
+    expect(report.insights.some((i) => i.id === "knowledge-vault-cross")).toBe(true);
     expect(report.insights.some((i) => i.id === "library-reading-cross")).toBe(true);
     expect(report.insights.some((i) => i.id === "notif-pending")).toBe(true);
     expect(report.insights.some((i) => i.id === "sleep-vs-spend-compare")).toBe(true);

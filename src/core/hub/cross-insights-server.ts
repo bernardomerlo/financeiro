@@ -4,6 +4,7 @@ import { mobileNotifications } from "@/db/schema";
 import { bujoDays, bujoTasks } from "@/modules/bujo/schema";
 import { healthExercises, healthSleeps } from "@/modules/health/schema";
 import { books, readingLogs } from "@/modules/library/schema";
+import { notes } from "@/modules/knowledge/schema";
 import { parseBrazilianBankNotification } from "@/lib/notification-parser";
 import type { CrossInsightsPayload } from "./cross-insights";
 
@@ -18,6 +19,7 @@ export async function getCrossModuleInsightsData(): Promise<CrossInsightsPayload
     notifRows,
     bookRows,
     readingLogRows,
+    noteRows,
   ] = await Promise.all([
     db
       .select({
@@ -95,6 +97,13 @@ export async function getCrossModuleInsightsData(): Promise<CrossInsightsPayload
         pagesReadDelta: readingLogs.pagesReadDelta,
       })
       .from(readingLogs),
+    db
+      .select({
+        noteType: notes.noteType,
+        propertiesJson: notes.propertiesJson,
+        isArchived: notes.isArchived,
+      })
+      .from(notes),
   ]);
 
   const validNotifs = notifRows.filter((n) => {
@@ -102,6 +111,24 @@ export async function getCrossModuleInsightsData(): Promise<CrossInsightsPayload
     const isIgnored = n.detectedType === "ignored" || parsed.detectedType === "ignored";
     return !(isIgnored && n.status !== "processed");
   });
+
+  const activeNotes = noteRows.filter((n) => !n.isArchived);
+  let openTicketsCount = 0;
+  let totalTicketsCount = 0;
+  for (const n of activeNotes) {
+    if (n.noteType === "ticket") {
+      totalTicketsCount += 1;
+      try {
+        const parsed = JSON.parse(n.propertiesJson || "{}") as { status?: string };
+        const st = (parsed.status ?? "").trim().toLowerCase();
+        if (st !== "prod" && st !== "done" && st !== "concluido" && st !== "concluído") {
+          openTicketsCount += 1;
+        }
+      } catch {
+        openTicketsCount += 1;
+      }
+    }
+  }
 
   return {
     sleeps: sleepRows,
@@ -119,5 +146,17 @@ export async function getCrossModuleInsightsData(): Promise<CrossInsightsPayload
     })),
     books: bookRows,
     readingLogs: readingLogRows,
+    notesSummary: {
+      totalNotes: activeNotes.length,
+      contactsCount: activeNotes.filter((n) => n.noteType === "contact").length,
+      systemsCount: activeNotes.filter((n) => n.noteType === "system").length,
+      openTicketsCount,
+      totalTicketsCount,
+      coursesCount: activeNotes.filter((n) => n.noteType === "course").length,
+      techCount: activeNotes.filter((n) => n.noteType === "tech").length,
+      projectsCount: activeNotes.filter(
+        (n) => n.noteType === "project" || n.noteType === "kanban"
+      ).length,
+    },
   };
 }

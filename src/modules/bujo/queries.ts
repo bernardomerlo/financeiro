@@ -4,6 +4,7 @@ import { healthExercises, healthSleeps } from "@/modules/health/schema";
 import { getHealthDailySummaryMap } from "@/modules/health/summary";
 import { getFinanceDailySummaryMap } from "@/modules/finance/summary";
 import { getLibraryDailySummaryMap } from "@/modules/library/summary";
+import { notes } from "@/modules/knowledge/schema";
 import { bujoDays, bujoEntityLinks, bujoMonths, bujoTasks } from "./schema";
 import {
   buildMonthCalendarGrid,
@@ -137,19 +138,51 @@ export async function getBujoDayViewData(
       targetSlug: l.targetSlug,
     }));
 
+  const backlinkNoteIds = Array.from(
+    new Set(
+      linkRows
+        .filter((l) => l.targetSlug === date && l.sourceType === "note")
+        .map((l) => l.sourceId)
+    )
+  );
+  const backlinkNoteMap = new Map<string, { slug: string; title: string }>();
+  if (backlinkNoteIds.length > 0) {
+    const matchedNotes = await db
+      .select({ id: notes.id, slug: notes.slug, title: notes.title })
+      .from(notes)
+      .where(inArray(notes.id, backlinkNoteIds));
+    for (const mn of matchedNotes) {
+      backlinkNoteMap.set(mn.id, { slug: mn.slug, title: mn.title });
+    }
+  }
+
   const backlinks = linkRows
     .filter(
       (l) =>
         l.targetSlug === date &&
         !(l.sourceType === "bujo_day" && l.sourceId === date)
     )
-    .map((l) => ({
-      id: l.id,
-      sourceType: l.sourceType,
-      sourceId: l.sourceId,
-      targetRaw: l.targetRaw,
-      targetSlug: l.targetSlug,
-    }));
+    .map((l) => {
+      if (l.sourceType === "note") {
+        const ref = backlinkNoteMap.get(l.sourceId);
+        return {
+          id: l.id,
+          sourceType: l.sourceType,
+          sourceId: l.sourceId,
+          targetRaw: l.targetRaw,
+          targetSlug: l.targetSlug,
+          href: ref ? `/notas/${ref.slug}` : "/notas",
+          label: ref ? `Nota: ${ref.title}` : "Nota conectada",
+        };
+      }
+      return {
+        id: l.id,
+        sourceType: l.sourceType,
+        sourceId: l.sourceId,
+        targetRaw: l.targetRaw,
+        targetSlug: l.targetSlug,
+      };
+    });
 
   return {
     date,

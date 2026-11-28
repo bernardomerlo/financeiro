@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import { NavigationProgress } from "@/core/components/navigation-progress";
+import { GlobalCommandPalette } from "@/core/components/global-command-palette";
 import "./globals.css";
 
 const inter = Inter({
@@ -38,6 +39,7 @@ export default function RootLayout({
       <body className="font-sans tabular-nums antialiased selection:bg-[#2d5a3c] selection:text-white">
         <Suspense fallback={null}>
           <NavigationProgress />
+          <GlobalCommandPalette />
         </Suspense>
         {children}
         <Toaster position="top-center" richColors closeButton />

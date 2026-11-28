@@ -28,6 +28,8 @@ export interface BujoEntityLinkDTO {
   sourceId: string;
   targetRaw: string;
   targetSlug: string;
+  href?: string;
+  label?: string;
 }
 
 export interface ResolvedHabitState {

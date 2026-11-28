@@ -35,6 +35,7 @@ const DOMAIN_BADGE_CLASS: Record<CrossDomainName, string> = {
   Treinos: "bg-[#fef3c7] text-[#92400e] border-[#fde68a]",
   BuJo: "bg-[#f3e8ff] text-[#6b21a8] border-[#e9d5ff]",
   Biblioteca: "bg-[#fff3cd] text-[#7c5800] border-[#ffe69c]",
+  Conhecimento: "bg-teal-50 text-teal-800 border-teal-200",
   Notificações: "bg-[#ffedd5] text-[#9a3412] border-[#fed7aa]",
 };
 
@@ -136,7 +137,7 @@ export function HubRadarStrip({
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#2d6a3e]" />
             <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
-              Radar Cruzado do Hub • Finanças × Saúde × BuJo × Notificações
+              Radar Cruzado do Hub • Finanças × Saúde × BuJo × Conhecimento
             </h2>
           </div>
           <p className="text-[11px] text-[#526657] mt-0.5">
@@ -234,7 +235,8 @@ export function HubRadarStrip({
             {coverage.booksTotal} livro(s) • {coverage.booksFinished} lido(s)
           </div>
           <div className="text-[10px] text-[#526657] mt-0.5">
-            {coverage.readingPagesTotal} pág. em {coverage.readingLogsCount} sessões
+            {coverage.readingPagesTotal} pág. em {coverage.readingLogsCount} sessões •{" "}
+            {coverage.notesTotal} notas ({coverage.notesOpenTicketsCount} chamados)
           </div>
         </div>
       </div>
@@ -394,6 +396,9 @@ export function CrossModuleDashboardTab({
           <div className="text-[11px] text-[#526657]">
             Tarefas: <strong>{coverage.bujoTasksDone}/{coverage.bujoTasksTotal}</strong>{" "}
             • Lidos: <strong>{coverage.booksFinished}</strong> ({coverage.booksReading} lendo)
+            {coverage.notesTotal > 0
+              ? ` • ${coverage.notesTotal} notas (${coverage.notesOpenTicketsCount} chamados)`
+              : ""}
           </div>
         </div>
       </div>

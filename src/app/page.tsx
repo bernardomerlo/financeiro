@@ -7,6 +7,7 @@ import {
 import { fetchHealthDashboardDataAction } from "@/modules/health/actions";
 import { getBujoDayViewData } from "@/modules/bujo/queries";
 import { getLibraryDashboardData } from "@/modules/library/queries";
+import { getKnowledgeDashboardData } from "@/modules/knowledge/queries";
 import { HubOverviewClient } from "@/core/hub/hub-overview-client";
 
 export const dynamic = "force-dynamic";
@@ -17,14 +18,21 @@ export default async function HubHomePage() {
     process.env.APP_TIMEZONE || undefined
   );
 
-  const [cashflowData, notifications, healthData, todayBujo, libraryData] =
-    await Promise.all([
-      fetchInitialCashflowData(),
-      fetchMobileNotificationsAction(),
-      fetchHealthDashboardDataAction(),
-      getBujoDayViewData(todayIso),
-      getLibraryDashboardData(),
-    ]);
+  const [
+    cashflowData,
+    notifications,
+    healthData,
+    todayBujo,
+    libraryData,
+    knowledgeData,
+  ] = await Promise.all([
+    fetchInitialCashflowData(),
+    fetchMobileNotificationsAction(),
+    fetchHealthDashboardDataAction(),
+    getBujoDayViewData(todayIso),
+    getLibraryDashboardData(),
+    getKnowledgeDashboardData(),
+  ]);
 
   return (
     <HubOverviewClient
@@ -44,6 +52,7 @@ export default async function HubHomePage() {
           totalPages: b.totalPages,
           progressPct: b.progressPct,
         }))}
+      initialKnowledgeStats={knowledgeData.stats}
     />
   );
 }

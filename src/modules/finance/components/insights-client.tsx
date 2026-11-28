@@ -55,6 +55,11 @@ import {
 } from "./cross-insights-panel";
 import { LaunchModal } from "./launch-modal";
 import { DayDetailDrawer } from "./day-detail-drawer";
+import { DayTransactionsHoverPreview } from "./day-transactions-hover-preview";
+import {
+  dayHasHoverPreview,
+  type DayPreviewAnchorRect,
+} from "./day-preview-utils";
 import { SettingsAndRecurringModals } from "./settings-and-recurring-modals";
 import { SimulationFloatingBar } from "./simulation-floating-bar";
 
@@ -120,6 +125,10 @@ export function InsightsClient({
   const [activeTab, setActiveTab] = useState<DashboardViewTab>("overview");
   const [hoveredCurveDay, setHoveredCurveDay] =
     useState<ComputedDayRow | null>(null);
+  const [hoveredAuditDay, setHoveredAuditDay] = useState<{
+    date: string;
+    rect: DayPreviewAnchorRect;
+  } | null>(null);
 
   // Category / Tag dashboard filters
   const [tagPeriodScope, setTagPeriodScope] = useState<"month" | "quarter">(
@@ -269,6 +278,9 @@ export function InsightsClient({
 
   const selectedDayRow = selectedDayForDetail
     ? projection.allDaysMap[selectedDayForDetail] || null
+    : null;
+  const hoveredAuditDayRow = hoveredAuditDay
+    ? projection.allDaysMap[hoveredAuditDay.date] || null
     : null;
 
   // Core + Advanced Financial Intelligence Metrics
@@ -2814,23 +2826,55 @@ export function InsightsClient({
                         runningSpent,
                         dayDiff,
                         cumulativeDiff,
-                      }) => (
-                        <tr
-                          key={day.date}
-                          onClick={() =>
-                            setSelectedDayForDetail(day.date, "expense_daily")
-                          }
-                          className={`cursor-pointer hover:brightness-95 ${
-                            day.isToday
-                              ? "bg-[#bdd7c5] font-bold"
-                              : day.isPast
-                              ? "bg-[#dce6df]"
-                              : "bg-white"
-                          }`}
-                        >
-                          <td className="py-1.5 px-3">
-                            {formatFullDate(day.date)}
-                          </td>
+                      }) => {
+                        const hasPreview = dayHasHoverPreview(day);
+                        return (
+                          <tr
+                            key={day.date}
+                            onClick={() => {
+                              setHoveredAuditDay(null);
+                              setSelectedDayForDetail(day.date, "expense_daily");
+                            }}
+                            onMouseLeave={() => setHoveredAuditDay(null)}
+                            className={`cursor-pointer hover:brightness-95 ${
+                              day.isToday
+                                ? "bg-[#bdd7c5] font-bold"
+                                : day.isPast
+                                ? "bg-[#dce6df]"
+                                : "bg-white"
+                            }`}
+                          >
+                            <td
+                              onMouseEnter={(e) => {
+                                if (hasPreview) {
+                                  const r =
+                                    e.currentTarget.getBoundingClientRect();
+                                  setHoveredAuditDay({
+                                    date: day.date,
+                                    rect: {
+                                      left: r.left,
+                                      right: r.right,
+                                      top: r.top,
+                                      bottom: r.bottom,
+                                    },
+                                  });
+                                } else {
+                                  setHoveredAuditDay(null);
+                                }
+                              }}
+                              onMouseLeave={() => setHoveredAuditDay(null)}
+                              className="py-1.5 px-3"
+                            >
+                              <span
+                                className={
+                                  hasPreview
+                                    ? "underline decoration-dotted decoration-[#2d6a3e]/55 underline-offset-2"
+                                    : undefined
+                                }
+                              >
+                                {formatFullDate(day.date)}
+                              </span>
+                            </td>
                           <td className="py-1.5 px-3 text-right">
                             {formatBRL(day.dailyTarget)}
                           </td>
@@ -2871,7 +2915,8 @@ export function InsightsClient({
                             {formatBRL(day.projectedBalance)}
                           </td>
                         </tr>
-                      )
+                        );
+                      }
                     )}
                   </tbody>
                 </table>
@@ -2880,6 +2925,15 @@ export function InsightsClient({
           </div>
         )}
       </main>
+
+      <AnimatePresence>
+        {hoveredAuditDayRow && hoveredAuditDay && (
+          <DayTransactionsHoverPreview
+            dayRow={hoveredAuditDayRow}
+            anchorRect={hoveredAuditDay.rect}
+          />
+        )}
+      </AnimatePresence>
 
       <LaunchModal currentEndOfMonthBalance={projectedEndOfMonth} />
       <DayDetailDrawer

@@ -227,9 +227,43 @@ async function runSchemaMigration() {
       )`,
       `CREATE INDEX IF NOT EXISTS idx_reading_logs_book ON reading_logs(book_id, date)`,
       `CREATE INDEX IF NOT EXISTS idx_reading_logs_date ON reading_logs(date)`,
+      `CREATE TABLE IF NOT EXISTS notes (
+        id TEXT PRIMARY KEY,
+        slug TEXT NOT NULL UNIQUE,
+        title TEXT NOT NULL,
+        category TEXT NOT NULL,
+        folder_path TEXT NOT NULL,
+        note_type TEXT NOT NULL DEFAULT 'general',
+        tags TEXT NOT NULL DEFAULT '[]',
+        properties_json TEXT NOT NULL DEFAULT '{}',
+        content_markdown TEXT NOT NULL DEFAULT '',
+        is_pinned INTEGER NOT NULL DEFAULT 0,
+        is_archived INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS idx_notes_category ON notes(category)`,
+      `CREATE INDEX IF NOT EXISTS idx_notes_type ON notes(note_type)`,
+      `CREATE INDEX IF NOT EXISTS idx_notes_updated ON notes(updated_at)`,
     ],
     "write"
   );
+
+  // Enable native SQLite FTS5 full-text search index for Knowledge notes
+  try {
+    await client.execute(
+      `CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(
+        note_id UNINDEXED,
+        title,
+        category,
+        folder_path,
+        tags,
+        content
+      )`
+    );
+  } catch (ftsErr) {
+    console.warn("FTS5 unavailable on current SQLite instance, using LIKE fallback:", ftsErr);
+  }
 
   // Safe column upgrades for previously created health tables
   await Promise.all([

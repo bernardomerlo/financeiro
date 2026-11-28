@@ -32,6 +32,11 @@ import { formatBRL, formatFullDate, formatShortDate } from "@/lib/format";
 import { TopNavbar } from "@/core/components/top-navbar";
 import { LaunchModal } from "./launch-modal";
 import { DayDetailDrawer } from "./day-detail-drawer";
+import { DayTransactionsHoverPreview } from "./day-transactions-hover-preview";
+import {
+  dayHasHoverPreview,
+  type DayPreviewAnchorRect,
+} from "./day-preview-utils";
 import { SimulationFloatingBar } from "./simulation-floating-bar";
 import { SettingsAndRecurringModals } from "./settings-and-recurring-modals";
 import { MobileQuickEntry } from "./mobile-quick-entry";
@@ -130,6 +135,10 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
     date: string;
     colType: FieldColumnType;
     key: number;
+  } | null>(null);
+  const [hoveredDayState, setHoveredDayState] = useState<{
+    date: string;
+    rect: DayPreviewAnchorRect;
   } | null>(null);
 
   const emptyDragImgRef = useRef<HTMLCanvasElement | null>(null);
@@ -307,6 +316,9 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
   const selectedDayRow = selectedDayForDetail
     ? projection.allDaysMap[selectedDayForDetail] || null
     : null;
+  const hoveredDayRow = hoveredDayState
+    ? projection.allDaysMap[hoveredDayState.date] || null
+    : null;
 
   function handleExportCSV() {
     const rows: string[] = [
@@ -350,7 +362,10 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
           }
         }}
       >
-        <div className="flex-1 min-h-0 bg-white rounded-lg border border-[#cfd8d2] shadow-2xs grid grid-cols-3 divide-x divide-[#cfd8d2] overflow-hidden">
+        <div
+          className="flex-1 min-h-0 bg-white rounded-lg border border-[#cfd8d2] shadow-2xs grid grid-cols-3 divide-x divide-[#cfd8d2] overflow-hidden"
+          onMouseLeave={() => setHoveredDayState(null)}
+        >
           {projection.months.map((monthCol) => (
             <DesktopMonthColumn
               key={monthCol.yearMonth}
@@ -360,6 +375,7 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
               recentlyDropped={recentlyDropped}
               emptyDragCanvas={emptyDragImgRef.current}
               onDragStartCell={(info, clientX, clientY) => {
+                setHoveredDayState(null);
                 setDraggedCell(info);
                 setDragCursor({ x: clientX, y: clientY });
               }}
@@ -375,12 +391,30 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
               onDropOnTarget={(info, targetDate, targetColType) =>
                 handleDropCell(info, targetDate, targetColType)
               }
-              onSelectCell={(dateIso, colType) =>
-                setSelectedDayForDetail(dateIso, colType)
-              }
+              onHoverDay={(dateIso, rect) => {
+                if (!dateIso || !rect) {
+                  setHoveredDayState(null);
+                  return;
+                }
+                setHoveredDayState({ date: dateIso, rect });
+              }}
+              onSelectCell={(dateIso, colType) => {
+                setHoveredDayState(null);
+                setSelectedDayForDetail(dateIso, colType);
+              }}
             />
           ))}
         </div>
+
+        {/* Floating Day Transactions Hover Preview */}
+        <AnimatePresence>
+          {!draggedCell && hoveredDayRow && hoveredDayState && (
+            <DayTransactionsHoverPreview
+              dayRow={hoveredDayRow}
+              anchorRect={hoveredDayState.rect}
+            />
+          )}
+        </AnimatePresence>
 
         {/* Floating Animated Drag Preview Pill following the Cursor */}
         <AnimatePresence>
@@ -771,6 +805,7 @@ interface DesktopMonthColumnProps {
     targetDate: string,
     targetColType: FieldColumnType
   ) => void;
+  onHoverDay: (dateIso: string | null, rect?: DayPreviewAnchorRect) => void;
   onSelectCell: (dateIso: string, colType: FieldColumnType) => void;
 }
 
@@ -784,6 +819,7 @@ function DesktopMonthColumn({
   onDragOverTarget,
   onDragEndCell,
   onDropOnTarget,
+  onHoverDay,
   onSelectCell,
 }: DesktopMonthColumnProps) {
   const monthNameOnly = column.title.split(" ")[0];
@@ -902,6 +938,8 @@ function DesktopMonthColumn({
             recentlyDropped?.date === day.date &&
             recentlyDropped?.colType === col;
 
+          const hasPreview = dayHasHoverPreview(day);
+
           return (
             <div
               key={day.date}
@@ -921,10 +959,36 @@ function DesktopMonthColumn({
                     draggedCell &&
                     handleCellDrop(e, day.date, draggedCell.colType)
                   }
+                  onMouseEnter={(e) => {
+                    if (!draggedCell && hasPreview) {
+                      const r = e.currentTarget.getBoundingClientRect();
+                      onHoverDay(day.date, {
+                        left: r.left,
+                        right: r.right,
+                        top: r.top,
+                        bottom: r.bottom,
+                      });
+                    } else {
+                      onHoverDay(null);
+                    }
+                  }}
+                  onMouseLeave={() => onHoverDay(null)}
                   onClick={() => onSelectCell(day.date, "expense_daily")}
-                  className="col-span-3 text-center flex items-center justify-center gap-1 cursor-pointer hover:bg-black/5 transition-colors"
+                  className={`col-span-3 text-center flex items-center justify-center gap-1 cursor-pointer transition-colors ${
+                    hasPreview
+                      ? "hover:bg-[#e8f5e9]/70"
+                      : "hover:bg-black/5"
+                  }`}
                 >
-                  <span>{formatFullDate(day.date)}</span>
+                  <span
+                    className={
+                      hasPreview
+                        ? "underline decoration-dotted decoration-[#2d6a3e]/50 underline-offset-2"
+                        : undefined
+                    }
+                  >
+                    {formatFullDate(day.date)}
+                  </span>
                   {day.isToday && (
                     <span className="w-1.5 h-1.5 rounded-full bg-[#1b5e20] shrink-0" />
                   )}
