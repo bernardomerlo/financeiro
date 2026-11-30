@@ -60,6 +60,7 @@ import {
   dayHasHoverPreview,
   resolveHoveredDayState,
   type DayPreviewHoverState,
+  type DayPreviewScope,
 } from "./day-preview-utils";
 import { SettingsAndRecurringModals } from "./settings-and-recurring-modals";
 import { SimulationFloatingBar } from "./simulation-floating-bar";
@@ -2827,17 +2828,22 @@ export function InsightsClient({
                         cumulativeDiff,
                       }) => {
                         const hasPreview = dayHasHoverPreview(day);
-                        const handleAuditCellEnter = (
-                          e: React.MouseEvent<HTMLTableCellElement>
-                        ) => {
-                          setHoveredAuditDay(
-                            resolveHoveredDayState(day, e.currentTarget)
-                          );
-                        };
-                        const auditNumericCells = [
+                        const handleAuditCellEnter =
+                          (scope: DayPreviewScope) =>
+                          (e: React.MouseEvent<HTMLTableCellElement>) => {
+                            setHoveredAuditDay(
+                              resolveHoveredDayState(day, e.currentTarget, scope)
+                            );
+                          };
+                        const auditNumericCells: Array<{
+                          value: string;
+                          className: string;
+                          scope: DayPreviewScope;
+                        }> = [
                           {
                             value: formatBRL(day.dailyTarget),
                             className: "text-right",
+                            scope: "expense_daily",
                           },
                           {
                             value: formatBRL(day.dailyAmount),
@@ -2846,20 +2852,24 @@ export function InsightsClient({
                                 ? "text-[#9e1c1c]"
                                 : "text-[#141f17]"
                             }`,
+                            scope: "expense_daily",
                           },
                           {
                             value: formatBRL(dayDiff, true),
                             className: `text-right font-semibold ${
                               dayDiff >= 0 ? "text-[#1b5e20]" : "text-[#9e1c1c]"
                             }`,
+                            scope: "expense_daily",
                           },
                           {
                             value: formatBRL(runningAllowed),
                             className: "text-right text-[#4e6153]",
+                            scope: "expense_daily",
                           },
                           {
                             value: formatBRL(runningSpent),
                             className: "text-right font-semibold",
+                            scope: "expense_daily",
                           },
                           {
                             value: formatBRL(cumulativeDiff, true),
@@ -2868,10 +2878,12 @@ export function InsightsClient({
                                 ? "text-[#1b5e20]"
                                 : "text-[#9e1c1c]"
                             }`,
+                            scope: "expense_daily",
                           },
                           {
                             value: formatBRL(day.projectedBalance),
                             className: `text-right font-bold ${day.liquidity.bgClass}`,
+                            scope: "balance",
                           },
                         ];
                         return (
@@ -2891,7 +2903,7 @@ export function InsightsClient({
                             }`}
                           >
                             <td
-                              onMouseEnter={handleAuditCellEnter}
+                              onMouseEnter={handleAuditCellEnter("all")}
                               className="py-1.5 px-3"
                             >
                               <span
@@ -2907,7 +2919,7 @@ export function InsightsClient({
                           {auditNumericCells.map((cell, cellIdx) => (
                             <td
                               key={cellIdx}
-                              onMouseEnter={handleAuditCellEnter}
+                              onMouseEnter={handleAuditCellEnter(cell.scope)}
                               className={`py-1.5 px-3 ${cell.className}`}
                             >
                               {cell.value}
@@ -2930,6 +2942,7 @@ export function InsightsClient({
           <DayTransactionsHoverPreview
             dayRow={hoveredAuditDayRow}
             anchorRect={hoveredAuditDay.rect}
+            scope={hoveredAuditDay.scope}
           />
         )}
       </AnimatePresence>

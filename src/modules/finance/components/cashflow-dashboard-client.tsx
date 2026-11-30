@@ -37,6 +37,7 @@ import {
   resolveHoveredDayState,
   dayHasHoverPreview,
   type DayPreviewHoverState,
+  type DayPreviewScope,
 } from "./day-preview-utils";
 import { SimulationFloatingBar } from "./simulation-floating-bar";
 import { SettingsAndRecurringModals } from "./settings-and-recurring-modals";
@@ -405,6 +406,7 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
             <DayTransactionsHoverPreview
               dayRow={hoveredDayRow}
               anchorRect={hoveredDayState.rect}
+              scope={hoveredDayState.scope}
             />
           )}
         </AnimatePresence>
@@ -932,11 +934,17 @@ function DesktopMonthColumn({
             recentlyDropped?.colType === col;
 
           const hasPreview = dayHasHoverPreview(day);
-          const handleCellMouseEnter = (e: React.MouseEvent<HTMLElement>) => {
-            onHoverDay(
-              resolveHoveredDayState(day, e.currentTarget, Boolean(draggedCell))
-            );
-          };
+          const handleCellMouseEnter =
+            (scope: DayPreviewScope) => (e: React.MouseEvent<HTMLElement>) => {
+              onHoverDay(
+                resolveHoveredDayState(
+                  day,
+                  e.currentTarget,
+                  scope,
+                  Boolean(draggedCell)
+                )
+              );
+            };
 
           return (
             <div
@@ -958,7 +966,7 @@ function DesktopMonthColumn({
                     draggedCell &&
                     handleCellDrop(e, day.date, draggedCell.colType)
                   }
-                  onMouseEnter={handleCellMouseEnter}
+                  onMouseEnter={handleCellMouseEnter("all")}
                   onClick={() => onSelectCell(day.date, "expense_daily")}
                   className={`col-span-3 text-center flex items-center justify-center gap-1 cursor-pointer transition-colors ${
                     hasPreview
@@ -991,7 +999,7 @@ function DesktopMonthColumn({
                   }}
                   transition={{ type: "spring", stiffness: 450, damping: 18 }}
                   draggable={day.incomeTotal > 0}
-                  onMouseEnter={handleCellMouseEnter}
+                  onMouseEnter={handleCellMouseEnter("income")}
                   onDragStart={(e) =>
                     day.incomeTotal > 0 &&
                     handleCellDragStart(
@@ -1054,7 +1062,7 @@ function DesktopMonthColumn({
                   }}
                   transition={{ type: "spring", stiffness: 450, damping: 18 }}
                   draggable={day.fixedExpenseTotal > 0}
-                  onMouseEnter={handleCellMouseEnter}
+                  onMouseEnter={handleCellMouseEnter("expense_fixed")}
                   onDragStart={(e) =>
                     day.fixedExpenseTotal > 0 &&
                     handleCellDragStart(
@@ -1129,7 +1137,7 @@ function DesktopMonthColumn({
                   }}
                   transition={{ type: "spring", stiffness: 450, damping: 18 }}
                   draggable={day.dailyAmount > 0}
-                  onMouseEnter={handleCellMouseEnter}
+                  onMouseEnter={handleCellMouseEnter("expense_daily")}
                   onDragStart={(e) =>
                     day.dailyAmount > 0 &&
                     handleCellDragStart(
@@ -1186,7 +1194,7 @@ function DesktopMonthColumn({
 
               {/* Saldo (cols 10-12) */}
               <div
-                onMouseEnter={handleCellMouseEnter}
+                onMouseEnter={handleCellMouseEnter("balance")}
                 onDragOver={(e) =>
                   draggedCell &&
                   handleCellDragOver(e, day.date, draggedCell.colType)
