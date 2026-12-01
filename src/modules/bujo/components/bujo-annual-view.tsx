@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Ban,
   CalendarPlus,
@@ -24,6 +25,11 @@ import {
 } from "@/modules/bujo/actions";
 import { useSerializedMutationQueue } from "@/modules/bujo/use-mutation-queue";
 import { NavLink } from "@/core/components/nav-link";
+import {
+  EASE_FLUID,
+  FadeSection,
+  SPRING_SNAPPY,
+} from "@/core/components/motion-primitives";
 import type {
   BujoAnnualHeatmapDay,
   BujoAnnualMonthSection,
@@ -315,22 +321,24 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
   return (
     <div className="space-y-3">
       {/* Year Header */}
-      <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <NavLink
-            href={`/bujo/anual/${data.year - 1}`}
-            icon={<ChevronLeft className="w-4 h-4" />}
-            spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e]"
-            className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center"
-            title={`Ano anterior (${data.year - 1})`}
-          />
-          <div>
-            <div className="flex items-center gap-2">
+      <FadeSection className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2 min-w-0">
+        <div className="flex items-center gap-2 min-w-0 max-w-full">
+          <motion.div whileTap={{ scale: 0.92 }} transition={SPRING_SNAPPY} className="shrink-0">
+            <NavLink
+              href={`/bujo/anual/${data.year - 1}`}
+              icon={<ChevronLeft className="w-4 h-4" />}
+              spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e]"
+              className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center shrink-0"
+              title={`Ano anterior (${data.year - 1})`}
+            />
+          </motion.div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-base font-extrabold text-[#141f17]">
                 Log Anual {data.year}
               </h1>
               <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
                   isSyncing
                     ? "bg-[#fff3cd] text-[#7c5800]"
                     : "bg-[#eff3f0] text-[#526657]"
@@ -353,13 +361,15 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
               Objetivos anuais, Heatmap de hábitos & sono e compromissos mensais
             </p>
           </div>
-          <NavLink
-            href={`/bujo/anual/${data.year + 1}`}
-            icon={<ChevronRight className="w-4 h-4" />}
-            spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e]"
-            className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center"
-            title={`Próximo ano (${data.year + 1})`}
-          />
+          <motion.div whileTap={{ scale: 0.92 }} transition={SPRING_SNAPPY} className="shrink-0">
+            <NavLink
+              href={`/bujo/anual/${data.year + 1}`}
+              icon={<ChevronRight className="w-4 h-4" />}
+              spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e]"
+              className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center shrink-0"
+              title={`Próximo ano (${data.year + 1})`}
+            />
+          </motion.div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
@@ -371,10 +381,13 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
             {data.summary.vitaminDays} • 📖 {data.summary.readingDays}
           </span>
         </div>
-      </div>
+      </FadeSection>
 
       {/* Annual Heatmap */}
-      <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5">
+      <FadeSection
+        delay={0.04}
+        className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
@@ -386,26 +399,42 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
             </p>
           </div>
 
-          <div className="text-[11px] font-semibold text-[#141f17] min-h-[20px]">
-            {hoveredDay ? (
-              <span className="px-2 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8]">
-                {hoveredDay.date} •{" "}
-                {hoveredDay.sleepMinutes != null
-                  ? formatDurationHoursMinutes(hoveredDay.sleepMinutes)
-                  : "Sem sono"}{" "}
-                {hoveredDay.sleepScore != null
-                  ? `(Score ${hoveredDay.sleepScore})`
-                  : ""}{" "}
-                {hoveredDay.didGym ? "💪" : ""}
-                {hoveredDay.didVitamin ? "💊" : ""}
-                {hoveredDay.didCardio ? "🚴" : ""}
-                {hoveredDay.didReading ? "📖" : ""}
-              </span>
-            ) : (
-              <span className="text-[#526657]">
-                Passe o mouse sobre um dia para ver os detalhes
-              </span>
-            )}
+          <div className="text-[11px] font-semibold text-[#141f17] min-h-[24px] flex items-center min-w-0 max-w-full">
+            <AnimatePresence mode="wait">
+              {hoveredDay ? (
+                <motion.span
+                  key={hoveredDay.date}
+                  initial={{ opacity: 0, y: 4, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -3, scale: 0.98 }}
+                  transition={{ duration: 0.14, ease: EASE_FLUID }}
+                  className="inline-block max-w-full break-words px-2 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8]"
+                >
+                  {hoveredDay.date} •{" "}
+                  {hoveredDay.sleepMinutes != null
+                    ? formatDurationHoursMinutes(hoveredDay.sleepMinutes)
+                    : "Sem sono"}{" "}
+                  {hoveredDay.sleepScore != null
+                    ? `(Score ${hoveredDay.sleepScore})`
+                    : ""}{" "}
+                  {hoveredDay.didGym ? "💪" : ""}
+                  {hoveredDay.didVitamin ? "💊" : ""}
+                  {hoveredDay.didCardio ? "🚴" : ""}
+                  {hoveredDay.didReading ? "📖" : ""}
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="heatmap-hint"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.14, ease: EASE_FLUID }}
+                  className="text-[#526657]"
+                >
+                  Passe o mouse sobre um dia para ver os detalhes
+                </motion.span>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
@@ -445,10 +474,10 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
             ))}
           </div>
         </div>
-      </div>
+      </FadeSection>
 
       {/* Objetivos Anuais + Log Mensal */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <FadeSection delay={0.08} className="grid grid-cols-1 lg:grid-cols-12 gap-3">
         <div className="lg:col-span-5 bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5 h-fit">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
@@ -460,18 +489,18 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
             </span>
           </div>
 
-          <form onSubmit={handleAddGoal} className="flex items-center gap-1.5">
+          <form onSubmit={handleAddGoal} className="flex items-center gap-1.5 min-w-0">
             <input
               type="text"
               value={newGoalTitle}
               onChange={(e) => setNewGoalTitle(e.target.value)}
               placeholder="Novo objetivo do ano..."
-              className="flex-1 h-8 px-2.5 rounded-lg border border-[#c5d1c8] text-xs"
+              className="flex-1 w-full min-w-0 h-8 px-2.5 rounded-lg border border-[#c5d1c8] text-xs"
             />
             <button
               type="submit"
               disabled={!newGoalTitle.trim()}
-              className="h-8 px-2.5 rounded-lg bg-[#2d6a3e] text-white text-xs font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+              className="h-8 px-2.5 rounded-lg bg-[#2d6a3e] text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add</span>
@@ -484,47 +513,57 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                 Nenhum objetivo cadastrado para {data.year}.
               </div>
             ) : (
-              goals.map((goal) => {
-                const done = goal.status === "done";
-                return (
-                  <div
-                    key={goal.id}
-                    className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleToggle(goal, done ? "todo" : "done", "goal")
-                        }
-                        className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 cursor-pointer ${
-                          done
-                            ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
-                            : "bg-white border-[#8fa395]"
-                        }`}
-                      >
-                        {done && <Check className="w-3 h-3" />}
-                      </button>
-                      <span
-                        className={
-                          done
-                            ? "line-through text-[#526657]"
-                            : "font-medium text-[#141f17]"
-                        }
-                      >
-                        {goal.title}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(goal.id, "goal")}
-                      className="p-1 text-[#526657] hover:text-[#9e1c1c] cursor-pointer"
+              <AnimatePresence initial={false}>
+                {goals.map((goal) => {
+                  const done = goal.status === "done";
+                  return (
+                    <motion.div
+                      key={goal.id}
+                      layout
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: 0.18, ease: EASE_FLUID }}
+                      className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs"
                     >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </div>
-                );
-              })
+                      <div className="flex items-center gap-2 min-w-0">
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.84 }}
+                          transition={SPRING_SNAPPY}
+                          onClick={() =>
+                            handleToggle(goal, done ? "todo" : "done", "goal")
+                          }
+                          className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                            done
+                              ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
+                              : "bg-white border-[#8fa395]"
+                          }`}
+                        >
+                          {done && <Check className="w-3 h-3" />}
+                        </motion.button>
+                        <span
+                          className={`min-w-0 break-words transition-colors ${
+                            done
+                              ? "line-through text-[#526657]"
+                              : "font-medium text-[#141f17]"
+                          }`}
+                        >
+                          {goal.title}
+                        </span>
+                      </div>
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.88 }}
+                        onClick={() => handleDelete(goal.id, "goal")}
+                        className="p-1 text-[#526657] hover:text-[#9e1c1c] shrink-0 cursor-pointer"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </motion.button>
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
             )}
           </div>
         </div>
@@ -545,14 +584,14 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
               type="date"
               value={newCommitmentDate}
               onChange={(e) => setNewCommitmentDate(e.target.value)}
-              className="sm:col-span-4 h-8 px-2 rounded-lg border border-[#c5d1c8] text-xs font-semibold"
+              className="sm:col-span-4 w-full min-w-0 h-8 px-2 rounded-lg border border-[#c5d1c8] text-xs font-semibold"
             />
             <input
               type="text"
               value={newCommitmentTitle}
               onChange={(e) => setNewCommitmentTitle(e.target.value)}
               placeholder="Ex.: ENADE - Tópicos Especiais II..."
-              className="sm:col-span-6 h-8 px-2.5 rounded-lg border border-[#c5d1c8] text-xs"
+              className="sm:col-span-6 w-full min-w-0 h-8 px-2.5 rounded-lg border border-[#c5d1c8] text-xs"
             />
             <button
               type="submit"
@@ -587,129 +626,142 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                   </div>
                 ) : (
                   <div className="space-y-1">
-                    {sec.commitments.map((item) => {
-                      const done = item.status === "done";
-                      const cancelled = item.status === "cancelled";
-                      return (
-                        <div
-                          key={item.id}
-                          className="space-y-1 bg-white rounded border border-[#e4ebe6] px-2 py-1.5"
-                        >
-                          <div className="flex items-center justify-between gap-2 text-xs">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleToggle(
-                                    item,
-                                    done ? "todo" : "done",
-                                    "commitment"
-                                  )
-                                }
-                                className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 cursor-pointer ${
-                                  done
-                                    ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
-                                    : "bg-white border-[#8fa395]"
-                                }`}
-                              >
-                                {done && <Check className="w-2.5 h-2.5" />}
-                              </button>
-                              {item.date && (
-                                <Link
-                                  href={`/bujo/${item.date}`}
-                                  className="text-[10px] font-bold text-[#2d6a3e] bg-[#e8f5e9] px-1.5 py-0.2 rounded shrink-0"
+                    <AnimatePresence initial={false}>
+                      {sec.commitments.map((item) => {
+                        const done = item.status === "done";
+                        const cancelled = item.status === "cancelled";
+                        return (
+                          <motion.div
+                            key={item.id}
+                            layout
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.96 }}
+                            transition={{ duration: 0.18, ease: EASE_FLUID }}
+                            className="space-y-1 bg-white rounded border border-[#e4ebe6] px-2 py-1.5"
+                          >
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <motion.button
+                                  type="button"
+                                  whileTap={{ scale: 0.84 }}
+                                  transition={SPRING_SNAPPY}
+                                  onClick={() =>
+                                    handleToggle(
+                                      item,
+                                      done ? "todo" : "done",
+                                      "commitment"
+                                    )
+                                  }
+                                  className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                                    done
+                                      ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
+                                      : "bg-white border-[#8fa395]"
+                                  }`}
                                 >
-                                  {formatShortDate(item.date)}
-                                </Link>
-                              )}
-                              <span
-                                className={
-                                  done || cancelled
-                                    ? "line-through text-[#526657]"
-                                    : "text-[#141f17]"
-                                }
-                              >
-                                {item.title}
-                              </span>
+                                  {done && <Check className="w-2.5 h-2.5" />}
+                                </motion.button>
+                                {item.date && (
+                                  <Link
+                                    href={`/bujo/${item.date}`}
+                                    className="text-[10px] font-bold text-[#2d6a3e] bg-[#e8f5e9] px-1.5 py-0.2 rounded shrink-0"
+                                  >
+                                    {formatShortDate(item.date)}
+                                  </Link>
+                                )}
+                                <span
+                                  className={`min-w-0 break-words transition-colors ${
+                                    done || cancelled
+                                      ? "line-through text-[#526657]"
+                                      : "text-[#141f17]"
+                                  }`}
+                                >
+                                  {item.title}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-1 shrink-0">
+                                <motion.button
+                                  type="button"
+                                  whileTap={{ scale: 0.86 }}
+                                  onClick={() =>
+                                    handleToggle(
+                                      item,
+                                      cancelled ? "todo" : "cancelled",
+                                      "commitment"
+                                    )
+                                  }
+                                  className="p-0.5 text-[#526657] hover:text-[#7c5800] cursor-pointer"
+                                  title="Cancelar"
+                                >
+                                  <Ban className="w-3 h-3" />
+                                </motion.button>
+                                <motion.button
+                                  type="button"
+                                  whileTap={{ scale: 0.86 }}
+                                  onClick={() =>
+                                    handleDelete(item.id, "commitment")
+                                  }
+                                  className="p-0.5 text-[#526657] hover:text-[#9e1c1c] cursor-pointer"
+                                  title="Excluir"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </motion.button>
+                              </div>
                             </div>
 
-                            <div className="flex items-center gap-1 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleToggle(
-                                    item,
-                                    cancelled ? "todo" : "cancelled",
-                                    "commitment"
-                                  )
-                                }
-                                className="p-0.5 text-[#526657] hover:text-[#7c5800] cursor-pointer"
-                                title="Cancelar"
-                              >
-                                <Ban className="w-3 h-3" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleDelete(item.id, "commitment")
-                                }
-                                className="p-0.5 text-[#526657] hover:text-[#9e1c1c] cursor-pointer"
-                                title="Excluir"
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </button>
-                            </div>
-                          </div>
-
-                          {item.subtasks.length > 0 && (
-                            <div className="pl-5 space-y-0.5 border-l-2 border-[#d5ded8] ml-1.5">
-                              {item.subtasks.map((sub) => (
-                                <div
-                                  key={sub.id}
-                                  className="flex items-center gap-1.5 text-[11px]"
-                                >
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      handleToggle(
-                                        sub,
-                                        sub.status === "done" ? "todo" : "done",
-                                        "commitment"
-                                      )
-                                    }
-                                    className={`w-3 h-3 rounded border flex items-center justify-center shrink-0 cursor-pointer ${
-                                      sub.status === "done"
-                                        ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
-                                        : "bg-white border-[#8fa395]"
-                                    }`}
+                            {item.subtasks.length > 0 && (
+                              <div className="pl-5 space-y-0.5 border-l-2 border-[#d5ded8] ml-1.5">
+                                {item.subtasks.map((sub) => (
+                                  <div
+                                    key={sub.id}
+                                    className="flex items-center gap-1.5 text-[11px]"
                                   >
-                                    {sub.status === "done" && (
-                                      <Check className="w-2 h-2" />
-                                    )}
-                                  </button>
-                                  <span
-                                    className={
-                                      sub.status === "done"
-                                        ? "line-through text-[#526657]"
-                                        : ""
-                                    }
-                                  >
-                                    {sub.title}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                                    <motion.button
+                                      type="button"
+                                      whileTap={{ scale: 0.84 }}
+                                      transition={SPRING_SNAPPY}
+                                      onClick={() =>
+                                        handleToggle(
+                                          sub,
+                                          sub.status === "done" ? "todo" : "done",
+                                          "commitment"
+                                        )
+                                      }
+                                      className={`w-3 h-3 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                                        sub.status === "done"
+                                          ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
+                                          : "bg-white border-[#8fa395]"
+                                      }`}
+                                    >
+                                      {sub.status === "done" && (
+                                        <Check className="w-2 h-2" />
+                                      )}
+                                    </motion.button>
+                                    <span
+                                      className={`min-w-0 break-words ${
+                                        sub.status === "done"
+                                          ? "line-through text-[#526657]"
+                                          : ""
+                                      }`}
+                                    >
+                                      {sub.title}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </motion.div>
+                        );
+                      })}
+                    </AnimatePresence>
                   </div>
                 )}
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </FadeSection>
     </div>
   );
 }

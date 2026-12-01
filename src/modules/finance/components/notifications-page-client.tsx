@@ -153,7 +153,7 @@ export function NotificationsPageClient({
         simulationImpact={projection.totalSimulationImpactOnCurrentMonth}
       />
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-3 py-4 pb-16 space-y-3">
+      <main className="flex-1 min-w-0 max-w-4xl w-full mx-auto px-3 py-4 pb-16 space-y-3">
         <div className="flex items-center justify-between">
           <Link
             href="/financeiro"

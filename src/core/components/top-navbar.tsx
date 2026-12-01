@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
@@ -19,6 +20,7 @@ import {
   BookOpenCheck,
 } from "lucide-react";
 import { openGlobalSearchPalette } from "./global-command-palette";
+import { SPRING_SNAPPY, TabPill } from "./motion-primitives";
 import { useCashflowStore } from "@/store/use-cashflow-store";
 import {
   addMonthsToYearMonth,
@@ -203,6 +205,14 @@ export function TopNavbar({
   const todayLiquidity = classifyLiquidity(currentBalance);
   const endLiquidity = classifyLiquidity(projectedEndOfMonth);
   const [pendingNotifCount, setPendingNotifCount] = React.useState(0);
+  const mobileNavRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    const activeEl = mobileNavRef.current?.querySelector<HTMLElement>(
+      '[data-active="true"]'
+    );
+    activeEl?.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }, [pathname]);
 
   React.useEffect(() => {
     let active = true;
@@ -231,13 +241,17 @@ export function TopNavbar({
   return (
     <>
       {/* MOBILE HEADER: Hub Module Switcher + Quick Actions */}
-      <header className="flex lg:hidden h-12 bg-white border-b border-[#d8e0da] px-2.5 items-center justify-between gap-1.5 select-none shrink-0 z-30 sticky top-0">
-        <div className="flex items-center gap-1 min-w-0 overflow-x-auto thin-scroll">
+      <header className="flex lg:hidden w-full max-w-full h-12 bg-white border-b border-[#d8e0da] px-2.5 items-center justify-between gap-1.5 select-none shrink-0 z-30 sticky top-0">
+        <div
+          ref={mobileNavRef}
+          className="flex items-center gap-1 min-w-0 overflow-x-auto overflow-y-hidden no-scrollbar"
+        >
           <NavLink
             href="/"
+            data-active={isHubHome ? "true" : undefined}
             icon={<LayoutGrid className="w-3.5 h-3.5 shrink-0" />}
             spinnerClassName="w-3.5 h-3.5 animate-spin shrink-0"
-            className={`h-8 px-2 rounded-lg border flex items-center gap-1 shrink-0 text-xs font-bold transition-colors ${
+            className={`h-8 px-2 rounded-lg border flex items-center gap-1 shrink-0 whitespace-nowrap text-xs font-bold transition-colors ${
               isHubHome
                 ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
                 : "bg-[#eff3f0] border-[#d5ded8] text-[#141f17]"
@@ -250,63 +264,88 @@ export function TopNavbar({
           <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] shrink-0">
             <NavLink
               href="/bujo"
-              icon={<BookOpenCheck className="w-3 h-3 text-[#2d6a3e] shrink-0" />}
-              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
-              className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 ${
-                isBujoModule
-                  ? "bg-white text-[#141f17] shadow-2xs"
-                  : "text-[#4e6153]"
+              data-active={isBujoModule ? "true" : undefined}
+              icon={<BookOpenCheck className="w-3 h-3 text-[#2d6a3e] shrink-0 relative z-10" />}
+              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0 relative z-10"
+              className={`relative px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
+                isBujoModule ? "text-[#141f17]" : "text-[#4e6153]"
               }`}
             >
-              <span>BuJo</span>
+              {isBujoModule && (
+                <TabPill
+                  layoutId="mobile-hub-nav-pill"
+                  className="absolute inset-0 rounded-md bg-white shadow-2xs"
+                />
+              )}
+              <span className="relative z-10">BuJo</span>
             </NavLink>
             <NavLink
               href="/biblioteca"
-              icon={<Library className="w-3 h-3 text-[#2d6a3e] shrink-0" />}
-              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
-              className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 ${
-                isLibraryModule
-                  ? "bg-white text-[#141f17] shadow-2xs"
-                  : "text-[#4e6153]"
+              data-active={isLibraryModule ? "true" : undefined}
+              icon={<Library className="w-3 h-3 text-[#2d6a3e] shrink-0 relative z-10" />}
+              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0 relative z-10"
+              className={`relative px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
+                isLibraryModule ? "text-[#141f17]" : "text-[#4e6153]"
               }`}
             >
-              <span>Biblioteca</span>
+              {isLibraryModule && (
+                <TabPill
+                  layoutId="mobile-hub-nav-pill"
+                  className="absolute inset-0 rounded-md bg-white shadow-2xs"
+                />
+              )}
+              <span className="relative z-10">Biblioteca</span>
             </NavLink>
             <NavLink
               href="/notas"
-              icon={<Layers className="w-3 h-3 text-[#2d6a3e] shrink-0" />}
-              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
-              className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 ${
-                isNotesModule
-                  ? "bg-white text-[#141f17] shadow-2xs"
-                  : "text-[#4e6153]"
+              data-active={isNotesModule ? "true" : undefined}
+              icon={<Layers className="w-3 h-3 text-[#2d6a3e] shrink-0 relative z-10" />}
+              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0 relative z-10"
+              className={`relative px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
+                isNotesModule ? "text-[#141f17]" : "text-[#4e6153]"
               }`}
             >
-              <span>Notas</span>
+              {isNotesModule && (
+                <TabPill
+                  layoutId="mobile-hub-nav-pill"
+                  className="absolute inset-0 rounded-md bg-white shadow-2xs"
+                />
+              )}
+              <span className="relative z-10">Notas</span>
             </NavLink>
             <NavLink
               href="/financeiro"
-              icon={<Wallet className="w-3 h-3 text-[#2d6a3e] shrink-0" />}
-              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
-              className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 ${
-                isFinanceModule
-                  ? "bg-white text-[#141f17] shadow-2xs"
-                  : "text-[#4e6153]"
+              data-active={isFinanceModule ? "true" : undefined}
+              icon={<Wallet className="w-3 h-3 text-[#2d6a3e] shrink-0 relative z-10" />}
+              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0 relative z-10"
+              className={`relative px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
+                isFinanceModule ? "text-[#141f17]" : "text-[#4e6153]"
               }`}
             >
-              <span>Finanças</span>
+              {isFinanceModule && (
+                <TabPill
+                  layoutId="mobile-hub-nav-pill"
+                  className="absolute inset-0 rounded-md bg-white shadow-2xs"
+                />
+              )}
+              <span className="relative z-10">Finanças</span>
             </NavLink>
             <NavLink
               href="/saude"
-              icon={<HeartPulse className="w-3 h-3 text-[#2d6a3e] shrink-0" />}
-              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
-              className={`px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 ${
-                isHealthModule
-                  ? "bg-white text-[#141f17] shadow-2xs"
-                  : "text-[#4e6153]"
+              data-active={isHealthModule ? "true" : undefined}
+              icon={<HeartPulse className="w-3 h-3 text-[#2d6a3e] shrink-0 relative z-10" />}
+              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0 relative z-10"
+              className={`relative px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
+                isHealthModule ? "text-[#141f17]" : "text-[#4e6153]"
               }`}
             >
-              <span>Saúde</span>
+              {isHealthModule && (
+                <TabPill
+                  layoutId="mobile-hub-nav-pill"
+                  className="absolute inset-0 rounded-md bg-white shadow-2xs"
+                />
+              )}
+              <span className="relative z-10">Saúde</span>
             </NavLink>
           </div>
         </div>
@@ -334,11 +373,20 @@ export function TopNavbar({
             aria-label="Notificações"
             title="Notificações"
           >
-            {pendingNotifCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#1b5e20] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
-                {pendingNotifCount}
-              </span>
-            )}
+            <AnimatePresence>
+              {pendingNotifCount > 0 && (
+                <motion.span
+                  key="mobile-notif-badge"
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0, opacity: 0 }}
+                  transition={SPRING_SNAPPY}
+                  className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#1b5e20] text-white text-[10px] font-bold flex items-center justify-center tabular-nums"
+                >
+                  {pendingNotifCount}
+                </motion.span>
+              )}
+            </AnimatePresence>
           </NavLink>
 
           {isFinanceModule && (
@@ -377,80 +425,110 @@ export function TopNavbar({
           <div className="flex items-center bg-[#141f17] text-white p-0.5 rounded-lg">
             <NavLink
               href="/"
-              icon={<LayoutGrid className="w-3.5 h-3.5 shrink-0" />}
-              className={`px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors ${
-                isHubHome
-                  ? "bg-[#2d6a3e] text-white"
-                  : "text-[#c5d1c8] hover:text-white"
+              icon={<LayoutGrid className="w-3.5 h-3.5 shrink-0 relative z-10" />}
+              spinnerClassName="w-3.5 h-3.5 animate-spin shrink-0 relative z-10"
+              className={`relative px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                isHubHome ? "text-white" : "text-[#c5d1c8] hover:text-white"
               }`}
               title="Visão Geral do Hub"
             >
-              <span>Hub</span>
+              {isHubHome && (
+                <TabPill
+                  layoutId="desktop-hub-nav-pill"
+                  className="absolute inset-0 rounded-md bg-[#2d6a3e]"
+                />
+              )}
+              <span className="relative z-10">Hub</span>
             </NavLink>
 
             <NavLink
               href="/bujo"
-              icon={<BookOpenCheck className="w-3.5 h-3.5 shrink-0" />}
-              className={`px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors ${
-                isBujoModule
-                  ? "bg-[#2d6a3e] text-white"
-                  : "text-[#c5d1c8] hover:text-white"
+              icon={<BookOpenCheck className="w-3.5 h-3.5 shrink-0 relative z-10" />}
+              spinnerClassName="w-3.5 h-3.5 animate-spin shrink-0 relative z-10"
+              className={`relative px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                isBujoModule ? "text-white" : "text-[#c5d1c8] hover:text-white"
               }`}
               title="Bullet Journal"
             >
-              <span>BuJo</span>
+              {isBujoModule && (
+                <TabPill
+                  layoutId="desktop-hub-nav-pill"
+                  className="absolute inset-0 rounded-md bg-[#2d6a3e]"
+                />
+              )}
+              <span className="relative z-10">BuJo</span>
             </NavLink>
 
             <NavLink
               href="/biblioteca"
-              icon={<Library className="w-3.5 h-3.5 shrink-0" />}
-              className={`px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors ${
-                isLibraryModule
-                  ? "bg-[#2d6a3e] text-white"
-                  : "text-[#c5d1c8] hover:text-white"
+              icon={<Library className="w-3.5 h-3.5 shrink-0 relative z-10" />}
+              spinnerClassName="w-3.5 h-3.5 animate-spin shrink-0 relative z-10"
+              className={`relative px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                isLibraryModule ? "text-white" : "text-[#c5d1c8] hover:text-white"
               }`}
               title="Biblioteca & Leituras"
             >
-              <span>Biblioteca</span>
+              {isLibraryModule && (
+                <TabPill
+                  layoutId="desktop-hub-nav-pill"
+                  className="absolute inset-0 rounded-md bg-[#2d6a3e]"
+                />
+              )}
+              <span className="relative z-10">Biblioteca</span>
             </NavLink>
 
             <NavLink
               href="/notas"
-              icon={<Layers className="w-3.5 h-3.5 shrink-0" />}
-              className={`px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors ${
-                isNotesModule
-                  ? "bg-[#2d6a3e] text-white"
-                  : "text-[#c5d1c8] hover:text-white"
+              icon={<Layers className="w-3.5 h-3.5 shrink-0 relative z-10" />}
+              spinnerClassName="w-3.5 h-3.5 animate-spin shrink-0 relative z-10"
+              className={`relative px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                isNotesModule ? "text-white" : "text-[#c5d1c8] hover:text-white"
               }`}
               title="Conhecimento & Notas"
             >
-              <span>Notas</span>
+              {isNotesModule && (
+                <TabPill
+                  layoutId="desktop-hub-nav-pill"
+                  className="absolute inset-0 rounded-md bg-[#2d6a3e]"
+                />
+              )}
+              <span className="relative z-10">Notas</span>
             </NavLink>
 
             <NavLink
               href="/financeiro"
-              icon={<Wallet className="w-3.5 h-3.5 shrink-0" />}
-              className={`px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors ${
-                isFinanceModule
-                  ? "bg-[#2d6a3e] text-white"
-                  : "text-[#c5d1c8] hover:text-white"
+              icon={<Wallet className="w-3.5 h-3.5 shrink-0 relative z-10" />}
+              spinnerClassName="w-3.5 h-3.5 animate-spin shrink-0 relative z-10"
+              className={`relative px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                isFinanceModule ? "text-white" : "text-[#c5d1c8] hover:text-white"
               }`}
               title="Módulo Financeiro"
             >
-              <span>Financeiro</span>
+              {isFinanceModule && (
+                <TabPill
+                  layoutId="desktop-hub-nav-pill"
+                  className="absolute inset-0 rounded-md bg-[#2d6a3e]"
+                />
+              )}
+              <span className="relative z-10">Financeiro</span>
             </NavLink>
 
             <NavLink
               href="/saude"
-              icon={<HeartPulse className="w-3.5 h-3.5 shrink-0" />}
-              className={`px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors ${
-                isHealthModule
-                  ? "bg-[#2d6a3e] text-white"
-                  : "text-[#c5d1c8] hover:text-white"
+              icon={<HeartPulse className="w-3.5 h-3.5 shrink-0 relative z-10" />}
+              spinnerClassName="w-3.5 h-3.5 animate-spin shrink-0 relative z-10"
+              className={`relative px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                isHealthModule ? "text-white" : "text-[#c5d1c8] hover:text-white"
               }`}
               title="Módulo Samsung Health"
             >
-              <span>Saúde</span>
+              {isHealthModule && (
+                <TabPill
+                  layoutId="desktop-hub-nav-pill"
+                  className="absolute inset-0 rounded-md bg-[#2d6a3e]"
+                />
+              )}
+              <span className="relative z-10">Saúde</span>
             </NavLink>
           </div>
 
@@ -495,21 +573,36 @@ export function TopNavbar({
                     <NavLink
                       key={tab.href}
                       href={tab.href}
-                      icon={<Icon className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />}
-                      spinnerClassName="w-3.5 h-3.5 animate-spin text-[#2d6a3e] shrink-0"
-                      className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+                      icon={<Icon className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0 relative z-10" />}
+                      spinnerClassName="w-3.5 h-3.5 animate-spin text-[#2d6a3e] shrink-0 relative z-10"
+                      className={`relative px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors ${
                         isActive
-                          ? "bg-white text-[#141f17] shadow-2xs border border-[#d5ded8]/80"
+                          ? "text-[#141f17]"
                           : "text-[#4e6153] hover:text-[#141f17]"
                       }`}
                     >
-                      <span>{tab.label}</span>
-                      {tab.href === "/financeiro/notificacoes" &&
-                        pendingNotifCount > 0 && (
-                          <span className="px-1.5 py-0.2 rounded-full bg-[#1b5e20] text-white text-[10px] font-bold tabular-nums">
-                            {pendingNotifCount}
-                          </span>
-                        )}
+                      {isActive && (
+                        <TabPill
+                          layoutId="finance-subnav-pill"
+                          className="absolute inset-0 rounded-md bg-white shadow-2xs border border-[#d5ded8]/80"
+                        />
+                      )}
+                      <span className="relative z-10">{tab.label}</span>
+                      <AnimatePresence>
+                        {tab.href === "/financeiro/notificacoes" &&
+                          pendingNotifCount > 0 && (
+                            <motion.span
+                              key="finance-subnav-notif-badge"
+                              initial={{ scale: 0, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              exit={{ scale: 0, opacity: 0 }}
+                              transition={SPRING_SNAPPY}
+                              className="relative z-10 px-1.5 py-0.2 rounded-full bg-[#1b5e20] text-white text-[10px] font-bold tabular-nums"
+                            >
+                              {pendingNotifCount}
+                            </motion.span>
+                          )}
+                      </AnimatePresence>
                     </NavLink>
                   );
                 })}
@@ -625,11 +718,20 @@ export function TopNavbar({
               className="h-7 px-2.5 rounded-lg border border-[#d5ded8] bg-white hover:bg-[#eff3f0] text-[#141f17] flex items-center gap-1.5 text-xs font-semibold"
             >
               <span>Notificações</span>
-              {pendingNotifCount > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-[#1b5e20] text-white text-[10px] font-bold tabular-nums">
-                  {pendingNotifCount}
-                </span>
-              )}
+              <AnimatePresence>
+                {pendingNotifCount > 0 && (
+                  <motion.span
+                    key="desktop-notif-badge"
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0, opacity: 0 }}
+                    transition={SPRING_SNAPPY}
+                    className="px-1.5 py-0.2 rounded-full bg-[#1b5e20] text-white text-[10px] font-bold tabular-nums"
+                  >
+                    {pendingNotifCount}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </NavLink>
           )}
         </div>

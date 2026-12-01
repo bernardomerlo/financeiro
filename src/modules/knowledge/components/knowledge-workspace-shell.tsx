@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronDown,
   ChevronRight,
@@ -27,6 +28,12 @@ import {
 } from "lucide-react";
 import { TopNavbar } from "@/core/components/top-navbar";
 import { NavLink } from "@/core/components/nav-link";
+import {
+  EASE_FLUID,
+  MODAL_BACKDROP_TRANSITION,
+  SPRING_SHEET,
+  TabPill,
+} from "@/core/components/motion-primitives";
 import {
   isTicketOpenStatus,
   resolveNoteSpace,
@@ -139,7 +146,7 @@ function FolderTreeBranch({
     <div>
       <div
         className="group flex items-center justify-between gap-1 rounded-lg hover:bg-[#eff3f0] pr-1 py-1 text-xs"
-        style={{ paddingLeft: `${depth * 12 + 4}px` }}
+        style={{ paddingLeft: `${Math.min(depth, 5) * 12 + 4}px` }}
       >
         <button
           type="button"
@@ -187,48 +194,59 @@ function FolderTreeBranch({
         </div>
       </div>
 
-      {isExpanded && (
-        <div className="space-y-0.5 mt-0.5">
-          {folder.children.map((child) => (
-            <FolderTreeBranch
-              key={child.path}
-              folder={child}
-              depth={depth + 1}
-              activeSlug={activeSlug}
-              expandedFolders={expandedFolders}
-              toggleFolder={toggleFolder}
-              forceExpand={forceExpand}
-              onCreateInside={onCreateInside}
-              onNavigate={onNavigate}
-            />
-          ))}
+      <AnimatePresence initial={false}>
+        {isExpanded && (
+          <motion.div
+            key={`folder-children-${folder.path}`}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.16, ease: EASE_FLUID }}
+            className="overflow-hidden"
+          >
+            <div className="space-y-0.5 mt-0.5">
+              {folder.children.map((child) => (
+                <FolderTreeBranch
+                  key={child.path}
+                  folder={child}
+                  depth={depth + 1}
+                  activeSlug={activeSlug}
+                  expandedFolders={expandedFolders}
+                  toggleFolder={toggleFolder}
+                  forceExpand={forceExpand}
+                  onCreateInside={onCreateInside}
+                  onNavigate={onNavigate}
+                />
+              ))}
 
-          {folder.notes.map((n) => {
-            const isActive = activeSlug === n.slug;
-            return (
-              <NavLink
-                key={n.id}
-                href={`/notas/${n.slug}`}
-                onClick={onNavigate}
-                className={`flex items-center justify-between gap-1.5 rounded-lg py-1 pr-2 text-xs transition-colors ${
-                  isActive
-                    ? "bg-[#e8f5e9] text-[#1b5e20] font-extrabold border border-[#a5d6a7]"
-                    : "text-[#37473b] hover:bg-white"
-                }`}
-                style={{ paddingLeft: `${(depth + 1) * 12 + 12}px` }}
-              >
-                <span className="flex items-center gap-1.5 min-w-0 flex-1">
-                  {getNoteIcon(n)}
-                  <span className="truncate">{n.title}</span>
-                </span>
-                {n.isPinned && (
-                  <Pin className="w-2.5 h-2.5 text-amber-600 shrink-0" />
-                )}
-              </NavLink>
-            );
-          })}
-        </div>
-      )}
+              {folder.notes.map((n) => {
+                const isActive = activeSlug === n.slug;
+                return (
+                  <NavLink
+                    key={n.id}
+                    href={`/notas/${n.slug}`}
+                    onClick={onNavigate}
+                    className={`flex items-center justify-between gap-1.5 rounded-lg py-1 pr-2 text-xs transition-colors ${
+                      isActive
+                        ? "bg-[#e8f5e9] text-[#1b5e20] font-extrabold border border-[#a5d6a7]"
+                        : "text-[#37473b] hover:bg-white"
+                    }`}
+                    style={{ paddingLeft: `${Math.min(depth + 1, 5) * 12 + 12}px` }}
+                  >
+                    <span className="flex items-center gap-1.5 min-w-0 flex-1">
+                      {getNoteIcon(n)}
+                      <span className="truncate">{n.title}</span>
+                    </span>
+                    {n.isPinned && (
+                      <Pin className="w-2.5 h-2.5 text-amber-600 shrink-0" />
+                    )}
+                  </NavLink>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -364,21 +382,21 @@ export function KnowledgeWorkspaceShell({
             Conhecimento ({notes.length})
           </span>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={() => openNewNote({ mode: "note" })}
             title="Nova Nota"
-            className="h-7 px-2 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+            className="h-7 px-2 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer"
           >
-            <Plus className="w-3 h-3" />
+            <Plus className="w-3 h-3 shrink-0" />
             <span>Nota</span>
           </button>
           <button
             type="button"
             onClick={() => openNewNote({ mode: "ticket" })}
             title="Novo Chamado"
-            className="h-7 w-7 rounded-lg border border-[#cfd8d2] bg-white hover:bg-[#eff3f0] text-[#d97706] flex items-center justify-center cursor-pointer"
+            className="h-7 w-7 rounded-lg border border-[#cfd8d2] bg-white hover:bg-[#eff3f0] text-[#d97706] flex items-center justify-center shrink-0 cursor-pointer"
           >
             <Ticket className="w-3.5 h-3.5" />
           </button>
@@ -386,7 +404,7 @@ export function KnowledgeWorkspaceShell({
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(false)}
-              className="h-7 w-7 rounded-lg hover:bg-[#e5ebe7] text-[#526657] flex items-center justify-center cursor-pointer"
+              className="h-7 w-7 rounded-lg hover:bg-[#e5ebe7] text-[#526657] flex items-center justify-center shrink-0 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -395,7 +413,7 @@ export function KnowledgeWorkspaceShell({
               type="button"
               onClick={() => setSidebarCollapsed(true)}
               title="Recolher barra lateral"
-              className="h-7 w-7 rounded-lg hover:bg-[#e5ebe7] text-[#526657] flex items-center justify-center cursor-pointer"
+              className="h-7 w-7 rounded-lg hover:bg-[#e5ebe7] text-[#526657] flex items-center justify-center shrink-0 cursor-pointer"
             >
               <PanelLeftClose className="w-3.5 h-3.5" />
             </button>
@@ -408,30 +426,30 @@ export function KnowledgeWorkspaceShell({
         <NavLink
           href="/notas"
           onClick={() => isMobile && setMobileSidebarOpen(false)}
-          className={`h-7 rounded-lg flex items-center justify-center gap-1 border transition-colors ${
+          className={`h-7 px-1 min-w-0 rounded-lg flex items-center justify-center gap-1 border transition-colors ${
             pathname === "/notas"
               ? "bg-[#eff5f0] border-[#a5d6a7] text-[#1b5e20]"
               : "bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0]"
           }`}
         >
-          <Home className="w-3 h-3" />
-          <span>Início</span>
+          <Home className="w-3 h-3 shrink-0" />
+          <span className="truncate">Início</span>
         </NavLink>
         <NavLink
           href="/notas?view=tickets"
           onClick={() => isMobile && setMobileSidebarOpen(false)}
-          className="h-7 rounded-lg flex items-center justify-center gap-1 border bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0] hover:text-[#141f17]"
+          className="h-7 px-1 min-w-0 rounded-lg flex items-center justify-center gap-1 border bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0] hover:text-[#141f17]"
         >
-          <Ticket className="w-3 h-3 text-[#d97706]" />
-          <span>Chamados</span>
+          <Ticket className="w-3 h-3 text-[#d97706] shrink-0" />
+          <span className="truncate">Chamados</span>
         </NavLink>
         <NavLink
           href="/notas?view=graph"
           onClick={() => isMobile && setMobileSidebarOpen(false)}
-          className="h-7 rounded-lg flex items-center justify-center gap-1 border bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0] hover:text-[#141f17]"
+          className="h-7 px-1 min-w-0 rounded-lg flex items-center justify-center gap-1 border bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0] hover:text-[#141f17]"
         >
-          <Network className="w-3 h-3 text-[#2d6a3e]" />
-          <span>Grafo</span>
+          <Network className="w-3 h-3 text-[#2d6a3e] shrink-0" />
+          <span className="truncate">Grafo</span>
         </NavLink>
       </div>
 
@@ -467,13 +485,23 @@ export function KnowledgeWorkspaceShell({
               key={m.id}
               type="button"
               onClick={() => setQuickMode(m.id as typeof quickMode)}
-              className={`flex-1 py-1 rounded-md border cursor-pointer transition-colors ${
+              className={`relative flex-1 py-1 rounded-md border cursor-pointer transition-colors ${
                 quickMode === m.id
-                  ? "bg-[#141f17] text-white border-[#141f17]"
+                  ? "text-white border-[#141f17]"
                   : "bg-[#f8faf8] text-[#526657] border-[#e4ebe6] hover:bg-[#eff3f0]"
               }`}
             >
-              {m.label}
+              {quickMode === m.id && (
+                <TabPill
+                  layoutId={
+                    isMobile
+                      ? "knowledge-mobile-sidebar-tab-pill"
+                      : "knowledge-sidebar-tab-pill"
+                  }
+                  className="absolute inset-0 rounded-[5px] bg-[#141f17]"
+                />
+              )}
+              <span className="relative z-10">{m.label}</span>
             </button>
           ))}
         </div>
@@ -532,19 +560,31 @@ export function KnowledgeWorkspaceShell({
           )}
 
           {/* Mobile Drawer */}
-          {mobileSidebarOpen && (
-            <div
-              className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] flex lg:hidden"
-              onClick={() => setMobileSidebarOpen(false)}
-            >
-              <aside
-                className="w-80 max-w-[88vw] h-full border-r border-[#cfd8d2] shadow-2xl"
-                onClick={(e) => e.stopPropagation()}
+          <AnimatePresence>
+            {mobileSidebarOpen && (
+              <motion.div
+                key="knowledge-mobile-drawer-backdrop"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={MODAL_BACKDROP_TRANSITION}
+                className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] flex lg:hidden overflow-hidden"
+                onClick={() => setMobileSidebarOpen(false)}
               >
-                {sidebarContent(true)}
-              </aside>
-            </div>
-          )}
+                <motion.aside
+                  key="knowledge-mobile-drawer-panel"
+                  initial={{ x: "-100%" }}
+                  animate={{ x: 0 }}
+                  exit={{ x: "-100%" }}
+                  transition={SPRING_SHEET}
+                  className="w-80 max-w-[88vw] h-full border-r border-[#cfd8d2] shadow-2xl"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {sidebarContent(true)}
+                </motion.aside>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Center + Right Workspace Pane */}
           <div className="flex-1 min-w-0 flex flex-col">

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
   Award,
@@ -39,6 +40,14 @@ import {
   type HealthSleepRecord,
 } from "@/modules/health/actions";
 import { TopNavbar } from "@/core/components/top-navbar";
+import {
+  EASE_FLUID,
+  FadeSection,
+  SPRING_SNAPPY,
+  StaggerGrid,
+  StaggerItem,
+  TabPill,
+} from "@/core/components/motion-primitives";
 
 interface HealthDashboardClientProps {
   initialHealthData: HealthDashboardData;
@@ -437,23 +446,23 @@ export function HealthDashboardClient({
     <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
       <TopNavbar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3 py-4 pb-16 space-y-3">
+      <main className="flex-1 max-w-6xl w-full min-w-0 mx-auto px-3 py-4 pb-16 space-y-3">
         {/* Header Bar */}
-        <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
+        <FadeSection className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] flex items-center justify-center shrink-0">
               <HeartPulse className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <h1 className="text-sm font-extrabold text-[#141f17]">
                   Samsung Health • Sono & Exercícios
                 </h1>
-                <span className="px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20]">
+                <span className="px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20] shrink-0">
                   HealthSync API
                 </span>
               </div>
-              <p className="text-[11px] text-[#526657]">
+              <p className="text-[11px] text-[#526657] break-words">
                 {metrics.lastSync
                   ? `Última sincronização recebida em ${formatLocalDateTime(
                       metrics.lastSync.syncedAt
@@ -463,8 +472,8 @@ export function HealthDashboardClient({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8]">
+          <div className="flex items-center gap-1.5 flex-wrap max-w-full min-w-0">
+            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] max-w-full min-w-0 overflow-x-auto no-scrollbar">
               {(
                 [
                   { id: "overview", label: "Visão Geral" },
@@ -483,22 +492,30 @@ export function HealthDashboardClient({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`relative px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     activeTab === tab.id
-                      ? "bg-white text-[#141f17] shadow-2xs"
+                      ? "text-[#141f17]"
                       : "text-[#4e6153] hover:text-[#141f17]"
                   }`}
                 >
-                  {tab.label}
+                  {activeTab === tab.id && (
+                    <TabPill
+                      layoutId="health-tab-pill"
+                      className="absolute inset-0 rounded-md bg-white shadow-2xs"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
                 </button>
               ))}
             </div>
 
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.95 }}
+              transition={SPRING_SNAPPY}
               onClick={() => refreshHealthData(true)}
               disabled={isRefreshing}
-              className="h-8 px-2.5 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-xs font-semibold text-[#141f17] flex items-center gap-1 cursor-pointer"
+              className="h-8 px-2.5 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-xs font-semibold text-[#141f17] flex items-center gap-1 cursor-pointer shrink-0"
               title="Atualizar dados"
             >
               <RefreshCw
@@ -507,23 +524,23 @@ export function HealthDashboardClient({
                 }`}
               />
               <span className="hidden sm:inline">Atualizar</span>
-            </button>
+            </motion.button>
           </div>
-        </div>
+        </FadeSection>
 
         {/* KPI Cards Row */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs space-y-1">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#526657]">
-              <span>Último Sono</span>
-              <Moon className="w-3.5 h-3.5 text-[#2d6a3e]" />
+        <StaggerGrid className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs space-y-1 min-w-0">
+            <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-[#526657]">
+              <span className="truncate">Último Sono</span>
+              <Moon className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
             </div>
             <div className="text-lg font-extrabold text-[#141f17] tabular-nums">
               {metrics.latestSleep
                 ? formatDurationHoursMinutes(metrics.latestSleep.durationMinutes)
                 : "--"}
             </div>
-            <div className="flex items-center justify-between text-[11px]">
+            <div className="flex flex-wrap items-center justify-between gap-1 text-[11px]">
               <span className="text-[#526657]">
                 {metrics.latestSleep
                   ? formatShortDate(metrics.latestSleep.date)
@@ -531,7 +548,7 @@ export function HealthDashboardClient({
               </span>
               {metrics.latestSleep?.sleepScore != null && (
                 <span
-                  className={`px-1.5 py-0.2 rounded border text-[10px] font-bold ${
+                  className={`px-1.5 py-0.2 rounded border text-[10px] font-bold shrink-0 ${
                     classifySleepScore(metrics.latestSleep.sleepScore)
                       .badgeClass
                   }`}
@@ -540,12 +557,12 @@ export function HealthDashboardClient({
                 </span>
               )}
             </div>
-          </div>
+          </StaggerItem>
 
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs space-y-1">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#526657]">
-              <span>Média de Sono (7 noites)</span>
-              <Award className="w-3.5 h-3.5 text-[#0284c7]" />
+          <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs space-y-1 min-w-0">
+            <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-[#526657]">
+              <span className="truncate">Média de Sono (7 noites)</span>
+              <Award className="w-3.5 h-3.5 text-[#0284c7] shrink-0" />
             </div>
             <div className="text-lg font-extrabold text-[#141f17] tabular-nums">
               {metrics.avgSleepMinutes7 > 0
@@ -557,12 +574,12 @@ export function HealthDashboardClient({
                 ? `Sleep Score médio: ${metrics.avgSleepScore7}/100`
                 : "Aguardando scores do Samsung Health"}
             </div>
-          </div>
+          </StaggerItem>
 
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs space-y-1">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#526657]">
-              <span>Treinos Sincronizados</span>
-              <Dumbbell className="w-3.5 h-3.5 text-[#2d6a3e]" />
+          <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs space-y-1 min-w-0">
+            <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-[#526657]">
+              <span className="truncate">Treinos Sincronizados</span>
+              <Dumbbell className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
             </div>
             <div className="text-lg font-extrabold text-[#141f17] tabular-nums">
               {metrics.totalWorkouts} treino(s)
@@ -573,12 +590,12 @@ export function HealthDashboardClient({
                 {formatDurationHoursMinutes(metrics.totalExerciseMinutes)}
               </strong>
             </div>
-          </div>
+          </StaggerItem>
 
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs space-y-1">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-[#526657]">
-              <span>Gasto & Distância</span>
-              <Flame className="w-3.5 h-3.5 text-[#ea580c]" />
+          <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs space-y-1 min-w-0">
+            <div className="flex items-center justify-between gap-1 text-[11px] font-semibold text-[#526657]">
+              <span className="truncate">Gasto & Distância</span>
+              <Flame className="w-3.5 h-3.5 text-[#ea580c] shrink-0" />
             </div>
             <div className="text-lg font-extrabold text-[#141f17] tabular-nums">
               {metrics.totalCalories.toLocaleString("pt-BR")} kcal
@@ -589,17 +606,25 @@ export function HealthDashboardClient({
                 {metrics.totalDistanceKm.toLocaleString("pt-BR")} km
               </strong>
             </div>
-          </div>
-        </div>
+          </StaggerItem>
+        </StaggerGrid>
 
-        {/* TAB 1: OVERVIEW */}
-        {activeTab === "overview" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-            <div className="lg:col-span-7 bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
+        <AnimatePresence mode="wait">
+          {/* TAB 1: OVERVIEW */}
+          {activeTab === "overview" && (
+            <motion.div
+              key="health-tab-overview"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: EASE_FLUID }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-3"
+            >
+            <div className="lg:col-span-7 bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3 min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
                   <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
-                    <Moon className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                    <Moon className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
                     <span>Histórico Recente de Sono & Sleep Score</span>
                   </h2>
                   <p className="text-[11px] text-[#526657]">
@@ -610,7 +635,7 @@ export function HealthDashboardClient({
                   <button
                     type="button"
                     onClick={() => setActiveTab("sleeps")}
-                    className="text-[11px] font-bold text-[#2d6a3e] hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-[#2d6a3e] hover:underline cursor-pointer shrink-0"
                   >
                     Ver todos ({healthData.sleeps.length})
                   </button>
@@ -623,9 +648,9 @@ export function HealthDashboardClient({
                   <div className="text-xs font-bold text-[#141f17]">
                     Nenhum registro de sono recebido ainda
                   </div>
-                  <p className="text-[11px] text-[#526657] max-w-md mx-auto">
+                  <p className="text-[11px] text-[#526657] max-w-md mx-auto break-words">
                     Configure a URL{" "}
-                    <code className="px-1.5 py-0.5 rounded bg-white border border-[#d5ded8] font-mono text-[10px]">
+                    <code className="px-1.5 py-0.5 rounded bg-white border border-[#d5ded8] font-mono text-[10px] break-all">
                       {endpointUrl}
                     </code>{" "}
                     no app Android <strong>HealthSync</strong> e toque em{" "}
@@ -642,7 +667,7 @@ export function HealthDashboardClient({
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {healthData.sleeps.slice(0, 10).map((sleep) => {
+                  {healthData.sleeps.slice(0, 10).map((sleep, idx) => {
                     const scoreMeta = classifySleepScore(sleep.sleepScore);
                     const durationPct = Math.min(
                       100,
@@ -651,10 +676,10 @@ export function HealthDashboardClient({
                     return (
                       <div
                         key={sleep.uid}
-                        className="p-2.5 rounded-lg border border-[#e4ebe6] bg-[#f8faf8] space-y-1.5"
+                        className="p-2.5 rounded-lg border border-[#e4ebe6] bg-[#f8faf8] space-y-1.5 min-w-0"
                       >
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
                             <span className="font-bold text-[#141f17]">
                               {formatShortDate(sleep.date)}
                             </span>
@@ -672,7 +697,7 @@ export function HealthDashboardClient({
                             )}
                           </div>
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
                             <span
                               className={`px-2 py-0.5 rounded border text-[10px] font-bold ${scoreMeta.badgeClass}`}
                             >
@@ -687,18 +712,25 @@ export function HealthDashboardClient({
                         </div>
 
                         {sleep.notes && (
-                          <div className="text-[11px] text-[#37473b]">
+                          <div className="text-[11px] text-[#37473b] break-words">
                             {sleep.notes}
                           </div>
                         )}
 
                         <div className="w-full h-1.5 rounded-full bg-[#e4ebe6] overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all"
+                          <motion.div
+                            initial={{ scaleX: 0 }}
+                            animate={{ scaleX: durationPct / 100 }}
+                            transition={{
+                              duration: 0.45,
+                              ease: EASE_FLUID,
+                              delay: Math.min(idx * 0.03, 0.25),
+                            }}
                             style={{
-                              width: `${durationPct}%`,
+                              transformOrigin: "left center",
                               backgroundColor: scoreMeta.barColor,
                             }}
+                            className="h-full w-full rounded-full"
                           />
                         </div>
                       </div>
@@ -708,18 +740,18 @@ export function HealthDashboardClient({
               )}
             </div>
 
-            <div className="lg:col-span-5 space-y-3">
-              <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5">
-                <div className="flex items-center justify-between">
+            <div className="lg:col-span-5 space-y-3 min-w-0">
+              <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
-                    <Activity className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                    <Activity className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
                     <span>Modalidades de Exercício</span>
                   </h2>
                   {healthData.exercises.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setActiveTab("exercises")}
-                      className="text-[11px] font-bold text-[#2d6a3e] hover:underline cursor-pointer"
+                      className="text-[11px] font-bold text-[#2d6a3e] hover:underline cursor-pointer shrink-0"
                     >
                       Ver todos ({healthData.exercises.length})
                     </button>
@@ -735,10 +767,10 @@ export function HealthDashboardClient({
                     {metrics.modalities.map((mod) => (
                       <div
                         key={mod.type}
-                        className="flex items-center justify-between p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs"
+                        className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs"
                       >
-                        <div>
-                          <div className="font-bold text-[#141f17]">
+                        <div className="min-w-0">
+                          <div className="font-bold text-[#141f17] break-words">
                             {mod.label}
                           </div>
                           <div className="text-[11px] text-[#526657]">
@@ -751,7 +783,7 @@ export function HealthDashboardClient({
                               : ""}
                           </div>
                         </div>
-                        <span className="font-extrabold text-[#2d6a3e] tabular-nums">
+                        <span className="font-extrabold text-[#2d6a3e] tabular-nums shrink-0">
                           {formatDurationHoursMinutes(mod.totalMinutes)}
                         </span>
                       </div>
@@ -760,16 +792,16 @@ export function HealthDashboardClient({
                 )}
               </div>
 
-              <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2">
+              <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2 min-w-0">
                 <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                  <Clock className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
                   <span>Últimos Envios do Celular</span>
                 </h2>
 
                 {healthData.syncLogs.length === 0 ? (
-                  <div className="text-xs text-[#526657] py-2">
+                  <div className="text-xs text-[#526657] py-2 break-words">
                     Nenhum lote recebido em{" "}
-                    <code className="font-mono text-[11px]">
+                    <code className="font-mono text-[11px] break-all">
                       /api/health/sync
                     </code>
                     .
@@ -779,7 +811,7 @@ export function HealthDashboardClient({
                     {healthData.syncLogs.slice(0, 5).map((log) => (
                       <div
                         key={log.id}
-                        className="flex items-center justify-between text-[11px] p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]"
+                        className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]"
                       >
                         <span className="font-semibold text-[#141f17]">
                           {formatLocalDateTime(log.syncedAt)}
@@ -794,20 +826,29 @@ export function HealthDashboardClient({
                 )}
               </div>
             </div>
-          </div>
+          </motion.div>
         )}
 
         {/* TAB 2: SLEEPS LIST (with inline manual override & notes) */}
         {activeTab === "sleeps" && (
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5">
-            <div className="flex items-center justify-between">
+          <motion.div
+            key="health-tab-sleeps"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: EASE_FLUID }}
+            className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5 min-w-0"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
                 Todos os Registros de Sono ({healthData.sleeps.length})
               </h2>
               <span className="text-[11px] text-[#526657] flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#2d6a3e]" />
-                Edições manuais ficam protegidas contra sobrescrita no próximo
-                sync
+                <ShieldCheck className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+                <span>
+                  Edições manuais ficam protegidas contra sobrescrita no próximo
+                  sync
+                </span>
               </span>
             </div>
             {healthData.sleeps.length === 0 ? (
@@ -821,9 +862,9 @@ export function HealthDashboardClient({
                   const isEditing = editingSleepUid === sleep.uid;
                   return (
                     <div key={sleep.uid} className="py-2.5 space-y-2 text-xs">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="space-y-0.5">
-                          <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-start sm:items-center justify-between gap-2">
+                        <div className="space-y-0.5 min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <span className="font-bold text-[#141f17]">
                               {formatShortDate(sleep.date)}
                             </span>
@@ -838,13 +879,13 @@ export function HealthDashboardClient({
                             )}
                           </div>
                           {sleep.notes && !isEditing && (
-                            <div className="text-[11px] text-[#37473b]">
+                            <div className="text-[11px] text-[#37473b] break-words">
                               {sleep.notes}
                             </div>
                           )}
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
                           <span
                             className={`px-2 py-0.5 rounded border text-[11px] font-bold ${scoreMeta.badgeClass}`}
                           >
@@ -894,7 +935,7 @@ export function HealthDashboardClient({
                               }))
                             }
                             placeholder="Minutos"
-                            className="h-8 px-2 rounded border border-[#c5d1c8] bg-white text-xs"
+                            className="w-full min-w-0 h-8 px-2 rounded border border-[#c5d1c8] bg-white text-xs"
                           />
                           <input
                             type="number"
@@ -908,7 +949,7 @@ export function HealthDashboardClient({
                               }))
                             }
                             placeholder="Sleep Score (0-100)"
-                            className="h-8 px-2 rounded border border-[#c5d1c8] bg-white text-xs"
+                            className="w-full min-w-0 h-8 px-2 rounded border border-[#c5d1c8] bg-white text-xs"
                           />
                           <input
                             type="text"
@@ -920,7 +961,7 @@ export function HealthDashboardClient({
                               }))
                             }
                             placeholder="Observações do sono..."
-                            className="h-8 px-2 rounded border border-[#c5d1c8] bg-white text-xs"
+                            className="w-full min-w-0 h-8 px-2 rounded border border-[#c5d1c8] bg-white text-xs"
                           />
                           <button
                             type="button"
@@ -936,19 +977,26 @@ export function HealthDashboardClient({
                 })}
               </div>
             )}
-          </div>
+          </motion.div>
         )}
 
         {/* TAB 3: EXERCISES LIST (with inline manual override & notes) */}
         {activeTab === "exercises" && (
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5">
-            <div className="flex items-center justify-between">
+          <motion.div
+            key="health-tab-exercises"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: EASE_FLUID }}
+            className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5 min-w-0"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
                 Todos os Exercícios Sincronizados ({healthData.exercises.length})
               </h2>
               <span className="text-[11px] text-[#526657] flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#2d6a3e]" />
-                Anotações e edições manuais protegidas
+                <ShieldCheck className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+                <span>Anotações e edições manuais protegidas</span>
               </span>
             </div>
             {healthData.exercises.length === 0 ? (
@@ -961,8 +1009,8 @@ export function HealthDashboardClient({
                   const isEditing = editingExerciseUid === ex.uid;
                   return (
                     <div key={ex.uid} className="py-2.5 space-y-2 text-xs">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="space-y-0.5">
+                      <div className="flex flex-wrap items-start sm:items-center justify-between gap-2">
+                        <div className="space-y-0.5 min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="px-2 py-0.5 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-bold text-[11px]">
                               {formatExerciseTypeLabel(ex.exerciseType)}
@@ -980,7 +1028,7 @@ export function HealthDashboardClient({
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-[#526657] flex items-center gap-3">
+                          <div className="text-[11px] text-[#526657] flex flex-wrap items-center gap-3">
                             {ex.caloriesKcal != null && (
                               <span className="inline-flex items-center gap-1">
                                 <Flame className="w-3 h-3 text-[#ea580c]" />
@@ -996,13 +1044,13 @@ export function HealthDashboardClient({
                               )}
                           </div>
                           {ex.notes && !isEditing && (
-                            <div className="text-[11px] text-[#37473b] pt-0.5">
+                            <div className="text-[11px] text-[#37473b] pt-0.5 break-words">
                               {ex.notes}
                             </div>
                           )}
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                           <span className="font-extrabold text-[#141f17] tabular-nums">
                             {formatDurationHoursMinutes(ex.durationMinutes)}
                           </span>
@@ -1045,7 +1093,7 @@ export function HealthDashboardClient({
                               }))
                             }
                             placeholder="Tipo (ex: WEIGHT_MACHINE)"
-                            className="h-8 px-2 rounded border border-[#c5d1c8] bg-white text-xs"
+                            className="w-full min-w-0 h-8 px-2 rounded border border-[#c5d1c8] bg-white text-xs"
                           />
                           <input
                             type="number"
@@ -1057,7 +1105,7 @@ export function HealthDashboardClient({
                               }))
                             }
                             placeholder="Minutos"
-                            className="h-8 px-2 rounded border border-[#c5d1c8] bg-white text-xs"
+                            className="w-full min-w-0 h-8 px-2 rounded border border-[#c5d1c8] bg-white text-xs"
                           />
                           <input
                             type="number"
@@ -1069,7 +1117,7 @@ export function HealthDashboardClient({
                               }))
                             }
                             placeholder="Kcal"
-                            className="h-8 px-2 rounded border border-[#c5d1c8] bg-white text-xs"
+                            className="w-full min-w-0 h-8 px-2 rounded border border-[#c5d1c8] bg-white text-xs"
                           />
                           <input
                             type="text"
@@ -1081,7 +1129,7 @@ export function HealthDashboardClient({
                               }))
                             }
                             placeholder="Notas (ex: Treino A - Peito/Tríceps)"
-                            className="h-8 px-2 rounded border border-[#c5d1c8] bg-white text-xs"
+                            className="w-full min-w-0 h-8 px-2 rounded border border-[#c5d1c8] bg-white text-xs"
                           />
                           <button
                             type="button"
@@ -1097,24 +1145,31 @@ export function HealthDashboardClient({
                 })}
               </div>
             )}
-          </div>
+          </motion.div>
         )}
 
         {/* TAB 4: ANDROID APP SETUP & CONFIGURATION */}
         {activeTab === "setup" && (
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs space-y-4">
+          <motion.div
+            key="health-tab-setup"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: EASE_FLUID }}
+            className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs space-y-4 min-w-0"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e4ebe6] pb-3">
-              <div>
+              <div className="min-w-0">
                 <h2 className="text-sm font-extrabold text-[#141f17] flex items-center gap-1.5">
-                  <Smartphone className="w-4 h-4 text-[#2d6a3e]" />
-                  <span>
+                  <Smartphone className="w-4 h-4 text-[#2d6a3e] shrink-0" />
+                  <span className="break-words">
                     Configuração do App Android (automacao_samsung_health /
                     HealthSync)
                   </span>
                 </h2>
-                <p className="text-xs text-[#526657]">
+                <p className="text-xs text-[#526657] break-words">
                   Contrato validado com o repositório{" "}
-                  <code className="font-mono text-[11px]">
+                  <code className="font-mono text-[11px] break-all">
                     bernardomerlo/automacao_samsung_health
                   </code>
                 </p>
@@ -1124,7 +1179,7 @@ export function HealthDashboardClient({
                 type="button"
                 onClick={handleTestApiConnection}
                 disabled={isSendingTest}
-                className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 {isSendingTest ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1136,17 +1191,17 @@ export function HealthDashboardClient({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="p-3 rounded-xl bg-[#f8faf8] border border-[#d5ded8] space-y-1.5">
+              <div className="p-3 rounded-xl bg-[#f8faf8] border border-[#d5ded8] space-y-1.5 min-w-0">
                 <div className="text-xs font-bold text-[#141f17]">
                   1. URL do Endpoint (campo &quot;URL do endpoint (POST)&quot; no
                   app)
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 min-w-0">
                   <input
                     type="text"
                     readOnly
                     value={endpointUrl}
-                    className="flex-1 h-8 px-2.5 rounded-lg border border-[#c5d1c8] bg-white font-mono text-xs text-[#141f17]"
+                    className="flex-1 min-w-0 w-full h-8 px-2.5 rounded-lg border border-[#c5d1c8] bg-white font-mono text-xs text-[#141f17]"
                   />
                   <button
                     type="button"
@@ -1161,24 +1216,29 @@ export function HealthDashboardClient({
                     <span>Copiar</span>
                   </button>
                 </div>
-                <p className="text-[11px] text-[#526657]">
-                  Aceita <code className="font-mono">POST /api/health/sync</code>{" "}
-                  (ou <code className="font-mono">POST /api/health</code>) com o{" "}
-                  <code className="font-mono">SyncBatchPayload</code>.
+                <p className="text-[11px] text-[#526657] break-words">
+                  Aceita{" "}
+                  <code className="font-mono break-all">
+                    POST /api/health/sync
+                  </code>{" "}
+                  (ou{" "}
+                  <code className="font-mono break-all">POST /api/health</code>)
+                  com o{" "}
+                  <code className="font-mono break-all">SyncBatchPayload</code>.
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#f8faf8] border border-[#d5ded8] space-y-1.5">
+              <div className="p-3 rounded-xl bg-[#f8faf8] border border-[#d5ded8] space-y-1.5 min-w-0">
                 <div className="text-xs font-bold text-[#141f17]">
                   2. Header de Autorização (campo &quot;Header de autorização&quot;
                   no app)
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 min-w-0">
                   <input
                     type="text"
                     readOnly
                     value="Bearer <SUA_SENHA_OU_WEBHOOK_SECRET>"
-                    className="flex-1 h-8 px-2.5 rounded-lg border border-[#c5d1c8] bg-white font-mono text-xs text-[#141f17]"
+                    className="flex-1 min-w-0 w-full h-8 px-2.5 rounded-lg border border-[#c5d1c8] bg-white font-mono text-xs text-[#141f17]"
                   />
                   <button
                     type="button"
@@ -1193,18 +1253,21 @@ export function HealthDashboardClient({
                     <span>Copiar Prefixo</span>
                   </button>
                 </div>
-                <p className="text-[11px] text-[#526657]">
-                  Você pode informar <code className="font-mono">Bearer SUA_SENHA</code>,{" "}
-                  <code className="font-mono">x-api-key: SUA_SENHA</code> ou sua
-                  senha diretamente.
+                <p className="text-[11px] text-[#526657] break-words">
+                  Você pode informar{" "}
+                  <code className="font-mono break-all">Bearer SUA_SENHA</code>,{" "}
+                  <code className="font-mono break-all">
+                    x-api-key: SUA_SENHA
+                  </code>{" "}
+                  ou sua senha diretamente.
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-              <div className="p-3 rounded-xl border border-[#e4ebe6] bg-[#f8faf8] space-y-1.5">
+              <div className="p-3 rounded-xl border border-[#e4ebe6] bg-[#f8faf8] space-y-1.5 min-w-0">
                 <div className="font-extrabold text-[#141f17] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
                   <span>A. Ativar Modo Desenvolvedor no Samsung Health</span>
                 </div>
                 <ol className="list-decimal list-inside space-y-1 text-[11px] text-[#37473b]">
@@ -1221,9 +1284,9 @@ export function HealthDashboardClient({
                 </ol>
               </div>
 
-              <div className="p-3 rounded-xl border border-[#e4ebe6] bg-[#f8faf8] space-y-1.5">
+              <div className="p-3 rounded-xl border border-[#e4ebe6] bg-[#f8faf8] space-y-1.5 min-w-0">
                 <div className="font-extrabold text-[#141f17] flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                  <Check className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
                   <span>B. Conceder Permissões no HealthSync</span>
                 </div>
                 <ol className="list-decimal list-inside space-y-1 text-[11px] text-[#37473b]">
@@ -1243,9 +1306,9 @@ export function HealthDashboardClient({
                 </ol>
               </div>
 
-              <div className="p-3 rounded-xl border border-[#e4ebe6] bg-[#f8faf8] space-y-1.5">
+              <div className="p-3 rounded-xl border border-[#e4ebe6] bg-[#f8faf8] space-y-1.5 min-w-0">
                 <div className="font-extrabold text-[#141f17] flex items-center gap-1.5">
-                  <Activity className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                  <Activity className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
                   <span>C. Bateria Irrestrita na One UI</span>
                 </div>
                 <ol className="list-decimal list-inside space-y-1 text-[11px] text-[#37473b]">
@@ -1259,14 +1322,15 @@ export function HealthDashboardClient({
                   </li>
                   <li>
                     Isso garante que a One UI não suspenda o{" "}
-                    <code className="font-mono">WorkManager</code> em segundo
-                    plano.
+                    <code className="font-mono break-all">WorkManager</code> em
+                    segundo plano.
                   </li>
                 </ol>
               </div>
             </div>
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
       </main>
     </div>
   );

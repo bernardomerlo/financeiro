@@ -30,6 +30,7 @@ import {
 } from "@/lib/cashflow-engine";
 import { formatBRL, formatFullDate, formatShortDate } from "@/lib/format";
 import { TopNavbar } from "@/core/components/top-navbar";
+import { EASE_FLUID, TabPill } from "@/core/components/motion-primitives";
 import { LaunchModal } from "./launch-modal";
 import { DayDetailDrawer } from "./day-detail-drawer";
 import { DayTransactionsHoverPreview } from "./day-transactions-hover-preview";
@@ -344,7 +345,7 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
   }
 
   return (
-    <div className="min-h-dvh lg:h-dvh lg:overflow-hidden flex flex-col bg-[#f4f6f4] text-[#141f17]">
+    <div className="min-h-dvh lg:h-dvh lg:overflow-hidden overflow-x-clip flex flex-col bg-[#f4f6f4] text-[#141f17]">
       <TopNavbar
         currentBalance={currentBalance}
         projectedEndOfMonth={projectedEndOfMonth}
@@ -425,16 +426,16 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
       </main>
 
       {/* MOBILE VIEW: Quick Entry Hub (default) + Notifications Validator + Monthly Statement tab */}
-      <main className="flex lg:hidden flex-col flex-1 px-3 py-3 gap-3 pb-24">
+      <main className="flex lg:hidden flex-col flex-1 min-w-0 px-3 py-3 gap-3 pb-24">
         {mobileTab === "launch" && pendingNotifCount > 0 && (
           <button
             type="button"
             onClick={() => setMobileTab("notifications")}
             className="w-full p-2.5 rounded-xl bg-[#e8f5e9] border border-[#2d6a3e] text-[#141f17] flex items-center justify-between gap-2 shadow-2xs active:scale-[0.99] cursor-pointer"
           >
-            <div className="flex items-center gap-2 text-xs font-bold text-[#1b5e20]">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#1b5e20] min-w-0 text-left">
               <Bell className="w-4 h-4 shrink-0" />
-              <span>
+              <span className="break-words">
                 {pendingNotifCount} notificação(ões) do celular aguardando aprovação
               </span>
             </div>
@@ -484,18 +485,18 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <div className="bg-white p-2.5 rounded-xl border border-[#cfd8d2]">
-                <div className="text-[11px] text-[#526657]">
+              <div className="bg-white p-2.5 rounded-xl border border-[#cfd8d2] min-w-0">
+                <div className="text-[11px] text-[#526657] truncate">
                   Hoje ({formatShortDate(activeSettings.referenceToday)})
                 </div>
-                <div className="text-base font-bold tabular-nums text-[#141f17]">
+                <div className="text-sm sm:text-base font-bold tabular-nums text-[#141f17] truncate">
                   {formatBRL(currentBalance)}
                 </div>
               </div>
 
-              <div className="bg-white p-2.5 rounded-xl border border-[#cfd8d2]">
-                <div className="text-[11px] text-[#526657]">Fim do Mês</div>
-                <div className="text-base font-bold tabular-nums text-[#1b5e20]">
+              <div className="bg-white p-2.5 rounded-xl border border-[#cfd8d2] min-w-0">
+                <div className="text-[11px] text-[#526657] truncate">Fim do Mês</div>
+                <div className="text-sm sm:text-base font-bold tabular-nums text-[#1b5e20] truncate">
                   {formatBRL(projectedEndOfMonth)}
                 </div>
               </div>
@@ -522,8 +523,58 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
               )}
 
               <div className="divide-y divide-[#e4ebe6]">
+                <AnimatePresence initial={false}>
+                  {showPastMobileDays && (
+                    <motion.div
+                      key="past-mobile-days"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.22, ease: EASE_FLUID }}
+                      className="overflow-hidden divide-y divide-[#e4ebe6]"
+                    >
+                      {centerMonthCol.days
+                        .filter((d) => d.isPast)
+                        .map((d) => (
+                          <div
+                            key={d.date}
+                            onClick={() => setSelectedDayForDetail(d.date)}
+                            className="px-3.5 py-3 flex items-center justify-between gap-2 cursor-pointer active:brightness-95 bg-[#e3ebe5]"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#141f17]">
+                                <span className="truncate">{formatFullDate(d.date)}</span>
+                              </div>
+                              <div className="text-[11px] text-[#4e6153] mt-0.5 flex flex-wrap items-center gap-2">
+                                {d.dailyAmount > 0 && (
+                                  <span>Diário: {formatBRL(d.dailyAmount)}</span>
+                                )}
+                                {d.fixedExpenseTotal > 0 && (
+                                  <span className="text-[#9e1c1c]">
+                                    Saída: {formatBRL(d.fixedExpenseTotal)}
+                                  </span>
+                                )}
+                                {d.incomeTotal > 0 && (
+                                  <span className="text-[#1b5e20]">
+                                    Entrada: {formatBRL(d.incomeTotal)}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <span
+                              className={`px-2.5 py-1 rounded-md text-xs font-bold tabular-nums shrink-0 ${d.liquidity.bgClass}`}
+                            >
+                              {formatBRL(d.projectedBalance)}
+                            </span>
+                          </div>
+                        ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
                 {centerMonthCol.days
-                  .filter((d) => showPastMobileDays || !d.isPast)
+                  .filter((d) => !d.isPast)
                   .map((d) => (
                     <div
                       key={d.date}
@@ -531,18 +582,16 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
                       className={`px-3.5 py-3 flex items-center justify-between gap-2 cursor-pointer active:brightness-95 ${
                         d.isToday
                           ? "bg-[#c6decb] border-l-4 border-l-[#1b5e20] font-semibold"
-                          : d.isPast
-                          ? "bg-[#e3ebe5]"
                           : d.hasSimulation
                           ? "bg-[#fdf6e2]"
                           : "bg-white"
                       }`}
                     >
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 text-xs font-semibold text-[#141f17]">
-                          <span>{formatFullDate(d.date)}</span>
+                          <span className="truncate">{formatFullDate(d.date)}</span>
                           {d.isToday && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#1b5e20] text-white">
+                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#1b5e20] text-white shrink-0">
                               HOJE
                             </span>
                           )}
@@ -563,7 +612,7 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
                       </div>
 
                       <span
-                        className={`px-2.5 py-1 rounded-md text-xs font-bold tabular-nums ${d.liquidity.bgClass}`}
+                        className={`px-2.5 py-1 rounded-md text-xs font-bold tabular-nums shrink-0 ${d.liquidity.bgClass}`}
                       >
                         {formatBRL(d.projectedBalance)}
                       </span>
@@ -583,26 +632,40 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
             <button
               type="button"
               onClick={() => setMobileTab("launch")}
-              className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors cursor-pointer ${
+              className={`relative min-h-[48px] min-w-0 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-[11px] font-bold transition-colors cursor-pointer ${
                 mobileTab === "launch"
-                  ? "bg-[#e8f5e9] text-[#2d6a3e]"
+                  ? "text-[#2d6a3e]"
                   : "text-[#4e6153] active:bg-[#eff3f0]"
               }`}
             >
-              <PlusCircle className="w-5 h-5" />
-              <span>Lançar</span>
+              {mobileTab === "launch" && (
+                <TabPill
+                  layoutId="finance-mobile-nav-pill"
+                  className="absolute inset-0 rounded-xl bg-[#e8f5e9]"
+                />
+              )}
+              <PlusCircle className="w-5 h-5 relative z-10" />
+              <span className="relative z-10 text-[10px] sm:text-[11px] truncate max-w-full px-0.5">
+                Lançar
+              </span>
             </button>
 
             <button
               type="button"
               onClick={() => setMobileTab("notifications")}
-              className={`relative min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors cursor-pointer ${
+              className={`relative min-h-[48px] min-w-0 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-[11px] font-bold transition-colors cursor-pointer ${
                 mobileTab === "notifications"
-                  ? "bg-[#e8f5e9] text-[#2d6a3e]"
+                  ? "text-[#2d6a3e]"
                   : "text-[#4e6153] active:bg-[#eff3f0]"
               }`}
             >
-              <div className="relative">
+              {mobileTab === "notifications" && (
+                <TabPill
+                  layoutId="finance-mobile-nav-pill"
+                  className="absolute inset-0 rounded-xl bg-[#e8f5e9]"
+                />
+              )}
+              <div className="relative z-10">
                 <Bell className="w-5 h-5" />
                 {pendingNotifCount > 0 && (
                   <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#1b5e20] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
@@ -610,29 +673,41 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
                   </span>
                 )}
               </div>
-              <span>Notificações</span>
+              <span className="relative z-10 text-[10px] sm:text-[11px] truncate max-w-full px-0.5">
+                Notificações
+              </span>
             </button>
 
             <button
               type="button"
               onClick={() => setMobileTab("month")}
-              className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-colors cursor-pointer ${
+              className={`relative min-h-[48px] min-w-0 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-[11px] font-bold transition-colors cursor-pointer ${
                 mobileTab === "month"
-                  ? "bg-[#e8f5e9] text-[#2d6a3e]"
+                  ? "text-[#2d6a3e]"
                   : "text-[#4e6153] active:bg-[#eff3f0]"
               }`}
             >
-              <CalendarDays className="w-5 h-5" />
-              <span>Extrato</span>
+              {mobileTab === "month" && (
+                <TabPill
+                  layoutId="finance-mobile-nav-pill"
+                  className="absolute inset-0 rounded-xl bg-[#e8f5e9]"
+                />
+              )}
+              <CalendarDays className="w-5 h-5 relative z-10" />
+              <span className="relative z-10 text-[10px] sm:text-[11px] truncate max-w-full px-0.5">
+                Extrato
+              </span>
             </button>
 
             <button
               type="button"
               onClick={() => setRecurringModalOpen(true)}
-              className="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-[#4e6153] active:bg-[#eff3f0] transition-colors cursor-pointer"
+              className="min-h-[48px] min-w-0 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-[11px] font-bold text-[#4e6153] active:bg-[#eff3f0] transition-colors cursor-pointer"
             >
               <CalendarClock className="w-5 h-5" />
-              <span>Fixos</span>
+              <span className="text-[10px] sm:text-[11px] truncate max-w-full px-0.5">
+                Fixos
+              </span>
             </button>
           </div>
         </nav>

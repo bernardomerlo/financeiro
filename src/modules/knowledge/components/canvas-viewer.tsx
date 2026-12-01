@@ -77,12 +77,12 @@ export function CanvasViewer({ rawJson }: { rawJson: string }) {
   }
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between text-xs">
+    <div className="space-y-2 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-semibold text-[#526657]">
           {parsed.nodes.length} nós • {parsed.edges.length} conexões
         </span>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.25, Number((z - 0.1).toFixed(2))))}
@@ -103,7 +103,7 @@ export function CanvasViewer({ rawJson }: { rawJson: string }) {
         </div>
       </div>
 
-      <div className="w-full h-[520px] overflow-auto rounded-xl border border-[#cfd8d2] bg-[#f8faf8] p-2">
+      <div className="w-full h-[65dvh] sm:h-[520px] overflow-auto rounded-xl border border-[#cfd8d2] bg-[#f8faf8] p-2">
         <div
           style={{
             width: parsed.width * zoom,

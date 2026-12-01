@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
   ArrowRight,
   Ban,
@@ -38,7 +39,12 @@ import {
   toggleBujoTaskStatusAction,
   updateBujoDayHabitsAction,
 } from "@/modules/bujo/actions";
-import { isValidIsoDate } from "@/modules/bujo/bujo-utils";
+import {
+  isValidIsoDate,
+  resolveNextHabitToggle,
+  restoreTaskInList,
+  shiftIsoDate,
+} from "@/modules/bujo/bujo-utils";
 import { useSerializedMutationQueue } from "@/modules/bujo/use-mutation-queue";
 import {
   getReusableCachedDay,
@@ -49,7 +55,7 @@ import {
 } from "@/modules/bujo/day-cache";
 import { NavLink } from "@/core/components/nav-link";
 import { startNavProgress, stopNavProgress } from "@/core/lib/nav-progress-bus";
-import { useBujoNavigation } from "./bujo-navigation-context";
+import { useBujoNavigationActions } from "./bujo-navigation-context";
 import type {
   BujoDayViewData,
   BujoTaskDTO,
@@ -61,6 +67,62 @@ import { MarkdownWithLinks } from "./markdown-with-links";
 interface BujoDayViewProps {
   data: BujoDayViewData;
   todayIso: string;
+}
+
+type TaskListKey = "dayTasks" | "annualCommitments" | "rolledOverTasks";
+
+interface TaskLocation {
+  listKey: TaskListKey;
+  parentId: string | null;
+  index: number;
+}
+
+const DAY_SLIDE_VARIANTS = {
+  enter: (direction: number) => ({
+    x: direction * 20,
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    transition: { duration: 0.18, ease: [0.22, 1, 0.36, 1] as const },
+  },
+  exit: (direction: number) => ({
+    x: direction * -16,
+    opacity: 0,
+    transition: { duration: 0.12, ease: "easeIn" as const },
+  }),
+};
+
+const NOTE_MODE_PILL_SPRING = {
+  type: "spring" as const,
+  stiffness: 520,
+  damping: 38,
+};
+
+function findTaskLocation(
+  state: BujoDayViewData,
+  targetId: string
+): TaskLocation | null {
+  const keys: TaskListKey[] = [
+    "dayTasks",
+    "annualCommitments",
+    "rolledOverTasks",
+  ];
+  for (const listKey of keys) {
+    const list = state[listKey];
+    const rootIdx = list.findIndex((t) => t.id === targetId);
+    if (rootIdx !== -1) {
+      return { listKey, parentId: null, index: rootIdx };
+    }
+    for (const parent of list) {
+      const subIdx = parent.subtasks.findIndex((s) => s.id === targetId);
+      if (subIdx !== -1) {
+        return { listKey, parentId: parent.id, index: subIdx };
+      }
+    }
+  }
+  return null;
 }
 
 function updateTaskTreeStatus(
@@ -108,17 +170,22 @@ function removeTaskFromTree(
 }
 
 export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
-  const { enqueue, waitForIdle, isSyncing } = useSerializedMutationQueue();
-  const nav = useBujoNavigation();
+  const { enqueue, waitForIdle, getPendingCount, isSyncing } =
+    useSerializedMutationQueue();
+  // Referentially stable actions-only context: never changes when activeDate/isLoadingDay change
+  const navActions = useBujoNavigationActions();
 
   const [dayState, setDayState] = useState<BujoDayViewData>(data);
+  const [slideDirection, setSlideDirection] = useState<-1 | 1>(1);
   const [todayNote, setTodayNote] = useState(data.todayNote);
   const [noteDirty, setNoteDirty] = useState(false);
   const [notePreviewMode, setNotePreviewMode] = useState(false);
   const [showYesterdayPanel, setShowYesterdayPanel] = useState(
     Boolean(data.yesterdayNote.trim())
   );
-  const [loadingTargetDate, setLoadingTargetDate] = useState<string | null>(null);
+  const [loadingTargetDate, setLoadingTargetDate] = useState<string | null>(
+    null
+  );
   const [dayLoadError, setDayLoadError] = useState<string | null>(null);
 
   const [newTaskTitle, setNewTaskTitle] = useState("");
@@ -126,14 +193,22 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
   const [subtaskTitle, setSubtaskTitle] = useState("");
 
   const dayCacheRef = useRef<Map<string, CachedBujoDayEntry>>(new Map());
+  const lastServerRouteDateRef = useRef(data.date);
+  const lastServerDataRef = useRef<BujoDayViewData | null>(null);
   const activeDateRef = useRef(data.date);
   const requestedDateRef = useRef(data.date);
+  const loadingTargetDateRef = useRef<string | null>(null);
   const todayNoteRef = useRef(data.todayNote);
   const lastSavedNoteRef = useRef(data.todayNote);
+  const lastEnqueuedNoteRef = useRef(data.todayNote);
+  const noteDirtyRef = useRef(false);
   const debounceTimerRef = useRef<number | null>(null);
   const activeFetchAbortRef = useRef<AbortController | null>(null);
   const prefetchAbortRef = useRef<AbortController | null>(null);
   const mutationEpochRef = useRef(0);
+  const flushNoteRef = useRef<
+    (targetDate: string, noteToSave: string, showSuccessToast?: boolean) => void
+  >(() => {});
 
   const markMutated = useCallback((mutatedDate: string) => {
     mutationEpochRef.current += 1;
@@ -145,32 +220,108 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
     (nextData: BujoDayViewData) => {
       activeDateRef.current = nextData.date;
       requestedDateRef.current = nextData.date;
+      loadingTargetDateRef.current = null;
       setFreshDayCacheEntry(dayCacheRef.current, nextData);
       setDayState(nextData);
       setTodayNote(nextData.todayNote);
       todayNoteRef.current = nextData.todayNote;
       lastSavedNoteRef.current = nextData.todayNote;
+      lastEnqueuedNoteRef.current = nextData.todayNote;
+      noteDirtyRef.current = false;
       setNoteDirty(false);
       setSubtaskParentId(null);
       setSubtaskTitle("");
       setShowYesterdayPanel(Boolean(nextData.yesterdayNote.trim()));
       setLoadingTargetDate(null);
       setDayLoadError(null);
-      nav?.setIsLoadingDay(false);
-      nav?.setActiveDate(nextData.date);
+      navActions?.setIsLoadingDay(false);
+      navActions?.setActiveDate(nextData.date);
     },
-    [nav]
+    [navActions]
   );
 
+  // Sync SSR `data` safely:
+  // 1. Never abort/reset due to navigation context state changes (navActions is stable).
+  // 2. Ignore background `revalidatePath` deliveries for the old SSR route date after
+  //    client-side arrow navigation (`pushState`) moved the user to a different day.
+  // 3. On same-day revalidation, preserve in-flight queue optimism, dirty typing, and open forms.
   useEffect(() => {
-    if (debounceTimerRef.current) {
-      window.clearTimeout(debounceTimerRef.current);
-      debounceTimerRef.current = null;
+    if (lastServerDataRef.current === null) {
+      lastServerDataRef.current = data;
+      lastServerRouteDateRef.current = data.date;
+      setFreshDayCacheEntry(dayCacheRef.current, data);
+      navActions?.setActiveDate(data.date);
+      return;
     }
-    activeFetchAbortRef.current?.abort();
-    prefetchAbortRef.current?.abort();
-    applyLoadedDay(data);
-  }, [data, applyLoadedDay]);
+
+    if (lastServerDataRef.current === data) return;
+    lastServerDataRef.current = data;
+
+    const prevServerRouteDate = lastServerRouteDateRef.current;
+    const isNewServerRouteDate = data.date !== prevServerRouteDate;
+    lastServerRouteDateRef.current = data.date;
+
+    // Background revalidation of the initial SSR route while user is on another day via pushState
+    if (
+      !isNewServerRouteDate &&
+      (data.date !== activeDateRef.current ||
+        data.date !== requestedDateRef.current)
+    ) {
+      return;
+    }
+
+    // Genuine Next.js route navigation to a different SSR date
+    if (isNewServerRouteDate && data.date !== activeDateRef.current) {
+      if (todayNoteRef.current !== lastEnqueuedNoteRef.current) {
+        flushNoteRef.current(
+          activeDateRef.current,
+          todayNoteRef.current,
+          false
+        );
+      } else if (debounceTimerRef.current) {
+        window.clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+      activeFetchAbortRef.current?.abort();
+      prefetchAbortRef.current?.abort();
+      stopNavProgress("bujo-day-fetch");
+      setSlideDirection(data.date < activeDateRef.current ? -1 : 1);
+      applyLoadedDay(data);
+      return;
+    }
+
+    // Same-day server revalidation: do not clobber in-flight mutations, dirty notes, or inline UI
+    if (
+      data.date === activeDateRef.current &&
+      data.date === requestedDateRef.current
+    ) {
+      if (loadingTargetDateRef.current !== null || getPendingCount() > 0) {
+        return;
+      }
+
+      const hasPendingNote =
+        debounceTimerRef.current !== null ||
+        noteDirtyRef.current ||
+        todayNoteRef.current !== lastEnqueuedNoteRef.current ||
+        todayNoteRef.current !== lastSavedNoteRef.current;
+
+      const mergedData: BujoDayViewData = hasPendingNote
+        ? { ...data, todayNote: todayNoteRef.current }
+        : data;
+
+      setDayState(mergedData);
+      setFreshDayCacheEntry(dayCacheRef.current, mergedData);
+
+      if (!hasPendingNote) {
+        setTodayNote(data.todayNote);
+        todayNoteRef.current = data.todayNote;
+        lastSavedNoteRef.current = data.todayNote;
+        lastEnqueuedNoteRef.current = data.todayNote;
+        noteDirtyRef.current = false;
+        setNoteDirty(false);
+      }
+    }
+  }, [data, applyLoadedDay, getPendingCount, navActions]);
 
   // Keep current day cache entry synchronized with optimistic state while idle on that day
   useEffect(() => {
@@ -190,18 +341,23 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
         window.clearTimeout(debounceTimerRef.current);
         debounceTimerRef.current = null;
       }
-      if (noteToSave === lastSavedNoteRef.current) {
-        if (activeDateRef.current === targetDate) {
-          setNoteDirty(false);
+      const isActiveDay = activeDateRef.current === targetDate;
+      if (isActiveDay && noteToSave === lastEnqueuedNoteRef.current) {
+        noteDirtyRef.current = false;
+        setNoteDirty(false);
+        if (showSuccessToast && noteToSave === lastSavedNoteRef.current) {
+          toast.success("Considerações já estão salvas.");
         }
         return;
       }
 
-      const prevSaved = lastSavedNoteRef.current;
-      markMutated(targetDate);
-      if (activeDateRef.current === targetDate) {
+      const prevEnqueued = lastEnqueuedNoteRef.current;
+      if (isActiveDay) {
+        lastEnqueuedNoteRef.current = noteToSave;
+        noteDirtyRef.current = false;
         setNoteDirty(false);
       }
+      markMutated(targetDate);
 
       enqueue({
         run: () =>
@@ -220,8 +376,13 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
         rollback: () => {
           invalidateAllOtherAndRemoveDate(dayCacheRef.current, targetDate);
           if (activeDateRef.current === targetDate) {
-            lastSavedNoteRef.current = prevSaved;
-            setNoteDirty(true);
+            if (lastEnqueuedNoteRef.current === noteToSave) {
+              lastEnqueuedNoteRef.current = prevEnqueued;
+            }
+            const stillDirty =
+              todayNoteRef.current !== lastSavedNoteRef.current;
+            noteDirtyRef.current = stillDirty;
+            setNoteDirty(stillDirty);
           }
         },
         errorMessage: "Falha ao salvar considerações do dia",
@@ -229,6 +390,8 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
     },
     [enqueue, markMutated]
   );
+
+  flushNoteRef.current = flushNoteSaveForDate;
 
   const flushNoteSave = useCallback(
     (noteToSave: string, showSuccessToast = false) => {
@@ -240,7 +403,9 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
   function handleTodayNoteChange(nextText: string) {
     todayNoteRef.current = nextText;
     setTodayNote(nextText);
-    setNoteDirty(nextText !== lastSavedNoteRef.current);
+    const dirty = nextText !== lastEnqueuedNoteRef.current;
+    noteDirtyRef.current = dirty;
+    setNoteDirty(dirty);
 
     if (debounceTimerRef.current) {
       window.clearTimeout(debounceTimerRef.current);
@@ -254,51 +419,81 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
   const navigateToDay = useCallback(
     (targetDate: string, opts?: { pushHistory?: boolean }) => {
       if (!isValidIsoDate(targetDate)) return;
-      if (
-        targetDate === activeDateRef.current &&
-        requestedDateRef.current === targetDate &&
-        !loadingTargetDate
-      ) {
+
+      // Returning to the currently displayed day
+      if (targetDate === activeDateRef.current) {
+        if (
+          requestedDateRef.current === targetDate &&
+          !loadingTargetDateRef.current
+        ) {
+          return;
+        }
+        // Cancel any in-flight navigation to another day and stay on the active day
+        activeFetchAbortRef.current?.abort();
+        requestedDateRef.current = targetDate;
+        loadingTargetDateRef.current = null;
+        setLoadingTargetDate(null);
+        setDayLoadError(null);
+        navActions?.setIsLoadingDay(false);
+        navActions?.setActiveDate(targetDate);
+        stopNavProgress("bujo-day-fetch");
+
+        const activePath = `/bujo/${targetDate}`;
+        if (
+          opts?.pushHistory !== false &&
+          typeof window !== "undefined" &&
+          window.location.pathname !== activePath
+        ) {
+          window.history.replaceState({ bujoDate: targetDate }, "", activePath);
+        }
         return;
       }
 
       // 1. Guarantee zero lost note edits before switching away
       const leavingDate = activeDateRef.current;
       const latestNote = todayNoteRef.current;
-      if (latestNote !== lastSavedNoteRef.current) {
+      if (latestNote !== lastEnqueuedNoteRef.current) {
         flushNoteSaveForDate(leavingDate, latestNote, false);
       } else if (debounceTimerRef.current) {
         window.clearTimeout(debounceTimerRef.current);
         debounceTimerRef.current = null;
       }
 
-      // 2. Abort any stale in-flight day fetch / background prefetch
+      // 2. Capture slide direction & abort any stale in-flight day fetch / prefetch
+      const wasLoadingAnotherDay = loadingTargetDateRef.current !== null;
+      setSlideDirection(targetDate < activeDateRef.current ? -1 : 1);
       activeFetchAbortRef.current?.abort();
       prefetchAbortRef.current?.abort();
       requestedDateRef.current = targetDate;
 
-      // 3. Keep browser URL and top shell aligned
+      // 3. Keep browser URL aligned (replace pending intermediate entry during rapid clicks)
       const targetPath = `/bujo/${targetDate}`;
       if (
         opts?.pushHistory !== false &&
         typeof window !== "undefined" &&
         window.location.pathname !== targetPath
       ) {
-        window.history.pushState({ bujoDate: targetDate }, "", targetPath);
+        if (wasLoadingAnotherDay) {
+          window.history.replaceState({ bujoDate: targetDate }, "", targetPath);
+        } else {
+          window.history.pushState({ bujoDate: targetDate }, "", targetPath);
+        }
       }
 
       // 4. Instant cache hit when fresh & no writes pending
       const cached = getReusableCachedDay(dayCacheRef.current, targetDate);
-      if (cached && !isSyncing) {
+      if (cached && getPendingCount() === 0) {
+        stopNavProgress("bujo-day-fetch");
         applyLoadedDay(cached);
         return;
       }
 
       // 5. Explicit loading feedback + FIFO queue barrier before reading server
+      loadingTargetDateRef.current = targetDate;
       setLoadingTargetDate(targetDate);
       setDayLoadError(null);
-      nav?.setIsLoadingDay(true);
-      nav?.setActiveDate(targetDate);
+      navActions?.setIsLoadingDay(true);
+      navActions?.setActiveDate(targetDate);
       startNavProgress("bujo-day-fetch");
 
       const controller = new AbortController();
@@ -331,22 +526,27 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
 
           applyLoadedDay(json.data as BujoDayViewData);
         } catch (err) {
-          if (controller.signal.aborted) return;
+          if (
+            controller.signal.aborted ||
+            requestedDateRef.current !== targetDate
+          ) {
+            return;
+          }
           console.error("[BuJo Day Load Error]:", err);
           const msg =
             err instanceof Error && err.message
               ? err.message
               : "Falha ao carregar dados do dia.";
+          loadingTargetDateRef.current = null;
+          requestedDateRef.current = activeDateRef.current;
           setLoadingTargetDate(null);
           setDayLoadError(msg);
-          nav?.setIsLoadingDay(false);
-          nav?.setActiveDate(activeDateRef.current);
+          navActions?.setIsLoadingDay(false);
+          navActions?.setActiveDate(activeDateRef.current);
           toast.error(`Erro ao carregar ${targetDate}: ${msg}`);
         } finally {
-          if (
-            requestedDateRef.current === targetDate ||
-            controller.signal.aborted
-          ) {
+          // Only clear global nav progress if this request is still the latest one
+          if (requestedDateRef.current === targetDate) {
             stopNavProgress("bujo-day-fetch");
           }
         }
@@ -355,19 +555,28 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
     [
       applyLoadedDay,
       flushNoteSaveForDate,
-      isSyncing,
-      loadingTargetDate,
-      nav,
+      getPendingCount,
+      navActions,
       waitForIdle,
     ]
   );
 
+  // Step forward/backward from requestedDateRef so rapid multi-clicks accumulate properly
+  const stepDay = useCallback(
+    (delta: -1 | 1) => {
+      const baseDate = requestedDateRef.current || activeDateRef.current;
+      const targetDate = shiftIsoDate(baseDate, delta);
+      navigateToDay(targetDate);
+    },
+    [navigateToDay]
+  );
+
   useEffect(() => {
-    nav?.registerDayNavigator((d) => navigateToDay(d));
+    navActions?.registerDayNavigator((d) => navigateToDay(d));
     return () => {
-      nav?.registerDayNavigator(null);
+      navActions?.registerDayNavigator(null);
     };
-  }, [nav, navigateToDay]);
+  }, [navActions, navigateToDay]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -384,6 +593,30 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, [todayIso, navigateToDay]);
+
+  // Keyboard shortcut: Alt + ArrowLeft / Alt + ArrowRight (when not editing text)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toUpperCase();
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      e.preventDefault();
+      stepDay(e.key === "ArrowLeft" ? -1 : 1);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [stepDay]);
 
   // Safe background prefetch of adjacent prev/next days while idle
   useEffect(() => {
@@ -437,34 +670,56 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
       window.clearTimeout(timer);
       prefetchAbortRef.current?.abort();
     };
-  }, [dayState.date, dayState.prevDate, dayState.nextDate, loadingTargetDate, isSyncing]);
+  }, [
+    dayState.date,
+    dayState.prevDate,
+    dayState.nextDate,
+    loadingTargetDate,
+    isSyncing,
+  ]);
 
+  // Flush pending note on pagehide / hidden tab / unmount and clean up active requests
   useEffect(() => {
+    const flushIfPending = () => {
+      if (todayNoteRef.current !== lastEnqueuedNoteRef.current) {
+        flushNoteRef.current(
+          activeDateRef.current,
+          todayNoteRef.current,
+          false
+        );
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        flushIfPending();
+      }
+    };
+
+    window.addEventListener("pagehide", flushIfPending);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
     return () => {
+      window.removeEventListener("pagehide", flushIfPending);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (debounceTimerRef.current) {
         window.clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
       }
+      flushIfPending();
       activeFetchAbortRef.current?.abort();
       prefetchAbortRef.current?.abort();
+      stopNavProgress("bujo-day-fetch");
+      navActions?.setIsLoadingDay(false);
     };
-  }, []);
+  }, [navActions]);
 
   function handleToggleGym() {
+    if (loadingTargetDate) return;
     const targetDate = dayState.date;
     const prevGym: ResolvedHabitState = dayState.gym;
-    let nextOverride: number | null;
-    if (prevGym.source === "auto") {
-      nextOverride = prevGym.value ? 0 : 1;
-    } else if (prevGym.value) {
-      nextOverride = 0;
-    } else {
-      nextOverride = null;
-    }
-
-    const nextGym: ResolvedHabitState =
-      nextOverride === null
-        ? { value: prevGym.autoValue, source: "auto", autoValue: prevGym.autoValue }
-        : { value: nextOverride === 1, source: "manual", autoValue: prevGym.autoValue };
+    const { override: nextOverride, nextState: nextGym } =
+      resolveNextHabitToggle(prevGym);
 
     markMutated(targetDate);
     setDayState((prev) => ({ ...prev, gym: nextGym }));
@@ -485,29 +740,11 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
   }
 
   function handleToggleCardio() {
+    if (loadingTargetDate) return;
     const targetDate = dayState.date;
     const prevCardio: ResolvedHabitState = dayState.cardio;
-    let nextOverride: number | null;
-    if (prevCardio.source === "auto") {
-      nextOverride = prevCardio.value ? 0 : 1;
-    } else if (prevCardio.value) {
-      nextOverride = 0;
-    } else {
-      nextOverride = null;
-    }
-
-    const nextCardio: ResolvedHabitState =
-      nextOverride === null
-        ? {
-            value: prevCardio.autoValue,
-            source: "auto",
-            autoValue: prevCardio.autoValue,
-          }
-        : {
-            value: nextOverride === 1,
-            source: "manual",
-            autoValue: prevCardio.autoValue,
-          };
+    const { override: nextOverride, nextState: nextCardio } =
+      resolveNextHabitToggle(prevCardio);
 
     markMutated(targetDate);
     setDayState((prev) => ({ ...prev, cardio: nextCardio }));
@@ -528,6 +765,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
   }
 
   function handleToggleVitamin() {
+    if (loadingTargetDate) return;
     const targetDate = dayState.date;
     const prevVitamin = dayState.vitamin;
     const nextVitamin = !prevVitamin;
@@ -550,14 +788,11 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
   }
 
   function handleToggleReading() {
+    if (loadingTargetDate) return;
     const targetDate = dayState.date;
-    const prevReading = dayState.reading;
-    const nextOverride = prevReading.value ? 0 : 1;
-    const nextReading: ResolvedHabitState = {
-      value: nextOverride === 1,
-      source: "manual",
-      autoValue: prevReading.autoValue,
-    };
+    const prevReading: ResolvedHabitState = dayState.reading;
+    const { override: nextOverride, nextState: nextReading } =
+      resolveNextHabitToggle(prevReading);
 
     markMutated(targetDate);
     setDayState((prev) => ({ ...prev, reading: nextReading }));
@@ -827,9 +1062,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
 
   function handleDeleteTask(task: BujoTaskDTO) {
     const targetDate = dayState.date;
-    const prevDayTasks = dayState.dayTasks;
-    const prevAnnual = dayState.annualCommitments;
-    const prevRolled = dayState.rolledOverTasks;
+    const location = findTaskLocation(dayState, task.id);
 
     markMutated(targetDate);
     setDayState((prev) => ({
@@ -843,16 +1076,19 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
       run: () => deleteBujoTaskAction(task.id),
       rollback: () => {
         invalidateAllOtherAndRemoveDate(dayCacheRef.current, targetDate);
-        setDayState((prev) =>
-          prev.date === targetDate
-            ? {
-                ...prev,
-                dayTasks: prevDayTasks,
-                annualCommitments: prevAnnual,
-                rolledOverTasks: prevRolled,
-              }
-            : prev
-        );
+        if (!location) return;
+        setDayState((prev) => {
+          if (prev.date !== targetDate) return prev;
+          return {
+            ...prev,
+            [location.listKey]: restoreTaskInList(
+              prev[location.listKey],
+              task,
+              location.parentId,
+              location.index
+            ),
+          };
+        });
       },
       errorMessage: "Erro ao excluir tarefa",
     });
@@ -868,12 +1104,13 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
     return (
       <div
         key={task.id}
-        className="rounded-lg border border-[#e4ebe6] bg-[#f8faf8] px-2.5 py-2 space-y-1.5"
+        className="rounded-lg border border-[#e4ebe6] bg-[#f8faf8] px-2.5 py-2 space-y-1.5 min-w-0"
       >
-        <div className="flex items-start justify-between gap-2 text-xs">
+        <div className="flex items-start justify-between gap-2 text-xs min-w-0">
           <div className="flex items-start gap-2 min-w-0 flex-1">
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.92 }}
               onClick={() => handleTaskStatus(task, isDone ? "todo" : "done")}
               className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                 isDone
@@ -889,7 +1126,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
               ) : isCancelled ? (
                 <Ban className="w-2.5 h-2.5" />
               ) : null}
-            </button>
+            </motion.button>
 
             <div className="min-w-0 flex-1">
               <div
@@ -914,6 +1151,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
               {options?.isRolledOver && task.date && (
                 <Link
                   href={`/bujo/${task.date}`}
+                  data-nav-ignore="true"
                   onClick={(e) => {
                     e.preventDefault();
                     navigateToDay(task.date!);
@@ -928,15 +1166,16 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
 
           <div className="flex items-center gap-1 shrink-0">
             {options?.isRolledOver && (
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.95 }}
                 onClick={() => handleMigrateToToday(task)}
-                className="h-6 px-2 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20] flex items-center gap-0.5 cursor-pointer"
+                className="h-6 px-2 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20] flex items-center gap-0.5 cursor-pointer shrink-0"
                 title="Migrar esta tarefa para esta data"
               >
                 <span>Migrar</span>
                 <ArrowRight className="w-3 h-3" />
-              </button>
+              </motion.button>
             )}
             {!options?.isRolledOver && (
               <button
@@ -976,28 +1215,29 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
 
         {/* Subtasks */}
         {task.subtasks.length > 0 && (
-          <div className="pl-5 space-y-1 border-l-2 border-[#d5ded8] ml-2">
+          <div className="pl-5 space-y-1 border-l-2 border-[#d5ded8] ml-2 min-w-0">
             {task.subtasks.map((sub) => {
               const subDone = sub.status === "done";
               return (
                 <div
                   key={sub.id}
-                  className="flex items-center justify-between gap-2 text-xs py-0.5"
+                  className="flex items-center justify-between gap-2 text-xs py-0.5 min-w-0"
                 >
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <button
+                  <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                    <motion.button
                       type="button"
+                      whileTap={{ scale: 0.92 }}
                       onClick={() =>
                         handleTaskStatus(sub, subDone ? "todo" : "done")
                       }
-                      className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 cursor-pointer ${
+                      className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                         subDone
                           ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
-                          : "bg-white border-[#8fa395]"
+                          : "bg-white border-[#8fa395] hover:border-[#2d6a3e]"
                       }`}
                     >
                       {subDone && <Check className="w-2.5 h-2.5" />}
-                    </button>
+                    </motion.button>
                     <span
                       className={`truncate ${
                         subDone ? "line-through text-[#526657]" : "text-[#141f17]"
@@ -1009,7 +1249,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                   <button
                     type="button"
                     onClick={() => handleDeleteTask(sub)}
-                    className="p-0.5 text-[#526657] hover:text-[#9e1c1c] cursor-pointer"
+                    className="p-0.5 text-[#526657] hover:text-[#9e1c1c] cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -1020,68 +1260,88 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
         )}
 
         {/* Inline add subtask */}
-        {subtaskParentId === task.id && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleAddSubtask(task.id, task.source);
-            }}
-            className="pl-5 flex items-center gap-1.5 pt-1"
-          >
-            <input
-              type="text"
-              autoFocus
-              value={subtaskTitle}
-              onChange={(e) => setSubtaskTitle(e.target.value)}
-              placeholder="Nova subtarefa..."
-              className="flex-1 h-7 px-2 rounded border border-[#2d6a3e] bg-white text-xs"
-            />
-            <button
-              type="submit"
-              className="h-7 px-2.5 rounded bg-[#2d6a3e] text-white text-xs font-bold cursor-pointer"
+        <AnimatePresence initial={false}>
+          {subtaskParentId === task.id && (
+            <motion.form
+              key={`subtask-form-${task.id}`}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleAddSubtask(task.id, task.source);
+              }}
+              className="pl-5 flex items-center gap-1.5 pt-1 overflow-hidden min-w-0"
             >
-              Add
-            </button>
-          </form>
-        )}
+              <input
+                type="text"
+                autoFocus
+                value={subtaskTitle}
+                onChange={(e) => setSubtaskTitle(e.target.value)}
+                placeholder="Nova subtarefa..."
+                className="flex-1 w-full min-w-0 h-7 px-2 rounded border border-[#2d6a3e] bg-white text-xs"
+              />
+              <button
+                type="submit"
+                className="h-7 px-2.5 rounded bg-[#2d6a3e] text-white text-xs font-bold cursor-pointer shrink-0"
+              >
+                Add
+              </button>
+            </motion.form>
+          )}
+        </AnimatePresence>
       </div>
     );
   }
 
+  const navBaseDate = loadingTargetDate ?? dayState.date;
+  const nextPrevStepDate = shiftIsoDate(navBaseDate, -1);
+  const nextForwardStepDate = shiftIsoDate(navBaseDate, 1);
+  const isLoadingPrev =
+    loadingTargetDate !== null && loadingTargetDate < dayState.date;
+  const isLoadingNext =
+    loadingTargetDate !== null && loadingTargetDate > dayState.date;
+  const habitsDisabled = Boolean(loadingTargetDate);
+
+  const totalTodayTasks =
+    dayState.dayTasks.length + dayState.annualCommitments.length;
+  const doneTodayTasks =
+    dayState.dayTasks.filter((t) => t.status === "done").length +
+    dayState.annualCommitments.filter((t) => t.status === "done").length;
+
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 min-w-0">
       {/* Day Header & Navigation */}
-      <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Link
-            href={`/bujo/${dayState.prevDate}`}
-            onClick={(e) => {
-              e.preventDefault();
-              navigateToDay(dayState.prevDate);
-            }}
-            className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center"
-            title={`Dia anterior (${dayState.prevDate})`}
-            aria-label={`Dia anterior (${dayState.prevDate})`}
+      <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2 min-w-0">
+        <div className="flex items-center gap-2 min-w-0 max-w-full">
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.95 }}
+            onClick={() => stepDay(-1)}
+            className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+            title={`Dia anterior (${nextPrevStepDate}) • Alt + ←`}
+            aria-label={`Dia anterior (${nextPrevStepDate})`}
           >
-            {loadingTargetDate === dayState.prevDate ? (
+            {isLoadingPrev ? (
               <Loader2 className="w-4 h-4 animate-spin text-[#2d6a3e]" />
             ) : (
               <ChevronLeft className="w-4 h-4" />
             )}
-          </Link>
+          </motion.button>
 
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-sm sm:text-base font-extrabold text-[#141f17] capitalize">
+              <h1 className="text-sm sm:text-base font-extrabold text-[#141f17] capitalize break-words">
                 {formatFullDate(dayState.date)}
               </h1>
               {isToday && (
-                <span className="px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20]">
+                <span className="px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20] shrink-0">
                   Hoje
                 </span>
               )}
               <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
                   loadingTargetDate
                     ? "bg-[#e8f5e9] text-[#1b5e20] border border-[#a5d6a7]"
                     : isSyncing || noteDirty
@@ -1114,31 +1374,29 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             </div>
           </div>
 
-          <Link
-            href={`/bujo/${dayState.nextDate}`}
-            onClick={(e) => {
-              e.preventDefault();
-              navigateToDay(dayState.nextDate);
-            }}
-            className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center"
-            title={`Próximo dia (${dayState.nextDate})`}
-            aria-label={`Próximo dia (${dayState.nextDate})`}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.95 }}
+            onClick={() => stepDay(1)}
+            className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+            title={`Próximo dia (${nextForwardStepDate}) • Alt + →`}
+            aria-label={`Próximo dia (${nextForwardStepDate})`}
           >
-            {loadingTargetDate === dayState.nextDate ? (
+            {isLoadingNext ? (
               <Loader2 className="w-4 h-4 animate-spin text-[#2d6a3e]" />
             ) : (
               <ChevronRight className="w-4 h-4" />
             )}
-          </Link>
+          </motion.button>
         </div>
 
         {/* Integrated Signals Strip: Sleep + Habits */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
           <NavLink
             href="/saude"
             icon={<Moon className="w-3.5 h-3.5 text-[#0284c7] shrink-0" />}
             spinnerClassName="w-3.5 h-3.5 animate-spin text-[#0284c7] shrink-0"
-            className="h-8 px-2.5 rounded-lg border border-[#d5ded8] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center gap-1.5 text-xs"
+            className="h-8 px-2.5 rounded-lg border border-[#d5ded8] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center gap-1.5 text-xs shrink-0 whitespace-nowrap"
             title="Dados vindos do Samsung Health"
           >
             <span className="font-bold text-[#141f17] tabular-nums">
@@ -1159,10 +1417,12 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             )}
           </NavLink>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={habitsDisabled ? undefined : { scale: 0.95 }}
+            disabled={habitsDisabled}
             onClick={handleToggleGym}
-            className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors ${
+            className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap disabled:opacity-55 disabled:cursor-not-allowed ${
               dayState.gym.value
                 ? "bg-[#e8f5e9] border-[#a5d6a7] text-[#1b5e20]"
                 : "bg-white border-[#d5ded8] text-[#526657] hover:bg-[#f8faf8]"
@@ -1171,17 +1431,19 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
               dayState.gym.source === "auto" ? "Automático Saúde" : "Manual"
             }) — clique para alternar`}
           >
-            <Dumbbell className="w-3.5 h-3.5" />
+            <Dumbbell className="w-3.5 h-3.5 shrink-0" />
             <span>Academia</span>
             {dayState.gym.source === "auto" && dayState.gym.value && (
               <span className="text-[9px] uppercase opacity-75">Auto</span>
             )}
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={habitsDisabled ? undefined : { scale: 0.95 }}
+            disabled={habitsDisabled}
             onClick={handleToggleCardio}
-            className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors ${
+            className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap disabled:opacity-55 disabled:cursor-not-allowed ${
               dayState.cardio.value
                 ? "bg-[#e0f2fe] border-[#bae6fd] text-[#0369a1]"
                 : "bg-white border-[#d5ded8] text-[#526657] hover:bg-[#f8faf8]"
@@ -1190,425 +1452,510 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
               dayState.cardio.source === "auto" ? "Automático Saúde" : "Manual"
             }) — clique para alternar`}
           >
-            <Footprints className="w-3.5 h-3.5" />
+            <Footprints className="w-3.5 h-3.5 shrink-0" />
             <span>Cardio</span>
             {dayState.cardio.source === "auto" && dayState.cardio.value && (
               <span className="text-[9px] uppercase opacity-75">Auto</span>
             )}
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={habitsDisabled ? undefined : { scale: 0.95 }}
+            disabled={habitsDisabled}
             onClick={handleToggleVitamin}
-            className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors ${
+            className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap disabled:opacity-55 disabled:cursor-not-allowed ${
               dayState.vitamin
                 ? "bg-[#f3e8ff] border-[#d8b4fe] text-[#6b21a8]"
                 : "bg-white border-[#d5ded8] text-[#526657] hover:bg-[#f8faf8]"
             }`}
           >
-            <Pill className="w-3.5 h-3.5" />
+            <Pill className="w-3.5 h-3.5 shrink-0" />
             <span>Vitamina</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={habitsDisabled ? undefined : { scale: 0.95 }}
+            disabled={habitsDisabled}
             onClick={handleToggleReading}
-            className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors ${
+            className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap disabled:opacity-55 disabled:cursor-not-allowed ${
               dayState.reading.value
                 ? "bg-[#fff3cd] border-[#ffe69c] text-[#7c5800]"
                 : "bg-white border-[#d5ded8] text-[#526657] hover:bg-[#f8faf8]"
             }`}
+            title={`Leitura (${
+              dayState.reading.source === "auto"
+                ? "Automático Biblioteca"
+                : "Manual"
+            }) — clique para alternar`}
           >
-            <BookOpen className="w-3.5 h-3.5" />
+            <BookOpen className="w-3.5 h-3.5 shrink-0" />
             <span>Leitura</span>
-          </button>
+            {dayState.reading.source === "auto" && dayState.reading.value && (
+              <span className="text-[9px] uppercase opacity-75">Auto</span>
+            )}
+          </motion.button>
         </div>
       </div>
 
       {/* Visible Loading / Error Feedback Banner on Day Switch */}
-      {loadingTargetDate && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="rounded-xl border border-[#a5d6a7] bg-[#e8f5e9] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-[#1b5e20] shadow-2xs"
-        >
-          <div className="flex items-center gap-2">
-            <Loader2 className="w-4 h-4 animate-spin text-[#2d6a3e] shrink-0" />
-            <span>
-              {isSyncing
-                ? `Sincronizando alterações pendentes e carregando ${formatFullDate(loadingTargetDate)}...`
-                : `Carregando ${formatFullDate(loadingTargetDate)}...`}
-            </span>
-          </div>
-          <span className="text-[11px] font-mono text-[#2d6a3e] shrink-0">
-            {loadingTargetDate}
-          </span>
-        </div>
-      )}
-
-      {dayLoadError && !loadingTargetDate && (
-        <div className="rounded-xl border border-[#ef9a9a] bg-[#ffebee] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-[#9e1c1c]">
-          <span>Não foi possível trocar de dia: {dayLoadError}</span>
-          <button
-            type="button"
-            onClick={() => setDayLoadError(null)}
-            className="px-2 py-0.5 rounded bg-white border border-[#ef9a9a] text-[11px] font-bold cursor-pointer"
+      <AnimatePresence initial={false}>
+        {loadingTargetDate && (
+          <motion.div
+            key="bujo-day-loading-banner"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            role="status"
+            aria-live="polite"
+            className="rounded-xl border border-[#a5d6a7] bg-[#e8f5e9] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#1b5e20] shadow-2xs min-w-0"
           >
-            Fechar
-          </button>
-        </div>
-      )}
-
-      {/* Main Two-Column Grid */}
-      <div
-        className={`grid grid-cols-1 lg:grid-cols-12 gap-3 transition-opacity duration-150 ${
-          loadingTargetDate ? "opacity-55 pointer-events-none select-none" : ""
-        }`}
-      >
-        {/* Left 5 Cols: Tasks & Daily Context */}
-        <div className="lg:col-span-5 space-y-3">
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
-                <CalendarCheck className="w-3.5 h-3.5 text-[#2d6a3e]" />
-                <span>Tarefas do Dia</span>
-              </h2>
-              <span className="text-[11px] font-semibold text-[#526657]">
-                {dayState.dayTasks.filter((t) => t.status === "done").length}/
-                {dayState.dayTasks.length} concluídas
+            <div className="flex items-center gap-2 min-w-0">
+              <Loader2 className="w-4 h-4 animate-spin text-[#2d6a3e] shrink-0" />
+              <span className="truncate">
+                {isSyncing
+                  ? `Sincronizando alterações pendentes e carregando ${formatFullDate(loadingTargetDate)}...`
+                  : `Carregando ${formatFullDate(loadingTargetDate)}...`}
               </span>
             </div>
+            <span className="text-[11px] font-mono text-[#2d6a3e] shrink-0">
+              {loadingTargetDate}
+            </span>
+          </motion.div>
+        )}
 
-            <form onSubmit={handleAddTask} className="flex items-center gap-1.5">
-              <input
-                type="text"
-                value={newTaskTitle}
-                onChange={(e) => setNewTaskTitle(e.target.value)}
-                placeholder="Nova tarefa para hoje..."
-                className="flex-1 h-8 px-2.5 rounded-lg border border-[#c5d1c8] bg-white text-xs text-[#141f17]"
-              />
-              <button
-                type="submit"
-                disabled={!newTaskTitle.trim()}
-                className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add</span>
-              </button>
-            </form>
+        {dayLoadError && !loadingTargetDate && (
+          <motion.div
+            key="bujo-day-error-banner"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            className="rounded-xl border border-[#ef9a9a] bg-[#ffebee] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#9e1c1c] min-w-0"
+          >
+            <span className="min-w-0 break-words">
+              Não foi possível trocar de dia: {dayLoadError}
+            </span>
+            <button
+              type="button"
+              onClick={() => setDayLoadError(null)}
+              className="px-2 py-0.5 rounded bg-white border border-[#ef9a9a] text-[11px] font-bold cursor-pointer shrink-0"
+            >
+              Fechar
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-            {dayState.annualCommitments.length > 0 && (
-              <div className="space-y-1.5 pt-1">
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#2d6a3e]">
-                  Compromissos do Log Anual ({dayState.annualCommitments.length})
+      {/* Main Two-Column Grid with Directional Day Transition */}
+      <div className="overflow-x-clip min-w-0">
+        <AnimatePresence mode="wait" initial={false} custom={slideDirection}>
+          <motion.div
+            key={dayState.date}
+            custom={slideDirection}
+            variants={DAY_SLIDE_VARIANTS}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            className={`grid grid-cols-1 lg:grid-cols-12 gap-3 transition-opacity duration-150 min-w-0 ${
+              loadingTargetDate
+                ? "opacity-55 pointer-events-none select-none"
+                : ""
+            }`}
+          >
+            {/* Left 5 Cols: Tasks & Daily Context */}
+            <div className="lg:col-span-5 space-y-3 min-w-0">
+              <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3 min-w-0">
+                <div className="flex items-center justify-between gap-2 min-w-0">
+                  <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5 min-w-0">
+                    <CalendarCheck className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+                    <span className="truncate">Tarefas do Dia</span>
+                  </h2>
+                  <span className="text-[11px] font-semibold text-[#526657] shrink-0 tabular-nums">
+                    {doneTodayTasks}/{totalTodayTasks} concluídas
+                  </span>
                 </div>
+
+                <form
+                  onSubmit={handleAddTask}
+                  className="flex items-center gap-1.5 min-w-0"
+                >
+                  <input
+                    type="text"
+                    value={newTaskTitle}
+                    onChange={(e) => setNewTaskTitle(e.target.value)}
+                    placeholder="Nova tarefa para hoje..."
+                    className="flex-1 w-full min-w-0 h-8 px-2.5 rounded-lg border border-[#c5d1c8] bg-white text-xs text-[#141f17]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!newTaskTitle.trim()}
+                    className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add</span>
+                  </button>
+                </form>
+
+                {dayState.annualCommitments.length > 0 && (
+                  <div className="space-y-1.5 pt-1">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#2d6a3e]">
+                      Compromissos do Log Anual (
+                      {dayState.annualCommitments.length})
+                    </div>
+                    <div className="space-y-1.5">
+                      {dayState.annualCommitments.map((t) => renderTaskRow(t))}
+                    </div>
+                  </div>
+                )}
+
                 <div className="space-y-1.5">
-                  {dayState.annualCommitments.map((t) => renderTaskRow(t))}
-                </div>
-              </div>
-            )}
-
-            <div className="space-y-1.5">
-              {dayState.dayTasks.length === 0 ? (
-                <div className="text-xs text-[#526657] py-2 text-center border border-dashed border-[#d5ded8] rounded-lg">
-                  Nenhuma tarefa criada neste dia ainda.
-                </div>
-              ) : (
-                dayState.dayTasks.map((t) => renderTaskRow(t))
-              )}
-            </div>
-
-            {dayState.rolledOverTasks.length > 0 && (
-              <div className="space-y-1.5 pt-2 border-t border-[#e4ebe6]">
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#7c5800]">
-                  Pendentes de Dias Anteriores ({dayState.rolledOverTasks.length})
-                </div>
-                <div className="space-y-1.5">
-                  {dayState.rolledOverTasks.map((t) =>
-                    renderTaskRow(t, { isRolledOver: true })
+                  {dayState.dayTasks.length === 0 ? (
+                    <div className="text-xs text-[#526657] py-2 text-center border border-dashed border-[#d5ded8] rounded-lg">
+                      Nenhuma tarefa criada neste dia ainda.
+                    </div>
+                  ) : (
+                    dayState.dayTasks.map((t) => renderTaskRow(t))
                   )}
                 </div>
-              </div>
-            )}
-          </div>
 
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
-                <Wallet className="w-3.5 h-3.5 text-[#2d6a3e]" />
-                <span>Resumo Financeiro do Dia</span>
-              </h2>
-              <NavLink
-                href="/financeiro"
-                spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
-                className="text-[11px] font-bold text-[#2d6a3e] hover:underline inline-flex items-center gap-1"
-              >
-                <span>Abrir Planilha →</span>
-              </NavLink>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 text-xs tabular-nums">
-              <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
-                <div className="text-[10px] text-[#526657]">Diário</div>
-                <div className="font-extrabold text-[#141f17]">
-                  {formatBRL(dayState.financeSummary.dailySpent)}
-                </div>
-                <div className="text-[10px] text-[#526657]">
-                  Meta {formatBRL(dayState.financeSummary.dailyTarget)}
-                </div>
-              </div>
-              <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
-                <div className="text-[10px] text-[#526657]">Saídas</div>
-                <div className="font-extrabold text-[#9e1c1c]">
-                  {formatBRL(dayState.financeSummary.fixedOut)}
-                </div>
-              </div>
-              <div className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
-                <div className="text-[10px] text-[#526657]">Entradas</div>
-                <div className="font-extrabold text-[#1b5e20]">
-                  {formatBRL(dayState.financeSummary.income)}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {dayState.exerciseRecords.length > 0 && (
-            <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
-                  <Dumbbell className="w-3.5 h-3.5 text-[#2d6a3e]" />
-                  <span>Treinos do Dia (Samsung Health)</span>
-                </h2>
-                <NavLink
-                  href="/saude"
-                  spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
-                  className="text-[11px] font-bold text-[#2d6a3e] hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Detalhes →</span>
-                </NavLink>
-              </div>
-              <div className="space-y-1.5">
-                {dayState.exerciseRecords.map((ex) => (
-                  <div
-                    key={ex.uid}
-                    className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs flex items-center justify-between"
-                  >
-                    <div>
-                      <div className="font-bold text-[#141f17]">
-                        {formatExerciseTypeLabel(ex.exerciseType)}
-                      </div>
-                      <div className="text-[11px] text-[#526657]">
-                        {ex.caloriesKcal != null
-                          ? `${Math.round(ex.caloriesKcal)} kcal`
-                          : ""}
-                        {ex.distanceMeters != null && ex.distanceMeters > 0
-                          ? ` • ${(ex.distanceMeters / 1000).toFixed(2)} km`
-                          : ""}
-                        {ex.notes ? ` • ${ex.notes}` : ""}
-                      </div>
+                {dayState.rolledOverTasks.length > 0 && (
+                  <div className="space-y-1.5 pt-2 border-t border-[#e4ebe6]">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#7c5800]">
+                      Pendentes de Dias Anteriores (
+                      {dayState.rolledOverTasks.length})
                     </div>
-                    <span className="font-extrabold text-[#2d6a3e] tabular-nums">
-                      {formatDurationHoursMinutes(ex.durationMinutes)}
-                    </span>
+                    <div className="space-y-1.5">
+                      {dayState.rolledOverTasks.map((t) =>
+                        renderTaskRow(t, { isRolledOver: true })
+                      )}
+                    </div>
                   </div>
-                ))}
+                )}
               </div>
-            </div>
-          )}
 
-          {dayState.readingRecords && dayState.readingRecords.length > 0 && (
-            <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-[#7c5800]" />
-                  <span>Leitura do Dia (Biblioteca)</span>
-                </h2>
-                <NavLink
-                  href="/biblioteca"
-                  spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
-                  className="text-[11px] font-bold text-[#2d6a3e] hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Estante →</span>
-                </NavLink>
-              </div>
-              <div className="space-y-1.5">
-                {dayState.readingRecords.map((rd, idx) => (
+              <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5 min-w-0">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
+                    <Wallet className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+                    <span>Resumo Financeiro do Dia</span>
+                  </h2>
                   <NavLink
-                    key={`${rd.bookId}_${idx}`}
-                    href={`/biblioteca/${rd.bookId}`}
-                    className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] text-xs flex items-center justify-between gap-2 transition-colors"
+                    href="/financeiro"
+                    spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
+                    className="text-[11px] font-bold text-[#2d6a3e] hover:underline inline-flex items-center gap-1 shrink-0"
                   >
-                    <div className="min-w-0">
-                      <div className="font-bold text-[#141f17] truncate">
-                        {rd.bookTitle}
-                      </div>
-                      <div className="text-[11px] text-[#526657] truncate">
-                        {rd.author || "Biblioteca"}
-                        {rd.pageNumber != null ? ` • Pág. ${rd.pageNumber}` : ""}
-                      </div>
+                    <span>Abrir Planilha →</span>
+                  </NavLink>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-[11px] sm:text-xs tabular-nums min-w-0">
+                  <div className="p-1.5 sm:p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] min-w-0">
+                    <div className="text-[10px] text-[#526657] truncate">Diário</div>
+                    <div className="text-[11px] sm:text-xs font-extrabold text-[#141f17] truncate">
+                      {formatBRL(dayState.financeSummary.dailySpent)}
                     </div>
-                    {rd.pagesReadDelta > 0 && (
-                      <span className="px-1.5 py-0.5 rounded bg-[#fff3cd] text-[#7c5800] text-[10px] font-bold shrink-0 tabular-nums">
-                        +{rd.pagesReadDelta} pág.
+                    <div className="text-[10px] text-[#526657] truncate">
+                      Meta {formatBRL(dayState.financeSummary.dailyTarget)}
+                    </div>
+                  </div>
+                  <div className="p-1.5 sm:p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] min-w-0">
+                    <div className="text-[10px] text-[#526657] truncate">Saídas</div>
+                    <div className="text-[11px] sm:text-xs font-extrabold text-[#9e1c1c] truncate">
+                      {formatBRL(dayState.financeSummary.fixedOut)}
+                    </div>
+                  </div>
+                  <div className="p-1.5 sm:p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] min-w-0">
+                    <div className="text-[10px] text-[#526657] truncate">Entradas</div>
+                    <div className="text-[11px] sm:text-xs font-extrabold text-[#1b5e20] truncate">
+                      {formatBRL(dayState.financeSummary.income)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {dayState.exerciseRecords.length > 0 && (
+                <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2 min-w-0">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
+                      <Dumbbell className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+                      <span>Treinos do Dia (Samsung Health)</span>
+                    </h2>
+                    <NavLink
+                      href="/saude"
+                      spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
+                      className="text-[11px] font-bold text-[#2d6a3e] hover:underline inline-flex items-center gap-1 shrink-0"
+                    >
+                      <span>Detalhes →</span>
+                    </NavLink>
+                  </div>
+                  <div className="space-y-1.5">
+                    {dayState.exerciseRecords.map((ex) => (
+                      <div
+                        key={ex.uid}
+                        className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs flex items-center justify-between gap-2 min-w-0"
+                      >
+                        <div className="min-w-0 flex-1 break-words">
+                          <div className="font-bold text-[#141f17] break-words">
+                            {formatExerciseTypeLabel(ex.exerciseType)}
+                          </div>
+                          <div className="text-[11px] text-[#526657] break-words">
+                            {ex.caloriesKcal != null
+                              ? `${Math.round(ex.caloriesKcal)} kcal`
+                              : ""}
+                            {ex.distanceMeters != null && ex.distanceMeters > 0
+                              ? ` • ${(ex.distanceMeters / 1000).toFixed(2)} km`
+                              : ""}
+                            {ex.notes ? ` • ${ex.notes}` : ""}
+                          </div>
+                        </div>
+                        <span className="font-extrabold text-[#2d6a3e] tabular-nums shrink-0">
+                          {formatDurationHoursMinutes(ex.durationMinutes)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {dayState.readingRecords &&
+                dayState.readingRecords.length > 0 && (
+                  <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2 min-w-0">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
+                        <BookOpen className="w-3.5 h-3.5 text-[#7c5800] shrink-0" />
+                        <span>Leitura do Dia (Biblioteca)</span>
+                      </h2>
+                      <NavLink
+                        href="/biblioteca"
+                        spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
+                        className="text-[11px] font-bold text-[#2d6a3e] hover:underline inline-flex items-center gap-1 shrink-0"
+                      >
+                        <span>Estante →</span>
+                      </NavLink>
+                    </div>
+                    <div className="space-y-1.5">
+                      {dayState.readingRecords.map((rd, idx) => (
+                        <NavLink
+                          key={`${rd.bookId}_${idx}`}
+                          href={`/biblioteca/${rd.bookId}`}
+                          className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] text-xs flex items-center justify-between gap-2 transition-colors min-w-0"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-bold text-[#141f17] truncate">
+                              {rd.bookTitle}
+                            </div>
+                            <div className="text-[11px] text-[#526657] truncate">
+                              {rd.author || "Biblioteca"}
+                              {rd.pageNumber != null
+                                ? ` • Pág. ${rd.pageNumber}`
+                                : ""}
+                            </div>
+                          </div>
+                          {rd.pagesReadDelta > 0 && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#fff3cd] text-[#7c5800] text-[10px] font-bold shrink-0 tabular-nums">
+                              +{rd.pagesReadDelta} pág.
+                            </span>
+                          )}
+                        </NavLink>
+                      ))}
+                    </div>
+                  </div>
+                )}
+            </div>
+
+            {/* Right 7 Cols: Considerações do Dia */}
+            <div className="lg:col-span-7 space-y-3 min-w-0">
+              <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2 min-w-0">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2 flex-wrap min-w-0">
+                    <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                      Ontem ({formatShortDate(dayState.prevDate)})
+                    </h2>
+                    {dayState.yesterdayNoteFromPreviousDay && (
+                      <span className="px-1.5 py-0.2 rounded bg-[#eff3f0] text-[10px] font-semibold text-[#526657]">
+                        Herdado automaticamente
                       </span>
                     )}
-                  </NavLink>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Right 7 Cols: Considerações do Dia */}
-        <div className="lg:col-span-7 space-y-3">
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
-                  Ontem ({formatShortDate(dayState.prevDate)})
-                </h2>
-                {dayState.yesterdayNoteFromPreviousDay && (
-                  <span className="px-1.5 py-0.2 rounded bg-[#eff3f0] text-[10px] font-semibold text-[#526657]">
-                    Herdado automaticamente
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowYesterdayPanel((v) => !v)}
-                className="text-[11px] font-semibold text-[#2d6a3e] hover:underline cursor-pointer"
-              >
-                {showYesterdayPanel ? "Ocultar" : "Mostrar"}
-              </button>
-            </div>
-
-            {showYesterdayPanel && (
-              <div className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
-                <MarkdownWithLinks
-                  content={dayState.yesterdayNote}
-                  emptyText="Nenhuma anotação registrada ontem."
-                />
-              </div>
-            )}
-          </div>
-
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
-                  Considerações de Hoje
-                </h2>
-                {noteDirty && (
-                  <span className="px-1.5 py-0.2 rounded bg-[#fff3cd] border border-[#ffe69c] text-[10px] font-bold text-[#7c5800]">
-                    Auto-salvando...
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8]">
+                  </div>
                   <button
                     type="button"
-                    onClick={() => setNotePreviewMode(false)}
-                    className={`px-2 py-0.5 rounded text-[11px] font-semibold flex items-center gap-1 cursor-pointer ${
-                      !notePreviewMode
-                        ? "bg-white text-[#141f17] shadow-2xs"
-                        : "text-[#4e6153]"
-                    }`}
+                    onClick={() => setShowYesterdayPanel((v) => !v)}
+                    className="text-[11px] font-semibold text-[#2d6a3e] hover:underline cursor-pointer shrink-0"
                   >
-                    <Pencil className="w-3 h-3" />
-                    <span>Escrever</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setNotePreviewMode(true)}
-                    className={`px-2 py-0.5 rounded text-[11px] font-semibold flex items-center gap-1 cursor-pointer ${
-                      notePreviewMode
-                        ? "bg-white text-[#141f17] shadow-2xs"
-                        : "text-[#4e6153]"
-                    }`}
-                  >
-                    <Eye className="w-3 h-3" />
-                    <span>Visualizar</span>
+                    {showYesterdayPanel ? "Ocultar" : "Mostrar"}
                   </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => flushNoteSave(todayNote, true)}
-                  className="h-7 px-2.5 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>Salvar</span>
-                </button>
+                <AnimatePresence initial={false}>
+                  {showYesterdayPanel && (
+                    <motion.div
+                      key="yesterday-note-panel"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.18, ease: "easeOut" }}
+                      className="overflow-hidden"
+                    >
+                      <div className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
+                        <MarkdownWithLinks
+                          content={dayState.yesterdayNote}
+                          emptyText="Nenhuma anotação registrada ontem."
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap min-w-0">
+                    <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                      Considerações de Hoje
+                    </h2>
+                    {noteDirty && (
+                      <span className="px-1.5 py-0.2 rounded bg-[#fff3cd] border border-[#ffe69c] text-[10px] font-bold text-[#7c5800] shrink-0">
+                        Auto-salvando...
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 flex-wrap max-w-full">
+                    <LayoutGroup id="bujo-note-mode">
+                      <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] max-w-full overflow-x-auto no-scrollbar">
+                        <button
+                          type="button"
+                          onClick={() => setNotePreviewMode(false)}
+                          className={`relative isolate px-2 py-0.5 rounded text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                            !notePreviewMode
+                              ? "text-[#141f17]"
+                              : "text-[#4e6153] hover:text-[#141f17]"
+                          }`}
+                        >
+                          {!notePreviewMode && (
+                            <motion.span
+                              layoutId="bujo-note-mode-pill"
+                              transition={NOTE_MODE_PILL_SPRING}
+                              className="absolute inset-0 rounded bg-white shadow-2xs -z-10"
+                            />
+                          )}
+                          <Pencil className="w-3 h-3 shrink-0" />
+                          <span>Escrever</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setNotePreviewMode(true)}
+                          className={`relative isolate px-2 py-0.5 rounded text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                            notePreviewMode
+                              ? "text-[#141f17]"
+                              : "text-[#4e6153] hover:text-[#141f17]"
+                          }`}
+                        >
+                          {notePreviewMode && (
+                            <motion.span
+                              layoutId="bujo-note-mode-pill"
+                              transition={NOTE_MODE_PILL_SPRING}
+                              className="absolute inset-0 rounded bg-white shadow-2xs -z-10"
+                            />
+                          )}
+                          <Eye className="w-3 h-3 shrink-0" />
+                          <span>Visualizar</span>
+                        </button>
+                      </div>
+                    </LayoutGroup>
+
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => flushNoteSave(todayNote, true)}
+                      className="h-7 px-2.5 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
+                    >
+                      <Save className="w-3.5 h-3.5 shrink-0" />
+                      <span>Salvar</span>
+                    </motion.button>
+                  </div>
+                </div>
+
+                {notePreviewMode ? (
+                  <div className="min-h-[260px] p-3 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
+                    <MarkdownWithLinks
+                      content={todayNote}
+                      emptyText="Nada escrito para hoje ainda. Clique em 'Escrever' para começar."
+                    />
+                  </div>
+                ) : (
+                  <textarea
+                    value={todayNote}
+                    onChange={(e) => handleTodayNoteChange(e.target.value)}
+                    onBlur={() => {
+                      if (todayNoteRef.current !== lastEnqueuedNoteRef.current) {
+                        flushNoteSave(todayNoteRef.current, false);
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (
+                        (e.ctrlKey || e.metaKey) &&
+                        e.key.toLowerCase() === "s"
+                      ) {
+                        e.preventDefault();
+                        flushNoteSave(todayNote, true);
+                      }
+                    }}
+                    placeholder="Escreva como foi o seu dia, estudos, trabalho, ideias..."
+                    rows={12}
+                    className="w-full p-3 rounded-lg border border-[#c5d1c8] bg-white text-xs font-mono text-[#141f17] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#2d6a3e] resize-y"
+                  />
+                )}
+
+                {dayState.backlinks.length > 0 && (
+                  <div className="pt-2 border-t border-[#e4ebe6]">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span className="font-bold text-[#526657]">
+                        Citado por:
+                      </span>
+                      {dayState.backlinks.map((bl) => {
+                        const targetHref =
+                          bl.href ??
+                          (bl.sourceType === "bujo_day"
+                            ? `/bujo/${bl.sourceId}`
+                            : "/bujo");
+                        const displayLabel = bl.label ?? bl.sourceId;
+                        const bujoDayMatch = targetHref.match(
+                          /^\/bujo\/(\d{4}-\d{2}-\d{2})$/
+                        );
+                        const clientDayTarget =
+                          bujoDayMatch && isValidIsoDate(bujoDayMatch[1])
+                            ? bujoDayMatch[1]
+                            : null;
+                        return (
+                          <Link
+                            key={bl.id}
+                            href={targetHref}
+                            data-nav-ignore={
+                              clientDayTarget ? "true" : undefined
+                            }
+                            onClick={(e) => {
+                              if (clientDayTarget) {
+                                e.preventDefault();
+                                navigateToDay(clientDayTarget);
+                              }
+                            }}
+                            className="px-2 py-0.5 rounded bg-[#fff3cd] border border-[#ffe69c] text-[#7c5800] font-semibold hover:underline max-w-full truncate"
+                          >
+                            {displayLabel}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
-
-            {notePreviewMode ? (
-              <div className="min-h-[260px] p-3 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
-                <MarkdownWithLinks
-                  content={todayNote}
-                  emptyText="Nada escrito para hoje ainda. Clique em 'Escrever' para começar."
-                />
-              </div>
-            ) : (
-              <textarea
-                value={todayNote}
-                onChange={(e) => handleTodayNoteChange(e.target.value)}
-                onBlur={() => {
-                  if (todayNote !== lastSavedNoteRef.current) {
-                    flushNoteSave(todayNote, false);
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-                    e.preventDefault();
-                    flushNoteSave(todayNote, true);
-                  }
-                }}
-                placeholder="Escreva como foi o seu dia, estudos, trabalho, ideias..."
-                rows={12}
-                className="w-full p-3 rounded-lg border border-[#c5d1c8] bg-white text-xs font-mono text-[#141f17] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#2d6a3e] resize-y"
-              />
-            )}
-
-            {dayState.backlinks.length > 0 && (
-              <div className="pt-2 border-t border-[#e4ebe6]">
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className="font-bold text-[#526657]">
-                    Citado por:
-                  </span>
-                  {dayState.backlinks.map((bl) => {
-                    const targetHref =
-                      bl.href ??
-                      (bl.sourceType === "bujo_day"
-                        ? `/bujo/${bl.sourceId}`
-                        : "/bujo");
-                    const displayLabel = bl.label ?? bl.sourceId;
-                    return (
-                      <Link
-                        key={bl.id}
-                        href={targetHref}
-                        onClick={(e) => {
-                          if (
-                            bl.sourceType === "bujo_day" &&
-                            isValidIsoDate(bl.sourceId)
-                          ) {
-                            e.preventDefault();
-                            navigateToDay(bl.sourceId);
-                          }
-                        }}
-                        className="px-2 py-0.5 rounded bg-[#fff3cd] border border-[#ffe69c] text-[#7c5800] font-semibold hover:underline"
-                      >
-                        {displayLabel}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );

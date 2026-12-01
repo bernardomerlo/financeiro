@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Check,
   ChevronLeft,
@@ -8,6 +9,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
+import { SPRING_GENTLE, SPRING_SNAPPY } from "@/core/components/motion-primitives";
 import {
   parseKanbanColumns,
   serializeKanbanColumns,
@@ -105,66 +107,78 @@ export function KanbanBoardView({
           </div>
 
           <div className="space-y-1.5 flex-1">
-            {col.cards.map((card, cardIdx) => (
-              <div
-                key={card.id}
-                className="p-2 rounded-lg bg-white border border-[#d5ded8] shadow-2xs space-y-1.5 text-xs"
-              >
-                <div className="flex items-start gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleToggleDone(colIdx, cardIdx)}
-                    className={`mt-0.5 w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 cursor-pointer ${
-                      card.done
-                        ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
-                        : "bg-white border-[#8fa395]"
-                    }`}
-                  >
-                    {card.done && <Check className="w-2.5 h-2.5" />}
-                  </button>
-                  <span
-                    className={`flex-1 break-words ${
-                      card.done
-                        ? "line-through text-[#526657]"
-                        : "text-[#141f17] font-medium"
-                    }`}
-                  >
-                    {card.title}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between pt-1 border-t border-[#eff3f0]">
-                  <div className="flex items-center gap-1">
-                    <button
+            <AnimatePresence initial={false}>
+              {col.cards.map((card, cardIdx) => (
+                <motion.div
+                  key={card.id}
+                  layout
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={SPRING_GENTLE}
+                  className="p-2 rounded-lg bg-white border border-[#d5ded8] shadow-2xs space-y-1.5 text-xs"
+                >
+                  <div className="flex items-start gap-1.5">
+                    <motion.button
                       type="button"
-                      disabled={colIdx === 0}
-                      onClick={() => handleMoveCard(colIdx, cardIdx, -1)}
-                      className="p-0.5 rounded hover:bg-[#eff3f0] disabled:opacity-30 cursor-pointer"
-                      title="Mover para coluna anterior"
+                      whileTap={{ scale: 0.82 }}
+                      transition={SPRING_SNAPPY}
+                      onClick={() => handleToggleDone(colIdx, cardIdx)}
+                      className={`mt-0.5 w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                        card.done
+                          ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
+                          : "bg-white border-[#8fa395]"
+                      }`}
                     >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={colIdx === columns.length - 1}
-                      onClick={() => handleMoveCard(colIdx, cardIdx, 1)}
-                      className="p-0.5 rounded hover:bg-[#eff3f0] disabled:opacity-30 cursor-pointer"
-                      title="Mover para próxima coluna"
+                      {card.done && <Check className="w-2.5 h-2.5" />}
+                    </motion.button>
+                    <span
+                      className={`flex-1 min-w-0 break-words transition-colors ${
+                        card.done
+                          ? "line-through text-[#526657]"
+                          : "text-[#141f17] font-medium"
+                      }`}
                     >
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
+                      {card.title}
+                    </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteCard(colIdx, cardIdx)}
-                    className="p-0.5 text-[#526657] hover:text-[#9e1c1c] cursor-pointer"
-                    title="Remover card"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </button>
-                </div>
-              </div>
-            ))}
+
+                  <div className="flex items-center justify-between pt-1 border-t border-[#eff3f0]">
+                    <div className="flex items-center gap-1">
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.86 }}
+                        disabled={colIdx === 0}
+                        onClick={() => handleMoveCard(colIdx, cardIdx, -1)}
+                        className="p-0.5 rounded hover:bg-[#eff3f0] disabled:opacity-30 cursor-pointer"
+                        title="Mover para coluna anterior"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                      </motion.button>
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.86 }}
+                        disabled={colIdx === columns.length - 1}
+                        onClick={() => handleMoveCard(colIdx, cardIdx, 1)}
+                        className="p-0.5 rounded hover:bg-[#eff3f0] disabled:opacity-30 cursor-pointer"
+                        title="Mover para próxima coluna"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </motion.button>
+                    </div>
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.86 }}
+                      onClick={() => handleDeleteCard(colIdx, cardIdx)}
+                      className="p-0.5 text-[#526657] hover:text-[#9e1c1c] cursor-pointer"
+                      title="Remover card"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </motion.button>
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
 
           <form
@@ -172,7 +186,7 @@ export function KanbanBoardView({
               e.preventDefault();
               handleAddCard(colIdx);
             }}
-            className="flex items-center gap-1 pt-1"
+            className="flex items-center gap-1 pt-1 min-w-0"
           >
             <input
               type="text"
@@ -181,7 +195,7 @@ export function KanbanBoardView({
                 setDraftByCol((d) => ({ ...d, [colIdx]: e.target.value }))
               }
               placeholder="+ Card..."
-              className="flex-1 h-7 px-2 rounded-lg border border-[#c5d1c8] bg-white text-[11px]"
+              className="flex-1 min-w-0 w-full h-7 px-2 rounded-lg border border-[#c5d1c8] bg-white text-[11px]"
             />
             <button
               type="submit"

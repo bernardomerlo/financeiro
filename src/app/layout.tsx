@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import { NavigationProgress } from "@/core/components/navigation-progress";
 import { GlobalCommandPalette } from "@/core/components/global-command-palette";
+import { MotionProvider } from "@/core/components/motion-provider";
 import "./globals.css";
 
 const inter = Inter({
@@ -36,13 +37,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR" className={inter.variable}>
-      <body className="font-sans tabular-nums antialiased selection:bg-[#2d5a3c] selection:text-white">
-        <Suspense fallback={null}>
-          <NavigationProgress />
-          <GlobalCommandPalette />
-        </Suspense>
-        {children}
-        <Toaster position="top-center" richColors closeButton />
+      <body className="font-sans tabular-nums antialiased min-w-0 overflow-x-clip selection:bg-[#2d5a3c] selection:text-white">
+        <MotionProvider>
+          <Suspense fallback={null}>
+            <NavigationProgress />
+            <GlobalCommandPalette />
+          </Suspense>
+          {children}
+          <Toaster position="top-center" richColors closeButton />
+        </MotionProvider>
       </body>
     </html>
   );

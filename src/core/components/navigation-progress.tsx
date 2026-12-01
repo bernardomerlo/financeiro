@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import {
   clearAllNavProgress,
@@ -29,6 +30,12 @@ export function NavigationProgress() {
       const target = e.target as HTMLElement | null;
       const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!anchor) return;
+      if (
+        anchor.dataset.navIgnore === "true" ||
+        anchor.closest("[data-nav-ignore='true']")
+      ) {
+        return;
+      }
       if (anchor.target && anchor.target !== "_self") return;
       if (anchor.hasAttribute("download")) return;
 
@@ -71,7 +78,6 @@ export function NavigationProgress() {
   useEffect(() => {
     if (!isNavigating) {
       setShowPill(false);
-      setProgress(0);
       return;
     }
 
@@ -87,32 +93,51 @@ export function NavigationProgress() {
     };
   }, [isNavigating]);
 
-  if (!isNavigating) return null;
-
   return (
-    <div
-      className="fixed top-0 left-0 right-0 z-[9999] pointer-events-none"
-      role="status"
-      aria-live="polite"
-      aria-label="Carregando navegação"
-    >
-      {/* Top 3px animated emerald progress bar */}
-      <div className="h-[3px] w-full bg-[#e8f5e9]/70 overflow-hidden">
-        <div
-          className="h-full bg-gradient-to-r from-[#2d6a3e] via-[#49af5d] to-[#1b5e20] transition-all duration-300 ease-out"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
-
-      {/* Explicit visible pill indicator for perceptible loading states */}
-      {showPill && (
-        <div className="flex justify-center pt-2 px-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141f17]/92 text-white text-[11px] font-bold shadow-lg border border-[#2d6a3e]/60 backdrop-blur-xs">
-            <Loader2 className="w-3 h-3 animate-spin text-[#7bc96f]" />
-            <span>Carregando...</span>
+    <AnimatePresence>
+      {isNavigating && (
+        <motion.div
+          key="nav-progress-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16, ease: "easeOut" }}
+          className="fixed top-0 left-0 right-0 z-[9999] pointer-events-none"
+          role="status"
+          aria-live="polite"
+          aria-label="Carregando navegação"
+        >
+          {/* Top 3px animated emerald progress bar */}
+          <div className="h-[3px] w-full bg-[#e8f5e9]/70 overflow-hidden">
+            <motion.div
+              className="h-full bg-gradient-to-r from-[#2d6a3e] via-[#49af5d] to-[#1b5e20]"
+              initial={{ width: "0%" }}
+              animate={{ width: `${progress}%` }}
+              exit={{ width: "100%" }}
+              transition={{ duration: 0.24, ease: "easeOut" }}
+            />
           </div>
-        </div>
+
+          {/* Explicit visible pill indicator for perceptible loading states */}
+          <AnimatePresence>
+            {showPill && (
+              <motion.div
+                key="nav-progress-pill"
+                initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                transition={{ duration: 0.16, ease: "easeOut" }}
+                className="flex justify-center pt-2 px-3"
+              >
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141f17]/92 text-white text-[11px] font-bold shadow-lg border border-[#2d6a3e]/60 backdrop-blur-xs">
+                  <Loader2 className="w-3 h-3 animate-spin text-[#7bc96f]" />
+                  <span>Carregando...</span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
       )}
-    </div>
+    </AnimatePresence>
   );
 }

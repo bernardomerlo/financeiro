@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   BookOpen,
@@ -17,6 +18,12 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { TopNavbar } from "@/core/components/top-navbar";
 import { NavLink } from "@/core/components/nav-link";
+import {
+  AnimatedProgressBar,
+  EASE_FLUID,
+  FadeSection,
+  SPRING_SNAPPY,
+} from "@/core/components/motion-primitives";
 import { getLocalTodayIsoDate } from "@/lib/cashflow-engine";
 import { formatShortDate } from "@/lib/format";
 import {
@@ -250,9 +257,9 @@ export function BookDetailClient({
     <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
       <TopNavbar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3 py-4 pb-16 space-y-3.5">
+      <main className="flex-1 max-w-6xl w-full min-w-0 mx-auto px-3 py-4 pb-16 space-y-3.5">
         {/* Top Back Bar */}
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <NavLink
             href="/biblioteca"
             icon={<ArrowLeft className="w-3.5 h-3.5 text-[#2d6a3e]" />}
@@ -282,7 +289,7 @@ export function BookDetailClient({
         </div>
 
         {/* Book Hero Card */}
-        <div className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3">
+        <FadeSection className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3">
           <div className="flex flex-col sm:flex-row gap-4">
             {book.coverUrl && !coverErr ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -299,10 +306,10 @@ export function BookDetailClient({
               </div>
             )}
 
-            <div className="flex-1 space-y-2.5">
+            <div className="flex-1 min-w-0 space-y-2.5">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <h1 className="text-base sm:text-lg font-extrabold text-[#141f17]">
+                <div className="min-w-0">
+                  <h1 className="text-base sm:text-lg font-extrabold text-[#141f17] break-words">
                     {book.title}
                   </h1>
                   <p className="text-xs text-[#526657] font-medium">
@@ -345,21 +352,24 @@ export function BookDetailClient({
 
                 <div className="flex items-center gap-0.5 ml-auto">
                   {[1, 2, 3, 4, 5].map((star) => (
-                    <button
+                    <motion.button
                       key={star}
                       type="button"
+                      whileTap={{ scale: 0.85 }}
+                      whileHover={{ scale: 1.12 }}
+                      transition={SPRING_SNAPPY}
                       onClick={() => handleSetRating(star)}
                       className="p-0.5 cursor-pointer"
                       title={`Nota ${star}`}
                     >
                       <Star
-                        className={`w-4 h-4 ${
+                        className={`w-4 h-4 transition-colors ${
                           (book.rating ?? 0) >= star
                             ? "fill-[#d97706] text-[#d97706]"
                             : "text-[#cfd8d2]"
                         }`}
                       />
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               </div>
@@ -373,12 +383,11 @@ export function BookDetailClient({
                   </span>
                   <span className="text-[#2d6a3e]">{book.progressPct}%</span>
                 </div>
-                <div className="h-2 rounded-full bg-[#eff3f0] overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-[#2d6a3e]"
-                    style={{ width: `${book.progressPct}%` }}
-                  />
-                </div>
+                <AnimatedProgressBar
+                  percent={book.progressPct}
+                  trackClassName="h-2 rounded-full bg-[#eff3f0] overflow-hidden"
+                  barClassName="h-full w-full rounded-full bg-[#2d6a3e]"
+                />
                 <div className="flex flex-wrap gap-3 text-[11px] text-[#526657] pt-0.5">
                   {book.startedAt && (
                     <span>Início: {formatShortDate(book.startedAt)}</span>
@@ -392,60 +401,69 @@ export function BookDetailClient({
             </div>
           </div>
 
-          {isEditingMeta && (
-            <form
-              onSubmit={handleSaveMeta}
-              className="pt-3 border-t border-[#e4ebe6] grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs"
-            >
-              <input
-                type="text"
-                value={editTitle}
-                onChange={(e) => setEditTitle(e.target.value)}
-                placeholder="Título"
-                className="sm:col-span-4 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
-              />
-              <input
-                type="text"
-                value={editAuthor}
-                onChange={(e) => setEditAuthor(e.target.value)}
-                placeholder="Autor"
-                className="sm:col-span-3 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
-              />
-              <input
-                type="number"
-                value={editPages}
-                onChange={(e) => setEditPages(e.target.value)}
-                placeholder="Páginas"
-                className="sm:col-span-2 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
-              />
-              <input
-                type="text"
-                value={editTags}
-                onChange={(e) => setEditTags(e.target.value)}
-                placeholder="Tags (vírgula)"
-                className="sm:col-span-3 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
-              />
-              <input
-                type="url"
-                value={editCoverUrl}
-                onChange={(e) => setEditCoverUrl(e.target.value)}
-                placeholder="URL da Capa"
-                className="sm:col-span-9 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
-              />
-              <button
-                type="submit"
-                disabled={isSavingMeta}
-                className="sm:col-span-3 h-8 px-3 rounded-lg bg-[#2d6a3e] text-white font-bold flex items-center justify-center gap-1 cursor-pointer"
+          <AnimatePresence initial={false}>
+            {isEditingMeta && (
+              <motion.form
+                key="edit-meta-form"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2, ease: EASE_FLUID }}
+                onSubmit={handleSaveMeta}
+                className="overflow-hidden"
               >
-                {isSavingMeta && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>Salvar Alterações</span>
-              </button>
-            </form>
-          )}
-        </div>
+                <div className="pt-3 border-t border-[#e4ebe6] grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
+                  <input
+                    type="text"
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    placeholder="Título"
+                    className="sm:col-span-4 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
+                  />
+                  <input
+                    type="text"
+                    value={editAuthor}
+                    onChange={(e) => setEditAuthor(e.target.value)}
+                    placeholder="Autor"
+                    className="sm:col-span-3 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
+                  />
+                  <input
+                    type="number"
+                    value={editPages}
+                    onChange={(e) => setEditPages(e.target.value)}
+                    placeholder="Páginas"
+                    className="sm:col-span-2 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
+                  />
+                  <input
+                    type="text"
+                    value={editTags}
+                    onChange={(e) => setEditTags(e.target.value)}
+                    placeholder="Tags (vírgula)"
+                    className="sm:col-span-3 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
+                  />
+                  <input
+                    type="url"
+                    value={editCoverUrl}
+                    onChange={(e) => setEditCoverUrl(e.target.value)}
+                    placeholder="URL da Capa"
+                    className="sm:col-span-9 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isSavingMeta}
+                    className="sm:col-span-3 h-8 px-3 rounded-lg bg-[#2d6a3e] text-white font-bold flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    {isSavingMeta && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    <span>Salvar Alterações</span>
+                  </button>
+                </div>
+              </motion.form>
+            )}
+          </AnimatePresence>
+        </FadeSection>
 
         {/* Two-Column Body: Register Log + Notes | Reading Journey Timeline */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <FadeSection delay={0.05} className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
           <div className="lg:col-span-5 space-y-3">
             {/* Register Reading Session */}
             <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5">
@@ -455,25 +473,25 @@ export function BookDetailClient({
               </h2>
 
               <form onSubmit={handleAddLog} className="space-y-2 text-xs">
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="min-w-0">
                     <label className="font-semibold text-[#526657]">Data</label>
                     <input
                       type="date"
                       required
                       value={logDate}
                       onChange={(e) => setLogDate(e.target.value)}
-                      className="mt-0.5 w-full h-8 px-2 rounded-lg border border-[#c5d1c8]"
+                      className="mt-0.5 w-full min-w-0 h-8 px-2 rounded-lg border border-[#c5d1c8]"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="font-semibold text-[#526657]">Tipo</label>
                     <select
                       value={logType}
                       onChange={(e) =>
                         setLogType(e.target.value as ReadingEventType)
                       }
-                      className="mt-0.5 w-full h-8 px-2 rounded-lg border border-[#c5d1c8] bg-white"
+                      className="mt-0.5 w-full min-w-0 h-8 px-2 rounded-lg border border-[#c5d1c8] bg-white"
                     >
                       <option value="progress">Progresso</option>
                       <option value="started">Iniciei</option>
@@ -570,61 +588,69 @@ export function BookDetailClient({
               </p>
             ) : (
               <div className="space-y-2.5">
-                {logs.map((log) => {
-                  const evMeta = READING_EVENT_META[log.eventType];
-                  return (
-                    <div
-                      key={log.id}
-                      className="rounded-xl border border-[#e4ebe6] bg-[#f8faf8] p-3 space-y-2"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <NavLink
-                            href={`/bujo/${log.date}`}
-                            spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e]"
-                            className="px-2 py-0.5 rounded bg-white border border-[#cfd8d2] text-xs font-bold text-[#2d6a3e] hover:underline"
-                          >
-                            <span>{formatShortDate(log.date)}</span>
-                          </NavLink>
-                          <span
-                            className={`px-1.5 py-0.5 rounded border text-[10px] font-bold ${evMeta.badgeClass}`}
-                          >
-                            {evMeta.label}
-                          </span>
-                          {log.pageNumber != null && (
-                            <span className="text-xs font-bold text-[#141f17] tabular-nums">
-                              Pág. {log.pageNumber}
+                <AnimatePresence initial={false}>
+                  {logs.map((log) => {
+                    const evMeta = READING_EVENT_META[log.eventType];
+                    return (
+                      <motion.div
+                        key={log.id}
+                        layout
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={{ duration: 0.2, ease: EASE_FLUID }}
+                        className="rounded-xl border border-[#e4ebe6] bg-[#f8faf8] p-3 space-y-2"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2 min-w-0">
+                            <NavLink
+                              href={`/bujo/${log.date}`}
+                              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e]"
+                              className="px-2 py-0.5 rounded bg-white border border-[#cfd8d2] text-xs font-bold text-[#2d6a3e] hover:underline shrink-0"
+                            >
+                              <span>{formatShortDate(log.date)}</span>
+                            </NavLink>
+                            <span
+                              className={`px-1.5 py-0.5 rounded border text-[10px] font-bold shrink-0 ${evMeta.badgeClass}`}
+                            >
+                              {evMeta.label}
                             </span>
-                          )}
-                          {log.pagesReadDelta > 0 && (
-                            <span className="px-1.5 py-0.5 rounded bg-[#e8f5e9] text-[#1b5e20] text-[10px] font-bold tabular-nums">
-                              +{log.pagesReadDelta} pág.
-                            </span>
-                          )}
+                            {log.pageNumber != null && (
+                              <span className="text-xs font-bold text-[#141f17] tabular-nums shrink-0">
+                                Pág. {log.pageNumber}
+                              </span>
+                            )}
+                            {log.pagesReadDelta > 0 && (
+                              <span className="px-1.5 py-0.5 rounded bg-[#e8f5e9] text-[#1b5e20] text-[10px] font-bold tabular-nums shrink-0">
+                                +{log.pagesReadDelta} pág.
+                              </span>
+                            )}
+                          </div>
+
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.88 }}
+                            onClick={() => handleDeleteLog(log.id)}
+                            className="p-1 text-[#526657] hover:text-[#9e1c1c] shrink-0 cursor-pointer"
+                            title="Excluir registro"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </motion.button>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteLog(log.id)}
-                          className="p-1 text-[#526657] hover:text-[#9e1c1c] cursor-pointer"
-                          title="Excluir registro"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-
-                      {log.notes && (
-                        <div className="p-2.5 rounded-lg bg-white border border-[#e4ebe6]">
-                          <MarkdownWithLinks content={log.notes} />
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                        {log.notes && (
+                          <div className="p-2.5 rounded-lg bg-white border border-[#e4ebe6] min-w-0 overflow-hidden">
+                            <MarkdownWithLinks content={log.notes} />
+                          </div>
+                        )}
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
               </div>
             )}
           </div>
-        </div>
+        </FadeSection>
       </main>
     </div>
   );

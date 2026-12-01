@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   TrendingDown,
   TrendingUp,
@@ -15,6 +16,7 @@ import {
   Pencil,
 } from "lucide-react";
 import { toast } from "sonner";
+import { EASE_FLUID, TabPill } from "@/core/components/motion-primitives";
 import { useCashflowStore } from "@/store/use-cashflow-store";
 import {
   calculateCreditCardInstallmentDates,
@@ -287,10 +289,10 @@ export function MobileQuickEntry({
   return (
     <div className="flex flex-col gap-2.5">
       {/* 1. Ultra-compact Balance Bar */}
-      <div className="bg-white rounded-xl border border-[#cfd8d2] px-3 py-2 flex items-center justify-between text-xs tabular-nums">
-        <div className="flex items-center gap-1.5">
+      <div className="bg-white rounded-xl border border-[#cfd8d2] px-3 py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] sm:text-xs tabular-nums">
+        <div className="flex items-center gap-1.5 min-w-0">
           <span
-            className="w-2 h-2 rounded-full"
+            className="w-2 h-2 rounded-full shrink-0"
             style={{ backgroundColor: todayLiquidity.hex }}
           />
           <span className="text-[#526657]">Hoje:</span>
@@ -299,11 +301,11 @@ export function MobileQuickEntry({
           </span>
         </div>
 
-        <span className="w-px h-3.5 bg-[#d8e0da]" />
+        <span className="hidden min-[360px]:block w-px h-3.5 bg-[#d8e0da]" />
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 min-w-0">
           <span
-            className="w-2 h-2 rounded-full"
+            className="w-2 h-2 rounded-full shrink-0"
             style={{ backgroundColor: endLiquidity.hex }}
           />
           <span className="text-[#526657]">Fim Mês:</span>
@@ -355,23 +357,27 @@ export function MobileQuickEntry({
                 key={tab.id}
                 type="button"
                 onClick={() => setTxType(tab.id)}
-                className={`h-9 rounded-md text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                  active
-                    ? `bg-white shadow-2xs ${tab.color}`
-                    : "text-[#4e6153]"
+                className={`relative h-9 rounded-md text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                  active ? tab.color : "text-[#4e6153]"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
+                {active && (
+                  <TabPill
+                    layoutId="mobile-qe-kind-pill"
+                    className="absolute inset-0 rounded-md bg-white shadow-2xs"
+                  />
+                )}
+                <Icon className="w-3.5 h-3.5 relative z-10" />
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}
         </div>
 
         {/* Amount Input + Add Button */}
-        <div className="flex items-center gap-2">
-          <div className="flex-1 flex items-center rounded-xl border border-[#c5d1c8] focus-within:border-[#2d6a3e] bg-[#f8faf8] focus-within:bg-white px-3 h-12">
-            <span className="text-sm font-bold text-[#526657] mr-1.5">R$</span>
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="flex-1 min-w-0 flex items-center rounded-xl border border-[#c5d1c8] focus-within:border-[#2d6a3e] bg-[#f8faf8] focus-within:bg-white px-3 h-12">
+            <span className="text-sm font-bold text-[#526657] mr-1.5 shrink-0">R$</span>
             <input
               ref={amountInputRef}
               type="text"
@@ -379,13 +385,13 @@ export function MobileQuickEntry({
               placeholder="0,00"
               value={amountStr}
               onChange={(e) => setAmountStr(e.target.value)}
-              className="w-full bg-transparent text-xl font-bold text-[#141f17] tabular-nums focus:outline-none"
+              className="w-full min-w-0 bg-transparent text-xl font-bold text-[#141f17] tabular-nums focus:outline-none"
             />
             {hasAmountInput && (
               <button
                 type="button"
                 onClick={() => setAmountStr("")}
-                className="text-[#526657] p-1"
+                className="text-[#526657] p-1 shrink-0"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -417,26 +423,38 @@ export function MobileQuickEntry({
                     setPaymentMethod("cash");
                     setInstallments(1);
                   }}
-                  className={`h-7 rounded text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                  className={`relative h-7 rounded text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors ${
                     paymentMethod === "cash"
-                      ? "bg-[#2d6a3e] text-white"
+                      ? "text-white"
                       : "text-[#4e6153]"
                   }`}
                 >
-                  <Banknote className="w-3 h-3" />
-                  <span>À Vista / Pix</span>
+                  {paymentMethod === "cash" && (
+                    <TabPill
+                      layoutId="mobile-qe-pay-pill"
+                      className="absolute inset-0 rounded bg-[#2d6a3e]"
+                    />
+                  )}
+                  <Banknote className="w-3 h-3 relative z-10" />
+                  <span className="relative z-10">À Vista / Pix</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPaymentMethod("credit_card")}
-                  className={`h-7 rounded text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                  className={`relative h-7 rounded text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors ${
                     paymentMethod === "credit_card"
-                      ? "bg-[#2d6a3e] text-white"
+                      ? "text-white"
                       : "text-[#4e6153]"
                   }`}
                 >
-                  <CreditCard className="w-3 h-3" />
-                  <span>Cartão</span>
+                  {paymentMethod === "credit_card" && (
+                    <TabPill
+                      layoutId="mobile-qe-pay-pill"
+                      className="absolute inset-0 rounded bg-[#2d6a3e]"
+                    />
+                  )}
+                  <CreditCard className="w-3 h-3 relative z-10" />
+                  <span className="relative z-10">Cartão</span>
                 </button>
               </div>
 
@@ -462,10 +480,10 @@ export function MobileQuickEntry({
               placeholder="Descrição (opcional)"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-xs text-[#141f17]"
+              className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-xs text-[#141f17]"
             />
             {isCreatingTagNew ? (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 min-w-0">
                 <input
                   type="text"
                   autoFocus
@@ -478,26 +496,26 @@ export function MobileQuickEntry({
                       handleQuickCreateTag(newTagInput);
                     }
                   }}
-                  className="flex-1 h-9 px-2.5 rounded-lg border border-[#2d6a3e] bg-white text-xs text-[#141f17]"
+                  className="flex-1 min-w-0 w-full h-9 px-2.5 rounded-lg border border-[#2d6a3e] bg-white text-xs text-[#141f17]"
                 />
                 <button
                   type="button"
                   disabled={isSavingTag}
                   onClick={() => handleQuickCreateTag(newTagInput)}
-                  className="h-9 px-2.5 rounded-lg bg-[#2d6a3e] text-white text-xs font-bold cursor-pointer"
+                  className="h-9 px-2.5 rounded-lg bg-[#2d6a3e] text-white text-xs font-bold shrink-0 cursor-pointer"
                 >
                   OK
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsCreatingTagNew(false)}
-                  className="h-9 px-2 rounded-lg border border-[#c5d1c8] text-xs text-[#526657] cursor-pointer"
+                  className="h-9 px-2 rounded-lg border border-[#c5d1c8] text-xs text-[#526657] shrink-0 cursor-pointer"
                 >
                   ✕
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 min-w-0">
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
@@ -533,7 +551,7 @@ export function MobileQuickEntry({
 
       {/* 3. Transações do Dia com Edição Inline (RN-04, RN-07) */}
       <section className="bg-white rounded-xl border border-[#cfd8d2] overflow-hidden">
-        <div className="px-3 py-2 bg-[#eff3f0] border-b border-[#d8e0da] flex items-center justify-between">
+        <div className="px-3 py-2 bg-[#eff3f0] border-b border-[#d8e0da] flex flex-wrap items-center justify-between gap-1">
           <span className="text-xs font-bold text-[#141f17]">
             Transações em {formatFullDate(date)} ({selectedDayItems.length})
           </span>
@@ -563,168 +581,178 @@ export function MobileQuickEntry({
                   ? "Diário"
                   : "Saída";
 
-              if (isEditingThis) {
-                return (
-                  <div
-                    key={item.id}
-                    className="p-3 bg-[#eef6f0] border-l-4 border-l-[#2d6a3e] space-y-2"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-[#1b5e20] flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-[#2d6a3e] animate-pulse" />
-                        <span>Editando: {item.title}</span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setEditingItemId(null)}
-                        className="text-[11px] font-semibold text-[#526657]"
-                      >
-                        Cancelar
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-1 bg-white p-1 rounded-lg border border-[#c5d1c8]">
-                      {(
-                        [
-                          { id: "expense_fixed", label: "Saída" },
-                          { id: "expense_daily", label: "Diário" },
-                          { id: "income", label: "Entrada" },
-                        ] as const
-                      ).map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => setEditType(opt.id)}
-                          className={`py-1 rounded text-[11px] font-bold ${
-                            editType === opt.id
-                              ? "bg-[#2d6a3e] text-white"
-                              : "text-[#4e6153]"
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-1.5">
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        autoFocus
-                        value={editAmountStr}
-                        onChange={(e) => setEditAmountStr(e.target.value)}
-                        placeholder="Valor (R$)"
-                        className="h-9 px-2.5 rounded-lg border border-[#2d6a3e] bg-white text-right text-sm font-bold"
-                      />
-                      <input
-                        type="text"
-                        value={editDescription}
-                        onChange={(e) => setEditDescription(e.target.value)}
-                        placeholder="Descrição"
-                        className="h-9 px-2.5 rounded-lg border border-[#c5d1c8] bg-white text-xs"
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2">
-                      <select
-                        value={editCategory}
-                        onChange={(e) => setEditCategory(e.target.value)}
-                        className="h-8 px-2 rounded-lg border border-[#c5d1c8] bg-white text-xs flex-1"
-                      >
-                        <option value="">Sem tag</option>
-                        {availableTags.map((cat) => (
-                          <option key={cat} value={cat}>
-                            {cat}
-                          </option>
-                        ))}
-                      </select>
-
-                      <button
-                        type="button"
-                        disabled={isSavingEdit}
-                        onClick={() => handleSaveInlineEdit(item)}
-                        className="h-8 px-3 rounded-lg bg-[#2d6a3e] text-white text-xs font-bold flex items-center gap-1"
-                      >
-                        {isSavingEdit ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <Check className="w-3.5 h-3.5" />
-                        )}
-                        <span>Salvar</span>
-                      </button>
-                    </div>
-                  </div>
-                );
-              }
-
               return (
-                <div
-                  key={item.id}
-                  className="px-3 py-2.5 flex items-center justify-between gap-2"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className={`px-1.5 py-0.2 rounded text-[10px] font-bold uppercase ${badgeStyle}`}
+                <div key={item.id} className="overflow-hidden">
+                  <AnimatePresence mode="wait" initial={false}>
+                    {isEditingThis ? (
+                      <motion.div
+                        key={`edit-${item.id}`}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.16, ease: EASE_FLUID }}
+                        className="p-3 bg-[#eef6f0] border-l-4 border-l-[#2d6a3e] space-y-2"
                       >
-                        {badgeLabel}
-                      </span>
-                      <span className="text-xs font-semibold text-[#141f17] truncate">
-                        {item.title}
-                        {item.installmentLabel
-                          ? ` (${item.installmentLabel})`
-                          : ""}
-                      </span>
-                    </div>
-                    {(item.category || item.source === "recurring") && (
-                      <div className="text-[11px] text-[#526657] flex items-center gap-1.5 mt-0.5">
-                        {item.category && <span>{item.category}</span>}
-                        {item.source === "recurring" && <span>• Fixo</span>}
-                      </div>
-                    )}
-                  </div>
+                        <div className="flex items-center justify-between gap-2 min-w-0">
+                          <span className="text-[11px] font-bold text-[#1b5e20] flex items-center gap-1.5 min-w-0">
+                            <span className="w-2 h-2 rounded-full bg-[#2d6a3e] animate-pulse shrink-0" />
+                            <span className="truncate">Editando: {item.title}</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setEditingItemId(null)}
+                            className="text-[11px] font-semibold text-[#526657] shrink-0"
+                          >
+                            Cancelar
+                          </button>
+                        </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span
-                      className={`text-xs font-bold tabular-nums ${
-                        item.type === "income"
-                          ? "text-[#1b5e20]"
-                          : "text-[#9e1c1c]"
-                      }`}
-                    >
-                      {item.type === "income" ? "+" : "-"}{" "}
-                      {formatBRL(item.amount)}
-                    </span>
+                        <div className="grid grid-cols-3 gap-1 bg-white p-1 rounded-lg border border-[#c5d1c8]">
+                          {(
+                            [
+                              { id: "expense_fixed", label: "Saída" },
+                              { id: "expense_daily", label: "Diário" },
+                              { id: "income", label: "Entrada" },
+                            ] as const
+                          ).map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => setEditType(opt.id)}
+                              className={`py-1 rounded text-[11px] font-bold ${
+                                editType === opt.id
+                                  ? "bg-[#2d6a3e] text-white"
+                                  : "text-[#4e6153]"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
 
-                    {item.source !== "recurring" && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => startInlineEdit(item)}
-                          className="w-7 h-7 rounded-lg border border-[#d5ded8] bg-[#f8faf8] flex items-center justify-center text-[#4e6153] cursor-pointer"
-                          aria-label="Editar transação"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            autoFocus
+                            value={editAmountStr}
+                            onChange={(e) => setEditAmountStr(e.target.value)}
+                            placeholder="Valor (R$)"
+                            className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-[#2d6a3e] bg-white text-right text-sm font-bold"
+                          />
+                          <input
+                            type="text"
+                            value={editDescription}
+                            onChange={(e) => setEditDescription(e.target.value)}
+                            placeholder="Descrição"
+                            className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-[#c5d1c8] bg-white text-xs"
+                          />
+                        </div>
 
-                        <button
-                          type="button"
-                          disabled={deletingId === item.id}
-                          onClick={() =>
-                            handleDeleteDayItem(item.id, item.isInMemory)
-                          }
-                          className="w-7 h-7 rounded-lg border border-[#ef9a9a] bg-[#ffebee] flex items-center justify-center text-[#9e1c1c] cursor-pointer"
-                          aria-label="Excluir transação"
-                        >
-                          {deletingId === item.id ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          ) : (
-                            <Trash2 className="w-3.5 h-3.5" />
+                        <div className="flex items-center justify-between gap-2 min-w-0">
+                          <select
+                            value={editCategory}
+                            onChange={(e) => setEditCategory(e.target.value)}
+                            className="h-8 px-2 rounded-lg border border-[#c5d1c8] bg-white text-xs flex-1 min-w-0"
+                          >
+                            <option value="">Sem tag</option>
+                            {availableTags.map((cat) => (
+                              <option key={cat} value={cat}>
+                                {cat}
+                              </option>
+                            ))}
+                          </select>
+
+                          <button
+                            type="button"
+                            disabled={isSavingEdit}
+                            onClick={() => handleSaveInlineEdit(item)}
+                            className="h-8 px-3 rounded-lg bg-[#2d6a3e] text-white text-xs font-bold flex items-center gap-1 shrink-0"
+                          >
+                            {isSavingEdit ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Check className="w-3.5 h-3.5" />
+                            )}
+                            <span>Salvar</span>
+                          </button>
+                        </div>
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key={`view-${item.id}`}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.14, ease: EASE_FLUID }}
+                        className="px-3 py-2.5 flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`px-1.5 py-0.2 rounded text-[10px] font-bold uppercase shrink-0 ${badgeStyle}`}
+                            >
+                              {badgeLabel}
+                            </span>
+                            <span className="text-xs font-semibold text-[#141f17] truncate">
+                              {item.title}
+                              {item.installmentLabel
+                                ? ` (${item.installmentLabel})`
+                                : ""}
+                            </span>
+                          </div>
+                          {(item.category || item.source === "recurring") && (
+                            <div className="text-[11px] text-[#526657] flex items-center gap-1.5 mt-0.5">
+                              {item.category && <span>{item.category}</span>}
+                              {item.source === "recurring" && <span>• Fixo</span>}
+                            </div>
                           )}
-                        </button>
-                      </>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span
+                            className={`text-xs font-bold tabular-nums ${
+                              item.type === "income"
+                                ? "text-[#1b5e20]"
+                                : "text-[#9e1c1c]"
+                            }`}
+                          >
+                            {item.type === "income" ? "+" : "-"}{" "}
+                            {formatBRL(item.amount)}
+                          </span>
+
+                          {item.source !== "recurring" && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => startInlineEdit(item)}
+                                className="w-7 h-7 rounded-lg border border-[#d5ded8] bg-[#f8faf8] flex items-center justify-center text-[#4e6153] cursor-pointer"
+                                aria-label="Editar transação"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+
+                              <button
+                                type="button"
+                                disabled={deletingId === item.id}
+                                onClick={() =>
+                                  handleDeleteDayItem(item.id, item.isInMemory)
+                                }
+                                className="w-7 h-7 rounded-lg border border-[#ef9a9a] bg-[#ffebee] flex items-center justify-center text-[#9e1c1c] cursor-pointer"
+                                aria-label="Excluir transação"
+                              >
+                                {deletingId === item.id ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </motion.div>
                     )}
-                  </div>
+                  </AnimatePresence>
                 </div>
               );
             })}

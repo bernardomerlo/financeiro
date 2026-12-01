@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   Clock,
@@ -24,6 +25,14 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { NavLink } from "@/core/components/nav-link";
+import {
+  FADE_UP_VARIANTS,
+  FadeSection,
+  SPRING_SNAPPY,
+  StaggerGrid,
+  StaggerItem,
+  TabPill,
+} from "@/core/components/motion-primitives";
 import { startNavProgress } from "@/core/lib/nav-progress-bus";
 import { transitionTicketStatusAction } from "@/modules/knowledge/actions";
 import {
@@ -424,19 +433,19 @@ export function KnowledgeHomeClient({
   return (
     <main className="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-4 pb-16 space-y-4">
       {/* Top Workspace Header + Mode Switcher + FTS5 Search */}
-      <section className="bg-white rounded-2xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3">
+      <FadeSection className="bg-white rounded-2xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2.5 flex-wrap min-w-0 max-w-full">
             <button
               type="button"
               onClick={() => workspace?.setMobileSidebarOpen(true)}
-              className="lg:hidden h-8 px-2.5 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] text-xs font-bold text-[#141f17] flex items-center gap-1.5 cursor-pointer"
+              className="lg:hidden h-8 px-2.5 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] text-xs font-bold text-[#141f17] flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
               <PanelLeftOpen className="w-3.5 h-3.5 text-[#2d6a3e]" />
               <span>Árvore</span>
             </button>
 
-            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-xl border border-[#d5ded8]">
+            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-xl border border-[#d5ded8] max-w-full min-w-0 overflow-x-auto no-scrollbar">
               {[
                 { id: "home", label: "Visão Geral", icon: Sparkles },
                 {
@@ -453,21 +462,27 @@ export function KnowledgeHomeClient({
                     key={m.id}
                     type="button"
                     onClick={() => switchMainView(m.id as KnowledgeMainView)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                    className={`relative px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                       active
-                        ? "bg-white text-[#141f17] shadow-2xs"
+                        ? "text-[#141f17]"
                         : "text-[#4e6153] hover:text-[#141f17]"
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5 text-[#2d6a3e]" />
-                    <span>{m.label}</span>
+                    {active && (
+                      <TabPill
+                        layoutId="knowledge-main-view-pill"
+                        className="absolute inset-0 rounded-lg bg-white shadow-2xs"
+                      />
+                    )}
+                    <Icon className="w-3.5 h-3.5 text-[#2d6a3e] relative z-10 shrink-0" />
+                    <span className="relative z-10">{m.label}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() =>
@@ -546,7 +561,7 @@ export function KnowledgeHomeClient({
             </select>
           )}
         </div>
-      </section>
+      </FadeSection>
 
       {/* ACTIVE FTS5 SEARCH RESULTS */}
       {isSearching ? (
@@ -597,11 +612,11 @@ export function KnowledgeHomeClient({
                           >
                             {typeMeta.label}
                           </span>
-                          <span className="font-semibold text-[#526657]">
+                          <span className="font-semibold text-[#526657] break-words">
                             {hit.folderPath}
                           </span>
                         </div>
-                        <h3 className="text-sm font-extrabold text-[#141f17]">
+                        <h3 className="text-sm font-extrabold text-[#141f17] break-words">
                           {hit.title}
                         </h3>
                         <SnippetHighlighter
@@ -679,24 +694,36 @@ export function KnowledgeHomeClient({
                 <button
                   type="button"
                   onClick={() => setFolderViewMode("cards")}
-                  className={`p-1 rounded-md cursor-pointer ${
+                  className={`relative p-1 rounded-md cursor-pointer transition-colors ${
                     folderViewMode === "cards"
-                      ? "bg-white text-[#141f17] shadow-2xs"
+                      ? "text-[#141f17]"
                       : "text-[#526657]"
                   }`}
                 >
-                  <LayoutGrid className="w-3.5 h-3.5" />
+                  {folderViewMode === "cards" && (
+                    <TabPill
+                      layoutId="knowledge-layout-mode-pill"
+                      className="absolute inset-0 rounded-md bg-white shadow-2xs"
+                    />
+                  )}
+                  <LayoutGrid className="w-3.5 h-3.5 relative z-10" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setFolderViewMode("list")}
-                  className={`p-1 rounded-md cursor-pointer ${
+                  className={`relative p-1 rounded-md cursor-pointer transition-colors ${
                     folderViewMode === "list"
-                      ? "bg-white text-[#141f17] shadow-2xs"
+                      ? "text-[#141f17]"
                       : "text-[#526657]"
                   }`}
                 >
-                  <List className="w-3.5 h-3.5" />
+                  {folderViewMode === "list" && (
+                    <TabPill
+                      layoutId="knowledge-layout-mode-pill"
+                      className="absolute inset-0 rounded-md bg-white shadow-2xs"
+                    />
+                  )}
+                  <List className="w-3.5 h-3.5 relative z-10" />
                 </button>
               </div>
               <button
@@ -755,49 +782,50 @@ export function KnowledgeHomeClient({
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
               {activeFolderAllNotes.map((n) => (
-                <NavLink
-                  key={n.id}
-                  href={`/notas/${n.slug}`}
-                  className="bg-white rounded-xl border border-[#cfd8d2] hover:border-[#2d6a3e] p-4 space-y-1.5 transition-all"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                        CLEAN_NOTE_TYPE_META[n.noteType].badgeClass
-                      }`}
-                    >
-                      {CLEAN_NOTE_TYPE_META[n.noteType].label}
-                    </span>
-                    <span className="text-[10.5px] text-[#526657]">
-                      {formatRelativePt(n.updatedAt)}
-                    </span>
-                  </div>
-                  <h3 className="text-sm font-extrabold text-[#141f17] truncate">
-                    {n.title}
-                  </h3>
-                  {n.excerpt && (
-                    <p className="text-xs text-[#4e6153] line-clamp-2">
-                      {n.excerpt}
-                    </p>
-                  )}
-                  {n.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1 pt-1">
-                      {n.tags.slice(0, 3).map((t) => (
-                        <span
-                          key={t}
-                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#f4f6f4] text-[10px] font-semibold text-[#526657]"
-                        >
-                          <Tag className="w-2.5 h-2.5" />
-                          {t}
-                        </span>
-                      ))}
+                <StaggerItem key={n.id} whileHover={{ y: -2 }} transition={SPRING_SNAPPY} className="flex">
+                  <NavLink
+                    href={`/notas/${n.slug}`}
+                    className="w-full bg-white rounded-xl border border-[#cfd8d2] hover:border-[#2d6a3e] hover:shadow-xs p-4 space-y-1.5 transition-all"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                          CLEAN_NOTE_TYPE_META[n.noteType].badgeClass
+                        }`}
+                      >
+                        {CLEAN_NOTE_TYPE_META[n.noteType].label}
+                      </span>
+                      <span className="text-[10.5px] text-[#526657]">
+                        {formatRelativePt(n.updatedAt)}
+                      </span>
                     </div>
-                  )}
-                </NavLink>
+                    <h3 className="text-sm font-extrabold text-[#141f17] truncate">
+                      {n.title}
+                    </h3>
+                    {n.excerpt && (
+                      <p className="text-xs text-[#4e6153] line-clamp-2">
+                        {n.excerpt}
+                      </p>
+                    )}
+                    {n.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1 pt-1">
+                        {n.tags.slice(0, 3).map((t) => (
+                          <span
+                            key={t}
+                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#f4f6f4] text-[10px] font-semibold text-[#526657]"
+                          >
+                            <Tag className="w-2.5 h-2.5" />
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </NavLink>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGrid>
           )}
         </section>
       ) : (
@@ -805,10 +833,10 @@ export function KnowledgeHomeClient({
         <div className="space-y-4">
           {/* Open Tickets with 1-Click Stage Advance */}
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-7 bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-5 shadow-2xs space-y-3">
-              <div className="flex items-center justify-between gap-2">
+            <div className="lg:col-span-7 bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-5 shadow-2xs space-y-3 min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#141f17] flex items-center gap-2">
-                  <Ticket className="w-4 h-4 text-[#d97706]" />
+                  <Ticket className="w-4 h-4 text-[#d97706] shrink-0" />
                   <span>Chamados em Andamento ({openTickets.length})</span>
                 </h2>
                 <button
@@ -825,21 +853,21 @@ export function KnowledgeHomeClient({
                   Nenhum chamado aberto no momento.
                 </p>
               ) : (
-                <div className="space-y-2">
+                <StaggerGrid className="space-y-2">
                   {openTickets.map((t) => (
-                    <div
+                    <StaggerItem
                       key={t.note.id}
-                      className="rounded-xl border border-[#e4ebe6] hover:border-[#2d6a3e] bg-[#f8faf8] p-3 flex flex-wrap items-center justify-between gap-2.5"
+                      className="rounded-xl border border-[#e4ebe6] hover:border-[#2d6a3e] bg-[#f8faf8] p-3 flex flex-wrap items-center justify-between gap-2.5 transition-colors"
                     >
-                      <div className="min-w-0 space-y-0.5">
-                        <div className="flex items-center gap-2">
+                      <div className="min-w-0 space-y-0.5 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
                           <NavLink
                             href={`/notas/${t.note.slug}`}
-                            className="text-sm font-extrabold text-[#141f17] hover:text-[#2d6a3e] hover:underline"
+                            className="text-sm font-extrabold text-[#141f17] hover:text-[#2d6a3e] hover:underline break-words"
                           >
                             <span>{t.note.title}</span>
                           </NavLink>
-                          <span className="text-xs font-semibold text-[#526657] truncate">
+                          <span className="text-xs font-semibold text-[#526657] truncate max-w-full">
                             {t.systemLabel}
                           </span>
                           {t.note.properties.externalUrl && (
@@ -847,14 +875,14 @@ export function KnowledgeHomeClient({
                               href={t.note.properties.externalUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-[#0369a1] hover:underline"
+                              className="text-[#0369a1] hover:underline shrink-0"
                               title="Abrir no Azure / CSS"
                             >
                               <ExternalLink className="w-3.5 h-3.5" />
                             </a>
                           )}
                         </div>
-                        <div className="text-[11px] text-[#526657] flex items-center gap-2 tabular-nums">
+                        <div className="text-[11px] text-[#526657] flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
                           <span>Início: {t.startDate}</span>
                           <span>•</span>
                           <span className="font-semibold text-[#7c5800]">
@@ -865,11 +893,12 @@ export function KnowledgeHomeClient({
                       </div>
 
                       {/* 1-Click Status Progression right on Home */}
-                      <div className="flex items-center gap-1 shrink-0">
+                      <div className="flex flex-wrap items-center gap-1 shrink-0">
                         {TICKET_STAGE_ORDER.map((st) => (
-                          <button
+                          <motion.button
                             key={st}
                             type="button"
+                            whileTap={{ scale: 0.94 }}
                             disabled={t.stage === st}
                             onClick={() =>
                               void handleTransitionTicket(t.note.id, st)
@@ -886,12 +915,12 @@ export function KnowledgeHomeClient({
                             }
                           >
                             {TICKET_STAGES[st].shortLabel}
-                          </button>
+                          </motion.button>
                         ))}
                       </div>
-                    </div>
+                    </StaggerItem>
                   ))}
-                </div>
+                </StaggerGrid>
               )}
             </div>
 
@@ -940,7 +969,7 @@ export function KnowledgeHomeClient({
                         <span className="font-bold text-[#141f17] truncate">
                           {note.title}
                         </span>
-                        <span className="text-[10.5px] text-[#526657] shrink-0">
+                        <span className="text-[10.5px] text-[#526657] shrink-0 max-w-[45%] truncate">
                           {getNoteContextLabel({
                             category: note.category,
                             folderPath: note.folderPath,
@@ -981,7 +1010,10 @@ export function KnowledgeHomeClient({
           </section>
 
           {/* Real Folder Hierarchy Overview */}
-          <section className="bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-5 shadow-2xs space-y-3">
+          <FadeSection
+            delay={0.06}
+            className="bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-5 shadow-2xs space-y-3"
+          >
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17] flex items-center gap-1.5">
                 <Layers className="w-4 h-4 text-[#2d6a3e]" />
@@ -989,15 +1021,19 @@ export function KnowledgeHomeClient({
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+            <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
               {folderTree.map((folder) => {
                 const total = collectFolderNotes(folder).length;
                 return (
-                  <button
+                  <motion.button
                     key={folder.path}
+                    variants={FADE_UP_VARIANTS}
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={SPRING_SNAPPY}
                     type="button"
                     onClick={() => switchMainView("home", folder.path)}
-                    className="rounded-xl border border-[#e4ebe6] hover:border-[#2d6a3e] bg-[#f8faf8] hover:bg-white p-3.5 text-left flex items-center justify-between gap-2 transition-all cursor-pointer group"
+                    className="rounded-xl border border-[#e4ebe6] hover:border-[#2d6a3e] bg-[#f8faf8] hover:bg-white hover:shadow-xs p-3.5 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Folder className="w-5 h-5 text-[#2d6a3e] shrink-0" />
@@ -1011,11 +1047,11 @@ export function KnowledgeHomeClient({
                       </div>
                     </div>
                     <ArrowRight className="w-4 h-4 text-[#8fa395] group-hover:text-[#2d6a3e] shrink-0" />
-                  </button>
+                  </motion.button>
                 );
               })}
-            </div>
-          </section>
+            </StaggerGrid>
+          </FadeSection>
         </div>
       )}
     </main>

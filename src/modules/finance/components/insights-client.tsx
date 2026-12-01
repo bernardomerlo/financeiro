@@ -954,25 +954,25 @@ export function InsightsClient({
         simulationImpact={projection.totalSimulationImpactOnCurrentMonth}
       />
 
-      <main className="max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 pb-20 space-y-4 flex-1">
+      <main className="max-w-7xl w-full min-w-0 mx-auto px-3 sm:px-4 py-4 pb-20 space-y-4 flex-1">
         {/* Top Executive Header & Multi-Dashboard Navigation Bar */}
-        <div className="bg-white rounded-2xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3">
+        <div className="bg-white rounded-2xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
               <NavLink
                 href="/financeiro"
                 icon={<ArrowLeft className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />}
                 spinnerClassName="w-3.5 h-3.5 animate-spin text-[#2d6a3e] shrink-0"
-                className="h-8 px-2.5 rounded-lg bg-[#eff3f0] border border-[#cfd8d2] hover:bg-[#dce6df] text-xs font-semibold text-[#141f17] flex items-center gap-1 transition-colors"
+                className="h-8 px-2.5 rounded-lg bg-[#eff3f0] border border-[#cfd8d2] hover:bg-[#dce6df] text-xs font-semibold text-[#141f17] flex items-center gap-1 shrink-0 transition-colors"
               >
                 <span>Planilha</span>
               </NavLink>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-base font-extrabold text-[#141f17] tracking-tight">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-base font-extrabold text-[#141f17] tracking-tight break-words">
                     Financial Intelligence Hub • {activeMonthCol.title}
                   </h1>
-                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20]">
+                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20] shrink-0">
                     <Sparkles className="w-3 h-3" />
                     <span>Score {metrics.healthScore}/100</span>
                   </span>
@@ -983,7 +983,7 @@ export function InsightsClient({
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleSimulateSuggestedTarget}
@@ -1007,7 +1007,7 @@ export function InsightsClient({
           </div>
 
           {/* 6 Dashboard View Switcher Pills */}
-          <div className="flex items-center gap-1 overflow-x-auto thin-scroll bg-[#eff3f0] p-1 rounded-xl border border-[#d5ded8]">
+          <div className="flex items-center gap-1 max-w-full min-w-0 overflow-x-auto no-scrollbar bg-[#eff3f0] p-1 rounded-xl border border-[#d5ded8]">
             {(
               [
                 {
@@ -1049,7 +1049,7 @@ export function InsightsClient({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative py-1.5 px-3 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors z-10 ${
+                  className={`relative py-1.5 px-3 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors z-10 ${
                     active
                       ? "text-[#141f17]"
                       : "text-[#4e6153] hover:text-[#141f17]"
@@ -1261,7 +1261,7 @@ export function InsightsClient({
                 </div>
 
                 {/* Radial SVG Gauge */}
-                <div className="my-3 flex items-center gap-4">
+                <div className="my-3 flex flex-col sm:flex-row items-center gap-4">
                   <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
                     <svg
                       viewBox="0 0 100 100"
@@ -1305,7 +1305,7 @@ export function InsightsClient({
                   </div>
 
                   {/* 4 Pillar Breakdown Bars */}
-                  <div className="flex-1 space-y-2 text-[11px]">
+                  <div className="flex-1 w-full min-w-0 space-y-2 text-[11px]">
                     <div>
                       <div className="flex justify-between font-semibold">
                         <span className="text-[#526657]">Disciplina Meta</span>
@@ -1413,7 +1413,7 @@ export function InsightsClient({
                   </div>
 
                   {hoveredCurveDay ? (
-                    <div className="flex items-center gap-2 bg-[#eff3f0] px-2.5 py-1 rounded-lg border border-[#d5ded8] text-xs tabular-nums">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 bg-[#eff3f0] px-2.5 py-1 rounded-lg border border-[#d5ded8] text-xs tabular-nums">
                       <span className="font-bold text-[#141f17]">
                         {formatFullDate(hoveredCurveDay.date)}
                       </span>
@@ -1439,7 +1439,7 @@ export function InsightsClient({
                       </span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-3 text-[11px] font-semibold">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold">
                       <span className="flex items-center gap-1 text-[#1b5e20]">
                         <span className="w-2.5 h-0.5 bg-[#6aa84f] inline-block" />
                         <span>Zona Segura (R$ 3k)</span>
@@ -1458,10 +1458,10 @@ export function InsightsClient({
                   )}
                 </div>
 
-                <div className="relative h-44 w-full select-none">
+                <div className="relative h-44 w-full overflow-hidden select-none">
                   <svg
                     viewBox={`0 0 ${svgCurve.width} ${svgCurve.height}`}
-                    className="w-full h-full overflow-visible"
+                    className="w-full h-full"
                     onMouseLeave={() => setHoveredCurveDay(null)}
                   >
                     <defs>
@@ -1582,16 +1582,16 @@ export function InsightsClient({
                   </svg>
                 </div>
 
-                <div className="flex items-center justify-between text-[10px] font-semibold text-[#526657] pt-1.5 border-t border-[#eff3f0]">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-2 text-[10px] font-semibold text-[#526657] pt-1.5 border-t border-[#eff3f0]">
                   <span>
                     {prevMonthCol.title} (Fim:{" "}
                     {formatBRL(prevMonthCol.endingBalance)})
                   </span>
-                  <span className="text-[#1b5e20] font-bold">
+                  <span className="text-[#1b5e20] font-bold sm:text-center">
                     {activeMonthCol.title} (Fim:{" "}
                     {formatBRL(activeMonthCol.endingBalance)})
                   </span>
-                  <span>
+                  <span className="sm:text-right">
                     {nextMonthCol.title} (Fim:{" "}
                     {formatBRL(nextMonthCol.endingBalance)})
                   </span>
@@ -1794,7 +1794,7 @@ export function InsightsClient({
                   </button>
                 </div>
 
-                <div className="flex items-center gap-4 my-2">
+                <div className="flex flex-col sm:flex-row items-center gap-4 my-2">
                   <DonutChartSvg
                     items={tagAnalytics.breakdown}
                     grandTotal={tagAnalytics.grandTotal}
@@ -1806,7 +1806,7 @@ export function InsightsClient({
                     }}
                   />
 
-                  <div className="flex-1 space-y-1.5 min-w-0">
+                  <div className="flex-1 w-full space-y-1.5 min-w-0">
                     {tagAnalytics.breakdown.slice(0, 5).map((item) => (
                       <button
                         key={item.tag}
@@ -1873,65 +1873,67 @@ export function InsightsClient({
                   </button>
                 </div>
 
-                <div className="relative h-44 pt-5 pb-1 flex items-end gap-1 select-none">
-                  <div
-                    className="absolute left-0 right-0 border-t border-dashed border-[#2d6a3e] pointer-events-none z-10"
-                    style={{
-                      bottom: `${Math.min(
-                        90,
-                        Math.max(
-                          10,
-                          (metrics.targetPerDay / maxChartDaily) * 100
-                        )
-                      )}%`,
-                    }}
-                  />
+                <div className="overflow-x-auto thin-scroll -mx-1 px-1">
+                  <div className="relative h-44 pt-5 pb-1 flex items-end gap-1 min-w-[520px] sm:min-w-0 select-none">
+                    <div
+                      className="absolute left-0 right-0 border-t border-dashed border-[#2d6a3e] pointer-events-none z-10"
+                      style={{
+                        bottom: `${Math.min(
+                          90,
+                          Math.max(
+                            10,
+                            (metrics.targetPerDay / maxChartDaily) * 100
+                          )
+                        )}%`,
+                      }}
+                    />
 
-                  {activeMonthCol.days.map((d) => {
-                    const heightPct = Math.min(
-                      100,
-                      Math.max(4, (d.dailyAmount / maxChartDaily) * 100)
-                    );
-                    const isOver = d.dailyAmount > d.dailyTarget;
+                    {activeMonthCol.days.map((d) => {
+                      const heightPct = Math.min(
+                        100,
+                        Math.max(4, (d.dailyAmount / maxChartDaily) * 100)
+                      );
+                      const isOver = d.dailyAmount > d.dailyTarget;
 
-                    return (
-                      <div
-                        key={d.date}
-                        onClick={() =>
-                          setSelectedDayForDetail(d.date, "expense_daily")
-                        }
-                        className="flex-1 h-full flex flex-col justify-end items-center group relative cursor-pointer"
-                      >
-                        <div className="hidden group-hover:block absolute -top-7 z-20 bg-[#141f17] text-white text-[10px] px-2 py-0.5 rounded whitespace-nowrap shadow-md">
-                          {formatShortDate(d.date)}: {formatBRL(d.dailyAmount)}
-                        </div>
-
+                      return (
                         <div
-                          className={`w-full rounded-t transition-all group-hover:opacity-85 ${
-                            d.isToday
-                              ? "bg-[#1b5e20] ring-2 ring-[#2d6a3e]"
-                              : d.isFuture
-                              ? "bg-[#e3ebe5] border border-dashed border-[#6e8574]"
-                              : isOver
-                              ? "bg-[#e68a00]"
-                              : d.dailyAmount === 0
-                              ? "bg-[#cbd5e1]"
-                              : "bg-[#6aa84f]"
-                          }`}
-                          style={{ height: `${heightPct}%` }}
-                        />
-                        <span
-                          className={`mt-1 text-[9px] ${
-                            d.isToday
-                              ? "font-bold text-[#1b5e20]"
-                              : "text-[#526657]"
-                          }`}
+                          key={d.date}
+                          onClick={() =>
+                            setSelectedDayForDetail(d.date, "expense_daily")
+                          }
+                          className="flex-1 h-full flex flex-col justify-end items-center group relative cursor-pointer"
                         >
-                          {String(d.dayOfMonth).padStart(2, "0")}
-                        </span>
-                      </div>
-                    );
-                  })}
+                          <div className="hidden group-hover:block absolute -top-7 z-20 bg-[#141f17] text-white text-[10px] px-2 py-0.5 rounded whitespace-nowrap shadow-md">
+                            {formatShortDate(d.date)}: {formatBRL(d.dailyAmount)}
+                          </div>
+
+                          <div
+                            className={`w-full rounded-t transition-all group-hover:opacity-85 ${
+                              d.isToday
+                                ? "bg-[#1b5e20] ring-2 ring-[#2d6a3e]"
+                                : d.isFuture
+                                ? "bg-[#e3ebe5] border border-dashed border-[#6e8574]"
+                                : isOver
+                                ? "bg-[#e68a00]"
+                                : d.dailyAmount === 0
+                                ? "bg-[#cbd5e1]"
+                                : "bg-[#6aa84f]"
+                            }`}
+                            style={{ height: `${heightPct}%` }}
+                          />
+                          <span
+                            className={`mt-1 text-[9px] ${
+                              d.isToday
+                                ? "font-bold text-[#1b5e20]"
+                                : "text-[#526657]"
+                            }`}
+                          >
+                            {String(d.dayOfMonth).padStart(2, "0")}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1964,16 +1966,16 @@ export function InsightsClient({
           <div className="space-y-4">
             {/* Filters Bar */}
             <div className="bg-white p-3 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-[#141f17] flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+                <span className="text-xs font-bold text-[#141f17] flex items-center gap-1 shrink-0">
                   <Filter className="w-3.5 h-3.5 text-[#2d6a3e]" />
                   <span>Período:</span>
                 </span>
-                <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] text-xs font-semibold">
+                <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] text-xs font-semibold max-w-full overflow-x-auto no-scrollbar">
                   <button
                     type="button"
                     onClick={() => setTagPeriodScope("month")}
-                    className={`px-2.5 py-1 rounded-md cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
                       tagPeriodScope === "month"
                         ? "bg-white text-[#141f17] shadow-2xs"
                         : "text-[#4e6153]"
@@ -1984,7 +1986,7 @@ export function InsightsClient({
                   <button
                     type="button"
                     onClick={() => setTagPeriodScope("quarter")}
-                    className={`px-2.5 py-1 rounded-md cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
                       tagPeriodScope === "quarter"
                         ? "bg-white text-[#141f17] shadow-2xs"
                         : "text-[#4e6153]"
@@ -1994,7 +1996,7 @@ export function InsightsClient({
                   </button>
                 </div>
 
-                <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] text-xs font-semibold">
+                <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] text-xs font-semibold max-w-full overflow-x-auto no-scrollbar">
                   {(
                     [
                       { id: "all_expenses", label: "Saídas + Diário" },
@@ -2006,7 +2008,7 @@ export function InsightsClient({
                       key={opt.id}
                       type="button"
                       onClick={() => setTagExpenseFilter(opt.id)}
-                      className={`px-2.5 py-1 rounded-md cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
                         tagExpenseFilter === opt.id
                           ? "bg-white text-[#141f17] shadow-2xs"
                           : "text-[#4e6153]"
@@ -2084,8 +2086,8 @@ export function InsightsClient({
                                 : "bg-[#f8faf8] border-[#e4ebe6] hover:border-[#b9c7bd]"
                             }`}
                           >
-                            <div className="flex items-center justify-between text-xs">
-                              <div className="flex items-center gap-2 min-w-0">
+                            <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                                 <span
                                   className="w-3 h-3 rounded-full shrink-0"
                                   style={{ backgroundColor: item.color }}
@@ -2093,7 +2095,7 @@ export function InsightsClient({
                                 <span className="font-bold text-[#141f17] truncate">
                                   {item.tag}
                                 </span>
-                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-white border border-[#d5ded8] text-[#526657] font-semibold">
+                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-white border border-[#d5ded8] text-[#526657] font-semibold shrink-0">
                                   {item.count}x • Méd{" "}
                                   {formatBRL(item.avgTicket)}
                                 </span>
@@ -2137,7 +2139,7 @@ export function InsightsClient({
                     </p>
                   </div>
 
-                  <div className="relative w-48">
+                  <div className="relative w-full sm:w-48">
                     <Search className="w-3.5 h-3.5 text-[#526657] absolute left-2.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
@@ -2224,7 +2226,7 @@ export function InsightsClient({
                   </div>
 
                   {/* Legend */}
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
                     <span className="px-1.5 py-0.5 rounded bg-[#d1fae5] text-[#065f46]">
                       R$ 0
                     </span>
@@ -2240,81 +2242,84 @@ export function InsightsClient({
                   </div>
                 </div>
 
-                {/* 7-Column Calendar Header */}
-                <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-[#526657]">
-                  {WEEKDAY_LABELS.map((w) => (
-                    <div key={w} className="py-1">
-                      {w}
+                {/* 7-Column Calendar Header + Cells (scroll contained on mobile) */}
+                <div className="overflow-x-auto thin-scroll -mx-1 px-1">
+                  <div className="min-w-[460px] sm:min-w-0 space-y-1.5">
+                    <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-[#526657]">
+                      {WEEKDAY_LABELS.map((w) => (
+                        <div key={w} className="py-1">
+                          {w}
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
 
-                {/* Calendar Cells */}
-                <div className="grid grid-cols-7 gap-1.5">
-                  {calendarHeatmapCells.map((cell) => {
-                    if (!cell.day) {
-                      return (
-                        <div
-                          key={cell.key}
-                          className="h-16 rounded-xl bg-[#f8faf8] border border-dashed border-[#e4ebe6]"
-                        />
-                      );
-                    }
-                    const d = cell.day;
-                    const ratio =
-                      d.dailyTarget > 0 ? d.dailyAmount / d.dailyTarget : 0;
-
-                    let boxClass =
-                      "bg-white border-[#d5ded8] text-[#141f17]";
-                    if (d.isFuture) {
-                      boxClass =
-                        "bg-[#f8faf8] border-dashed border-[#c5d1c8] text-[#526657]";
-                    } else if (d.dailyAmount === 0) {
-                      boxClass =
-                        "bg-[#d1fae5] border-[#6ee7b7] text-[#065f46]";
-                    } else if (ratio <= 0.75) {
-                      boxClass =
-                        "bg-[#dcfce7] border-[#86efac] text-[#166534]";
-                    } else if (ratio <= 1) {
-                      boxClass =
-                        "bg-[#f0fdf4] border-[#bbf7d0] text-[#15803d]";
-                    } else if (ratio <= 1.5) {
-                      boxClass =
-                        "bg-[#fef3c7] border-[#fde68a] text-[#92400e]";
-                    } else {
-                      boxClass =
-                        "bg-[#fee2e2] border-[#fca5a5] text-[#991b1b]";
-                    }
-
-                    return (
-                      <button
-                        key={d.date}
-                        type="button"
-                        onClick={() =>
-                          setSelectedDayForDetail(d.date, "expense_daily")
+                    <div className="grid grid-cols-7 gap-1.5">
+                      {calendarHeatmapCells.map((cell) => {
+                        if (!cell.day) {
+                          return (
+                            <div
+                              key={cell.key}
+                              className="h-16 rounded-xl bg-[#f8faf8] border border-dashed border-[#e4ebe6]"
+                            />
+                          );
                         }
-                        className={`h-16 p-1.5 rounded-xl border flex flex-col justify-between text-left transition-transform hover:scale-[1.03] cursor-pointer ${boxClass} ${
-                          d.isToday
-                            ? "ring-2 ring-[#1b5e20] shadow-sm"
-                            : ""
-                        }`}
-                      >
-                        <div className="flex items-center justify-between w-full">
-                          <span className="text-[11px] font-extrabold tabular-nums">
-                            {String(d.dayOfMonth).padStart(2, "0")}
-                          </span>
-                          {d.isToday && (
-                            <span className="px-1 py-0.2 rounded bg-[#1b5e20] text-white text-[8px] font-bold">
-                              HOJE
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[11px] font-extrabold tabular-nums truncate w-full">
-                          {d.dailyAmount > 0 ? formatBRL(d.dailyAmount) : "R$ 0"}
-                        </div>
-                      </button>
-                    );
-                  })}
+                        const d = cell.day;
+                        const ratio =
+                          d.dailyTarget > 0 ? d.dailyAmount / d.dailyTarget : 0;
+
+                        let boxClass =
+                          "bg-white border-[#d5ded8] text-[#141f17]";
+                        if (d.isFuture) {
+                          boxClass =
+                            "bg-[#f8faf8] border-dashed border-[#c5d1c8] text-[#526657]";
+                        } else if (d.dailyAmount === 0) {
+                          boxClass =
+                            "bg-[#d1fae5] border-[#6ee7b7] text-[#065f46]";
+                        } else if (ratio <= 0.75) {
+                          boxClass =
+                            "bg-[#dcfce7] border-[#86efac] text-[#166534]";
+                        } else if (ratio <= 1) {
+                          boxClass =
+                            "bg-[#f0fdf4] border-[#bbf7d0] text-[#15803d]";
+                        } else if (ratio <= 1.5) {
+                          boxClass =
+                            "bg-[#fef3c7] border-[#fde68a] text-[#92400e]";
+                        } else {
+                          boxClass =
+                            "bg-[#fee2e2] border-[#fca5a5] text-[#991b1b]";
+                        }
+
+                        return (
+                          <button
+                            key={d.date}
+                            type="button"
+                            onClick={() =>
+                              setSelectedDayForDetail(d.date, "expense_daily")
+                            }
+                            className={`h-16 min-w-0 overflow-hidden p-1.5 rounded-xl border flex flex-col justify-between text-left transition-transform hover:scale-[1.03] cursor-pointer ${boxClass} ${
+                              d.isToday
+                                ? "ring-2 ring-[#1b5e20] shadow-sm"
+                                : ""
+                            }`}
+                          >
+                            <div className="flex items-center justify-between w-full gap-0.5">
+                              <span className="text-[11px] font-extrabold tabular-nums">
+                                {String(d.dayOfMonth).padStart(2, "0")}
+                              </span>
+                              {d.isToday && (
+                                <span className="px-1 py-0.2 rounded bg-[#1b5e20] text-white text-[8px] font-bold shrink-0">
+                                  HOJE
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] font-extrabold tabular-nums truncate w-full">
+                              {d.dailyAmount > 0 ? formatBRL(d.dailyAmount) : "R$ 0"}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -2577,7 +2582,7 @@ export function InsightsClient({
                   )}
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                   <div className="p-2.5 rounded-xl bg-[#ffebee]/60 border border-[#ef9a9a]">
                     <div className="text-[10px] font-bold text-[#9e1c1c] uppercase">
                       Saídas Fixas (Ideal ≤ 50%)
@@ -2632,9 +2637,9 @@ export function InsightsClient({
                   {metrics.weeklyBreakdown.map((w) => (
                     <div
                       key={w.id}
-                      className="p-2 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] flex items-center justify-between gap-2"
+                      className="p-2 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] flex flex-wrap items-center justify-between gap-2 min-w-0"
                     >
-                      <div>
+                      <div className="min-w-0">
                         <div className="font-bold text-[#141f17]">
                           {w.label}
                         </div>
@@ -2644,7 +2649,7 @@ export function InsightsClient({
                         </div>
                       </div>
 
-                      <div className="text-right">
+                      <div className="text-right shrink-0">
                         <div className="font-extrabold text-[#141f17]">
                           Diário: {formatBRL(w.dailySum)}
                         </div>
@@ -2779,7 +2784,7 @@ export function InsightsClient({
                   </h3>
                 </div>
 
-                <div className="flex items-center gap-1 bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] text-[11px] font-semibold">
+                <div className="flex items-center gap-1 bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] text-[11px] font-semibold max-w-full overflow-x-auto no-scrollbar">
                   {(
                     [
                       { id: "all", label: "Mês Completo" },
@@ -2792,7 +2797,7 @@ export function InsightsClient({
                       key={f.id}
                       type="button"
                       onClick={() => setAuditFilter(f.id)}
-                      className={`px-2.5 py-1 rounded-md cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
                         auditFilter === f.id
                           ? "bg-white text-[#141f17] shadow-2xs"
                           : "text-[#4e6153]"
@@ -2805,17 +2810,17 @@ export function InsightsClient({
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs tabular-nums">
+                <table className="w-full min-w-[680px] text-left border-collapse text-xs tabular-nums">
                   <thead>
                     <tr className="bg-[#eff3f0] border-b border-[#cfd8d2] text-[11px] font-bold text-[#141f17]">
-                      <th className="py-2 px-3">Data</th>
-                      <th className="py-2 px-3 text-right">Meta (Dia)</th>
-                      <th className="py-2 px-3 text-right">Gasto (Dia)</th>
-                      <th className="py-2 px-3 text-right">Diferença (Dia)</th>
-                      <th className="py-2 px-3 text-right">Meta Acumulada</th>
-                      <th className="py-2 px-3 text-right">Gasto Acumulado</th>
-                      <th className="py-2 px-3 text-right">Saldo Meta</th>
-                      <th className="py-2 px-3 text-right">Saldo Caixa</th>
+                      <th className="py-2 px-3 whitespace-nowrap">Data</th>
+                      <th className="py-2 px-3 text-right whitespace-nowrap">Meta (Dia)</th>
+                      <th className="py-2 px-3 text-right whitespace-nowrap">Gasto (Dia)</th>
+                      <th className="py-2 px-3 text-right whitespace-nowrap">Diferença (Dia)</th>
+                      <th className="py-2 px-3 text-right whitespace-nowrap">Meta Acumulada</th>
+                      <th className="py-2 px-3 text-right whitespace-nowrap">Gasto Acumulado</th>
+                      <th className="py-2 px-3 text-right whitespace-nowrap">Saldo Meta</th>
+                      <th className="py-2 px-3 text-right whitespace-nowrap">Saldo Caixa</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#e4ebe6]">
@@ -2904,7 +2909,7 @@ export function InsightsClient({
                           >
                             <td
                               onMouseEnter={handleAuditCellEnter("all")}
-                              className="py-1.5 px-3"
+                              className="py-1.5 px-3 whitespace-nowrap"
                             >
                               <span
                                 className={
@@ -2920,7 +2925,7 @@ export function InsightsClient({
                             <td
                               key={cellIdx}
                               onMouseEnter={handleAuditCellEnter(cell.scope)}
-                              className={`py-1.5 px-3 ${cell.className}`}
+                              className={`py-1.5 px-3 whitespace-nowrap ${cell.className}`}
                             >
                               {cell.value}
                             </td>

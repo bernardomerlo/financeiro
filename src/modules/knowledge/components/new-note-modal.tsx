@@ -2,8 +2,14 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import { FileText, Loader2, Plus, Ticket, X } from "lucide-react";
 import { toast } from "sonner";
+import {
+  MODAL_BACKDROP_TRANSITION,
+  SPRING_SNAPPY,
+  TabPill,
+} from "@/core/components/motion-primitives";
 import {
   createNoteAction,
   createTicketAction,
@@ -120,8 +126,6 @@ export function NewNoteModal({
     systemNotes,
     ticketSystemSlug,
   ]);
-
-  if (!open) return null;
 
   const handleSpaceChange = (nextSpace: KnowledgeSpaceId) => {
     setSpaceId(nextSpace);
@@ -253,78 +257,110 @@ export function NewNoteModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] flex items-center justify-center p-3"
-      onClick={onClose}
-    >
-      <div
-        className="w-full max-w-lg bg-white rounded-2xl border border-[#cfd8d2] shadow-xl overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[#e5ebe7] bg-[#f8faf8]">
-          <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-xl border border-[#d5ded8]">
-            <button
-              type="button"
-              onClick={() => setModalMode("note")}
-              className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
-                modalMode === "note"
-                  ? "bg-white text-[#141f17] shadow-2xs"
-                  : "text-[#526657]"
-              }`}
-            >
-              <FileText className="w-3.5 h-3.5 text-[#2d6a3e]" />
-              <span>Nova Nota</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setModalMode("ticket")}
-              className={`px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
-                modalMode === "ticket"
-                  ? "bg-white text-[#141f17] shadow-2xs"
-                  : "text-[#526657]"
-              }`}
-            >
-              <Ticket className="w-3.5 h-3.5 text-[#d97706]" />
-              <span>Novo Chamado</span>
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 rounded-lg hover:bg-[#e5ebe7] text-[#526657] cursor-pointer"
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="new-note-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={MODAL_BACKDROP_TRANSITION}
+          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] flex items-center justify-center p-3"
+          onClick={onClose}
+        >
+          <motion.div
+            key="new-note-modal-dialog"
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            transition={SPRING_SNAPPY}
+            className="w-full max-w-lg max-h-[90dvh] flex flex-col bg-white rounded-2xl border border-[#cfd8d2] shadow-xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
           >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-4 space-y-3">
-          {modalMode === "ticket" ? (
-            <>
-              <div className="grid grid-cols-3 gap-2">
-                {(
-                  [
-                    { id: "css", label: "CSS (Suporte)" },
-                    { id: "bg", label: "BG (Backlog)" },
-                    { id: "tk", label: "TK / PBI" },
-                  ] as const
-                ).map((k) => (
-                  <button
-                    key={k.id}
-                    type="button"
-                    onClick={() => setTicketKind(k.id)}
-                    className={`h-8 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
-                      ticketKind === k.id
-                        ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
-                        : "bg-[#f8faf8] border-[#cfd8d2] text-[#37473b]"
-                    }`}
-                  >
-                    {k.label}
-                  </button>
-                ))}
+            <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3 border-b border-[#e5ebe7] bg-[#f8faf8]">
+              <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-xl border border-[#d5ded8] max-w-full min-w-0 overflow-x-auto no-scrollbar">
+                <button
+                  type="button"
+                  onClick={() => setModalMode("note")}
+                  className={`relative px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                    modalMode === "note" ? "text-[#141f17]" : "text-[#526657]"
+                  }`}
+                >
+                  {modalMode === "note" && (
+                    <TabPill
+                      layoutId="new-note-mode-pill"
+                      className="absolute inset-0 rounded-lg bg-white shadow-2xs"
+                    />
+                  )}
+                  <FileText className="w-3.5 h-3.5 text-[#2d6a3e] relative z-10 shrink-0" />
+                  <span className="relative z-10">Nova Nota</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModalMode("ticket")}
+                  className={`relative px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                    modalMode === "ticket" ? "text-[#141f17]" : "text-[#526657]"
+                  }`}
+                >
+                  {modalMode === "ticket" && (
+                    <TabPill
+                      layoutId="new-note-mode-pill"
+                      className="absolute inset-0 rounded-lg bg-white shadow-2xs"
+                    />
+                  )}
+                  <Ticket className="w-3.5 h-3.5 text-[#d97706] relative z-10 shrink-0" />
+                  <span className="relative z-10">Novo Chamado</span>
+                </button>
               </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-1 rounded-lg hover:bg-[#e5ebe7] text-[#526657] cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
+            <form
+              onSubmit={handleSubmit}
+              className="p-4 space-y-3 overflow-y-auto min-w-0"
+            >
+              {modalMode === "ticket" ? (
+                <>
+                  <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                    {(
+                      [
+                        { id: "css", short: "CSS", extra: " (Suporte)" },
+                        { id: "bg", short: "BG", extra: " (Backlog)" },
+                        { id: "tk", short: "TK", extra: " / PBI" },
+                      ] as const
+                    ).map((k) => (
+                      <button
+                        key={k.id}
+                        type="button"
+                        onClick={() => setTicketKind(k.id)}
+                        className={`relative h-8 px-1 rounded-xl border text-xs font-bold cursor-pointer transition-colors min-w-0 truncate ${
+                          ticketKind === k.id
+                            ? "border-[#2d6a3e] text-white"
+                            : "bg-[#f8faf8] border-[#cfd8d2] text-[#37473b]"
+                        }`}
+                      >
+                        {ticketKind === k.id && (
+                          <TabPill
+                            layoutId="new-ticket-kind-pill"
+                            className="absolute inset-0 rounded-[11px] bg-[#2d6a3e]"
+                          />
+                        )}
+                        <span className="relative z-10">
+                          {k.short}
+                          <span className="hidden sm:inline">{k.extra}</span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="min-w-0">
                   <label className="block text-[11px] font-bold text-[#37473b] mb-1">
                     Número ou Título *
                   </label>
@@ -340,18 +376,18 @@ export function NewNoteModal({
                         ? "Ex: 9012"
                         : "Ex: TK-9015"
                     }
-                    className="w-full h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs focus:outline-none focus:border-[#2d6a3e]"
+                    className="w-full min-w-0 h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs focus:outline-none focus:border-[#2d6a3e]"
                   />
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <label className="block text-[11px] font-bold text-[#37473b] mb-1">
                     Status Inicial
                   </label>
                   <select
                     value={ticketStage}
                     onChange={(e) => setTicketStage(e.target.value as TicketStage)}
-                    className="w-full h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs bg-white"
+                    className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs bg-white"
                   >
                     {TICKET_STAGE_ORDER.map((s) => (
                       <option key={s} value={s}>
@@ -362,15 +398,15 @@ export function NewNoteModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="min-w-0">
                   <label className="block text-[11px] font-bold text-[#37473b] mb-1">
                     Sistema / Projeto
                   </label>
                   <select
                     value={ticketSystemSlug}
                     onChange={(e) => setTicketSystemSlug(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs bg-white"
+                    className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs bg-white"
                   >
                     <option value="">Sem sistema específico</option>
                     {systemNotes.map((s) => (
@@ -382,7 +418,7 @@ export function NewNoteModal({
                 </div>
 
                 {ticketKind === "bg" ? (
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-[11px] font-bold text-[#37473b] mb-1">
                       TK Filha (opcional)
                     </label>
@@ -391,11 +427,11 @@ export function NewNoteModal({
                       value={ticketChild}
                       onChange={(e) => setTicketChild(e.target.value)}
                       placeholder="Ex: TK-9015"
-                      className="w-full h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs"
+                      className="w-full min-w-0 h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs"
                     />
                   </div>
                 ) : (
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-[11px] font-bold text-[#37473b] mb-1">
                       URL Externa (auto para CSS/Azure)
                     </label>
@@ -404,7 +440,7 @@ export function NewNoteModal({
                       value={ticketExternalUrl}
                       onChange={(e) => setTicketExternalUrl(e.target.value)}
                       placeholder="Automático se informar número"
-                      className="w-full h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs"
+                      className="w-full min-w-0 h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs"
                     />
                   </div>
                 )}
@@ -419,7 +455,7 @@ export function NewNoteModal({
                   value={ticketDescription}
                   onChange={(e) => setTicketDescription(e.target.value)}
                   placeholder="Contexto do chamado... (# History será gerado automaticamente)"
-                  className="w-full p-2.5 rounded-xl border border-[#cfd8d2] text-xs focus:outline-none focus:border-[#2d6a3e]"
+                  className="w-full min-w-0 p-2.5 rounded-xl border border-[#cfd8d2] text-xs focus:outline-none focus:border-[#2d6a3e]"
                 />
               </div>
             </>
@@ -435,12 +471,12 @@ export function NewNoteModal({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Ex: Notas de Arquitetura, API Pix, Resumo P1..."
-                  className="w-full h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs focus:outline-none focus:border-[#2d6a3e]"
+                  className="w-full min-w-0 h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs focus:outline-none focus:border-[#2d6a3e]"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="min-w-0">
                   <label className="block text-[11px] font-bold text-[#37473b] mb-1">
                     Área Base
                   </label>
@@ -449,7 +485,7 @@ export function NewNoteModal({
                     onChange={(e) =>
                       handleSpaceChange(e.target.value as KnowledgeSpaceId)
                     }
-                    className="w-full h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs bg-white focus:outline-none focus:border-[#2d6a3e]"
+                    className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs bg-white focus:outline-none focus:border-[#2d6a3e]"
                   >
                     {KNOWLEDGE_SPACES.map((sp) => (
                       <option key={sp.id} value={sp.id}>
@@ -459,14 +495,14 @@ export function NewNoteModal({
                   </select>
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <label className="block text-[11px] font-bold text-[#37473b] mb-1">
                     Formato
                   </label>
                   <select
                     value={noteType}
                     onChange={(e) => setNoteType(e.target.value as NoteType)}
-                    className="w-full h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs bg-white focus:outline-none focus:border-[#2d6a3e]"
+                    className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs bg-white focus:outline-none focus:border-[#2d6a3e]"
                   >
                     {NOTE_TYPE_OPTIONS.map((t) => (
                       <option key={t} value={t}>
@@ -486,13 +522,13 @@ export function NewNoteModal({
                   value={folderPathInput}
                   onChange={(e) => setFolderPathInput(e.target.value)}
                   placeholder={CONTEXT_PLACEHOLDERS[spaceId]}
-                  className="w-full h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs focus:outline-none focus:border-[#2d6a3e]"
+                  className="w-full min-w-0 h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs focus:outline-none focus:border-[#2d6a3e]"
                 />
               </div>
 
               {noteType === "contact" && (
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="min-w-0">
                     <label className="block text-[11px] font-bold text-[#37473b] mb-1">
                       Email
                     </label>
@@ -501,10 +537,10 @@ export function NewNoteModal({
                       value={emailInput}
                       onChange={(e) => setEmailInput(e.target.value)}
                       placeholder="pessoa@empresa.com"
-                      className="w-full h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs"
+                      className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-[11px] font-bold text-[#37473b] mb-1">
                       Telefone
                     </label>
@@ -513,7 +549,7 @@ export function NewNoteModal({
                       value={phoneInput}
                       onChange={(e) => setPhoneInput(e.target.value)}
                       placeholder="(27) 99999-9999"
-                      className="w-full h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs"
+                      className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs"
                     />
                   </div>
                 </div>
@@ -592,7 +628,9 @@ export function NewNoteModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

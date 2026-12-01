@@ -13,6 +13,10 @@ import {
   Pencil,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  MODAL_BACKDROP_TRANSITION,
+  SPRING_SHEET,
+} from "@/core/components/motion-primitives";
 import { useCashflowStore } from "@/store/use-cashflow-store";
 import type { ComputedDayRow, DayLineItem } from "@/lib/cashflow-engine";
 import { formatBRL, formatFullDate } from "@/lib/format";
@@ -223,15 +227,15 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.12 }}
+            transition={MODAL_BACKDROP_TRANSITION}
             className="fixed inset-0 bg-black/45 backdrop-blur-[1px]"
             onClick={onClose}
           />
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 24 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 24, scale: 0.98 }}
+            transition={SPRING_SHEET}
             className="relative w-full lg:max-w-md bg-white rounded-t-2xl lg:rounded-xl shadow-2xl border-t lg:border border-[#cfd8d2] overflow-hidden z-10 pb-safe"
             role="dialog"
             aria-modal="true"
@@ -243,13 +247,13 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
             </div>
 
             {/* Header: Date & Day Balance */}
-            <div className="px-4 py-3 border-b border-[#d8e0da] flex items-center justify-between bg-[#eff3f0]">
-              <div className="flex items-center gap-2">
+            <div className="px-4 py-3 border-b border-[#d8e0da] flex items-center justify-between gap-2 bg-[#eff3f0]">
+              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                 <h3 className="text-sm font-bold text-[#141f17]">
                   Dia {formatFullDate(dayRow.date)}
                 </h3>
                 <span
-                  className={`px-2 py-0.5 rounded text-xs font-bold ${dayRow.liquidity.bgClass}`}
+                  className={`px-2 py-0.5 rounded text-xs font-bold shrink-0 ${dayRow.liquidity.bgClass}`}
                 >
                   Saldo: {formatBRL(dayRow.projectedBalance)}
                 </span>
@@ -257,7 +261,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="w-8 h-8 rounded-lg hover:bg-white text-[#4e6153] flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-lg hover:bg-white text-[#4e6153] flex items-center justify-center shrink-0 cursor-pointer"
                 aria-label="Fechar"
               >
                 <X className="w-4 h-4" />
@@ -285,7 +289,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 min-w-0">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -297,7 +301,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                         handleSaveDailyToDb(dayRow, parsedDaily);
                       }
                     }}
-                    className="flex-1 h-10 px-3 rounded-lg border border-[#c5d1c8] bg-white text-right text-base font-bold text-[#141f17] focus:outline-none focus:ring-2 focus:ring-[#2d6a3e]"
+                    className="flex-1 min-w-0 w-full h-10 px-3 rounded-lg border border-[#c5d1c8] bg-white text-right text-base font-bold text-[#141f17] focus:outline-none focus:ring-2 focus:ring-[#2d6a3e]"
                   />
                   <button
                     type="button"
@@ -362,7 +366,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                                     }
                                   }}
                                   placeholder="Valor (R$)"
-                                  className="h-9 px-2.5 rounded-lg border border-[#2d6a3e] bg-white text-right text-sm font-bold"
+                                  className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-[#2d6a3e] bg-white text-right text-sm font-bold"
                                 />
                                 <input
                                   type="text"
@@ -377,7 +381,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                                     }
                                   }}
                                   placeholder="Descrição"
-                                  className="h-9 px-2.5 rounded-lg border border-[#c5d1c8] bg-white text-xs"
+                                  className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-[#c5d1c8] bg-white text-xs"
                                 />
                               </div>
                               <div className="flex items-center justify-end gap-1.5">
@@ -403,7 +407,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-1.5">
                                   <span
-                                    className={`px-1.5 py-0.2 rounded text-[10px] font-bold uppercase ${
+                                    className={`px-1.5 py-0.2 rounded text-[10px] font-bold uppercase shrink-0 ${
                                       isIncome
                                         ? "bg-[#e8f5e9] text-[#1b5e20]"
                                         : "bg-[#ffebee] text-[#9e1c1c]"
@@ -447,6 +451,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                                       }
                                       className="h-8 px-2 rounded-lg border border-[#a5d6a7] bg-[#e8f5e9] text-[#1b5e20] text-xs font-bold flex items-center gap-1 cursor-pointer"
                                       title="Confirmar fixo"
+                                      aria-label="Confirmar fixo"
                                     >
                                       <CheckCircle className="w-3.5 h-3.5" />
                                     </button>
@@ -462,6 +467,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                                       }
                                       className="h-8 px-2 rounded-lg border border-[#ef9a9a] bg-[#ffebee] text-[#9e1c1c] text-xs font-bold flex items-center gap-1 cursor-pointer"
                                       title="Ignorar neste mês"
+                                      aria-label="Ignorar neste mês"
                                     >
                                       <Ban className="w-3.5 h-3.5" />
                                     </button>
@@ -472,10 +478,12 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                                       type="button"
                                       disabled={isBusy}
                                       onClick={() => startEditingItem(item)}
-                                      className="h-8 px-2.5 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                                      className="h-8 px-2 sm:px-2.5 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                                      aria-label="Editar transação"
+                                      title="Editar"
                                     >
                                       <Pencil className="w-3 h-3" />
-                                      <span>Editar</span>
+                                      <span className="hidden sm:inline">Editar</span>
                                     </button>
                                     <button
                                       type="button"
@@ -486,10 +494,12 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                                           item.isInMemory
                                         )
                                       }
-                                      className="h-8 px-2.5 rounded-lg border border-[#ef9a9a] bg-[#ffebee] hover:bg-[#ffcdd2] text-[#9e1c1c] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                                      className="h-8 px-2 sm:px-2.5 rounded-lg border border-[#ef9a9a] bg-[#ffebee] hover:bg-[#ffcdd2] text-[#9e1c1c] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                                      aria-label="Excluir transação"
+                                      title="Excluir"
                                     >
                                       <Trash2 className="w-3 h-3" />
-                                      <span>Excluir</span>
+                                      <span className="hidden sm:inline">Excluir</span>
                                     </button>
                                   </>
                                 )}
@@ -535,7 +545,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] sm:flex sm:items-center gap-1.5">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -548,7 +558,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                         handleAddMovement(dayRow);
                       }
                     }}
-                    className="w-28 h-10 px-2.5 rounded-lg border border-[#c5d1c8] text-right text-sm font-bold text-[#141f17]"
+                    className="w-full sm:w-28 min-w-0 h-10 px-2.5 rounded-lg border border-[#c5d1c8] text-right text-sm font-bold text-[#141f17]"
                   />
                   <input
                     type="text"
@@ -561,7 +571,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                         handleAddMovement(dayRow);
                       }
                     }}
-                    className="flex-1 h-10 px-2.5 rounded-lg border border-[#c5d1c8] text-xs text-[#141f17]"
+                    className="order-3 col-span-2 sm:order-none sm:col-span-1 sm:flex-1 w-full min-w-0 h-10 px-2.5 rounded-lg border border-[#c5d1c8] text-xs text-[#141f17]"
                   />
                   <button
                     type="button"

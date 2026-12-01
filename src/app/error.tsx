@@ -12,7 +12,7 @@ export default function GlobalError({
 }) {
   return (
     <div className="min-h-dvh flex items-center justify-center bg-[#f6f9f7] p-4">
-      <div className="max-w-md w-full bg-white p-6 rounded-xl border border-[#dce4df] shadow-lg text-center space-y-4">
+      <div className="max-w-md w-full bg-white p-6 rounded-xl border border-[#dce4df] shadow-lg text-center space-y-4 overflow-hidden">
         <div className="w-10 h-10 rounded-full bg-[#ffebee] text-[#b71c1c] flex items-center justify-center mx-auto">
           <AlertTriangle className="w-5 h-5" />
         </div>
@@ -20,7 +20,7 @@ export default function GlobalError({
           <h2 className="text-base font-bold text-[#0f1f14]">
             Falha ao sincronizar com o banco Turso
           </h2>
-          <p className="text-xs text-[#5c7063] mt-1">
+          <p className="text-xs text-[#5c7063] mt-1 break-words">
             {error.message || "Não foi possível carregar os lançamentos do fluxo de caixa."}
           </p>
         </div>

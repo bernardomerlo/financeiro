@@ -27,6 +27,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { EASE_FLUID, TabPill } from "@/core/components/motion-primitives";
 import { useCashflowStore } from "@/store/use-cashflow-store";
 import type {
   CashflowSettings,
@@ -465,9 +466,9 @@ export function NotificationsValidator({
     <div className="space-y-2.5">
       {/* Minimalist Top Bar */}
       <div className="bg-white rounded-xl border border-[#cfd8d2] p-2.5 shadow-2xs space-y-2">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           {/* Status Filter Pills */}
-          <div className="flex items-center gap-1 bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8]">
+          <div className="flex items-center gap-1 bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] max-w-full overflow-x-auto no-scrollbar min-w-0">
             {(
               [
                 {
@@ -490,13 +491,19 @@ export function NotificationsValidator({
                   key={tab.id}
                   type="button"
                   onClick={() => setStatusTab(tab.id)}
-                  className={`py-1 px-2.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`relative py-1 px-2.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     active
-                      ? "bg-white text-[#141f17] shadow-2xs"
+                      ? "text-[#141f17]"
                       : "text-[#4e6153] hover:text-[#141f17]"
                   }`}
                 >
-                  {tab.label}
+                  {active && (
+                    <TabPill
+                      layoutId="notif-filter-pill"
+                      className="absolute inset-0 rounded-md bg-white shadow-2xs"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
                 </button>
               );
             })}
@@ -549,71 +556,137 @@ export function NotificationsValidator({
         </div>
 
         {/* Tags Registration & Management Panel */}
-        {showTagsManager && (
-          <div className="pt-2.5 border-t border-[#e4ebe6] space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#141f17] flex items-center gap-1.5">
-                <Tag className="w-3.5 h-3.5 text-[#2d6a3e]" />
-                <span>Cadastrar e Gerenciar Tags</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowTagsManager(false)}
-                className="text-[11px] font-semibold text-[#526657] hover:text-[#141f17] cursor-pointer"
-              >
-                Fechar
-              </button>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleCreateNewTag(newTagInput);
-              }}
-              className="flex items-center gap-1.5"
+        <AnimatePresence initial={false}>
+          {showTagsManager && (
+            <motion.div
+              key="notif-tags-manager"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2, ease: EASE_FLUID }}
+              className="overflow-hidden"
             >
-              <input
-                type="text"
-                value={newTagInput}
-                onChange={(e) => setNewTagInput(e.target.value)}
-                placeholder="Nova tag (ex.: iFood, Mercado, Pet, Farmácia...)"
-                className="flex-1 h-8 px-2.5 rounded-lg border border-[#c5d1c8] bg-white text-xs text-[#141f17]"
-              />
-              <button
-                type="submit"
-                disabled={isSavingTag || !newTagInput.trim()}
-                className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
-              >
-                {isSavingTag ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Plus className="w-3.5 h-3.5" />
-                )}
-                <span>Cadastrar Tag</span>
-              </button>
-            </form>
-
-            <div className="flex flex-wrap gap-1.5 pt-0.5">
-              {availableTags.map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#eff3f0] border border-[#d5ded8] text-[11px] font-semibold text-[#141f17]"
-                >
-                  <span>{tag}</span>
+              <div className="pt-2.5 border-t border-[#e4ebe6] space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#141f17] flex items-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                    <span>Cadastrar e Gerenciar Tags</span>
+                  </span>
                   <button
                     type="button"
-                    disabled={isSavingTag}
-                    onClick={() => handleDeleteTag(tag)}
-                    className="text-[#526657] hover:text-[#9e1c1c] cursor-pointer ml-0.5"
-                    title={`Remover tag ${tag}`}
+                    onClick={() => setShowTagsManager(false)}
+                    className="text-[11px] font-semibold text-[#526657] hover:text-[#141f17] cursor-pointer"
                   >
-                    <X className="w-3 h-3" />
+                    Fechar
                   </button>
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleCreateNewTag(newTagInput);
+                  }}
+                  className="flex items-center gap-1.5 min-w-0"
+                >
+                  <input
+                    type="text"
+                    value={newTagInput}
+                    onChange={(e) => setNewTagInput(e.target.value)}
+                    placeholder="Nova tag (ex.: iFood, Mercado, Pet, Farmácia...)"
+                    className="flex-1 min-w-0 w-full h-8 px-2.5 rounded-lg border border-[#c5d1c8] bg-white text-xs text-[#141f17]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isSavingTag || !newTagInput.trim()}
+                    className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                  >
+                    {isSavingTag ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Plus className="w-3.5 h-3.5" />
+                    )}
+                    <span>Cadastrar Tag</span>
+                  </button>
+                </form>
+
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {availableTags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#eff3f0] border border-[#d5ded8] text-[11px] font-semibold text-[#141f17]"
+                    >
+                      <span>{tag}</span>
+                      <button
+                        type="button"
+                        disabled={isSavingTag}
+                        onClick={() => handleDeleteTag(tag)}
+                        className="text-[#526657] hover:text-[#9e1c1c] cursor-pointer ml-0.5"
+                        title={`Remover tag ${tag}`}
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* MacroDroid JSON Helper Panel */}
+        <AnimatePresence initial={false}>
+          {showMacroDroidHelper && (
+            <motion.div
+              key="notif-macrodroid-helper"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2, ease: EASE_FLUID }}
+              className="overflow-hidden"
+            >
+              <div className="pt-2.5 border-t border-[#e4ebe6] space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[#141f17] flex items-center gap-1.5">
+                    {hasUnexpandedMacroDroidPayload ? (
+                      <AlertTriangle className="w-3.5 h-3.5 text-[#d97706]" />
+                    ) : (
+                      <Smartphone className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                    )}
+                    <span>Payload JSON Recomendado para MacroDroid</span>
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard.writeText(MACRODROID_FIXED_JSON);
+                        toast.success("JSON do MacroDroid copiado.");
+                      }}
+                      className="h-7 px-2 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Copy className="w-3 h-3" />
+                      <span>Copiar JSON</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowMacroDroidHelper(false)}
+                      className="text-[11px] font-semibold text-[#526657] hover:text-[#141f17] cursor-pointer"
+                    >
+                      Fechar
+                    </button>
+                  </div>
+                </div>
+                {hasUnexpandedMacroDroidPayload && (
+                  <p className="text-[11px] text-[#7c5800] bg-[#fff3cd] border border-[#ffe69c] rounded-lg px-2.5 py-1.5 font-medium">
+                    Detectamos notificações com <code className="font-mono">{"{not_text}"}</code> não expandido. Use <code className="font-mono">{"{notification}"}</code> conforme abaixo.
+                  </p>
+                )}
+                <pre className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#d5ded8] text-[11px] font-mono text-[#141f17] overflow-x-auto">
+                  {MACRODROID_FIXED_JSON}
+                </pre>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Approve All + Default Destination Row (only when there are pending notifications) */}
         {statusTab === "pending" && pendingNotifications.length > 0 && (
@@ -867,56 +940,55 @@ function SwipeableNotificationCard({
         }`}
       >
         {/* Row 1: App Badge + 1-Tap Quick Switch (+Diário | Saída) + Editable Amount */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="px-2 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] text-[10px] font-bold text-[#141f17] uppercase shrink-0">
-              {notification.appName || notification.appPackage || "App"}
-            </span>
-            {isPending && (
-              <div
-                onPointerDown={(e) => e.stopPropagation()}
-                className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8]"
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="px-2 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] text-[10px] font-bold text-[#141f17] uppercase max-w-[130px] truncate shrink-0">
+            {notification.appName || notification.appPackage || "App"}
+          </span>
+
+          {isPending && (
+            <div
+              onPointerDown={(e) => e.stopPropagation()}
+              className="order-3 w-full grid grid-cols-3 sm:order-none sm:w-auto sm:flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8]"
+            >
+              <button
+                type="button"
+                onClick={() => onUpdateDraft({ targetMode: "daily_add" })}
+                className={`px-2 py-0.5 rounded text-[11px] font-bold text-center cursor-pointer ${
+                  draft.targetMode === "daily_add"
+                    ? "bg-[#2d6a3e] text-white"
+                    : "text-[#4e6153]"
+                }`}
               >
-                <button
-                  type="button"
-                  onClick={() => onUpdateDraft({ targetMode: "daily_add" })}
-                  className={`px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer ${
-                    draft.targetMode === "daily_add"
-                      ? "bg-[#2d6a3e] text-white"
-                      : "text-[#4e6153]"
-                  }`}
-                >
-                  + Diário
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onUpdateDraft({ targetMode: "expense_fixed" })}
-                  className={`px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer ${
-                    draft.targetMode === "expense_fixed"
-                      ? "bg-[#2d6a3e] text-white"
-                      : "text-[#4e6153]"
-                  }`}
-                >
-                  Saída
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onUpdateDraft({ targetMode: "income" })}
-                  className={`px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer ${
-                    draft.targetMode === "income"
-                      ? "bg-[#2d6a3e] text-white"
-                      : "text-[#4e6153]"
-                  }`}
-                >
-                  Entrada
-                </button>
-              </div>
-            )}
-          </div>
+                + Diário
+              </button>
+              <button
+                type="button"
+                onClick={() => onUpdateDraft({ targetMode: "expense_fixed" })}
+                className={`px-2 py-0.5 rounded text-[11px] font-bold text-center cursor-pointer ${
+                  draft.targetMode === "expense_fixed"
+                    ? "bg-[#2d6a3e] text-white"
+                    : "text-[#4e6153]"
+                }`}
+              >
+                Saída
+              </button>
+              <button
+                type="button"
+                onClick={() => onUpdateDraft({ targetMode: "income" })}
+                className={`px-2 py-0.5 rounded text-[11px] font-bold text-center cursor-pointer ${
+                  draft.targetMode === "income"
+                    ? "bg-[#2d6a3e] text-white"
+                    : "text-[#4e6153]"
+                }`}
+              >
+                Entrada
+              </button>
+            </div>
+          )}
 
           <div
             onPointerDown={(e) => e.stopPropagation()}
-            className="flex items-center gap-1.5 shrink-0"
+            className="ml-auto flex items-center gap-1.5 shrink-0"
           >
             <span
               className={`text-sm font-bold tabular-nums ${
@@ -961,9 +1033,9 @@ function SwipeableNotificationCard({
               {impactSummary}
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1 min-w-0">
               {isCreatingInlineTag ? (
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 min-w-0">
                   <input
                     type="text"
                     autoFocus
@@ -982,7 +1054,7 @@ function SwipeableNotificationCard({
                       }
                     }}
                     placeholder="Nova tag..."
-                    className="h-7 w-28 px-2 rounded-md border border-[#2d6a3e] bg-white text-[11px] text-[#141f17]"
+                    className="h-7 w-28 min-w-0 px-2 rounded-md border border-[#2d6a3e] bg-white text-[11px] text-[#141f17]"
                   />
                   <button
                     type="button"
@@ -994,14 +1066,14 @@ function SwipeableNotificationCard({
                         setIsCreatingInlineTag(false);
                       })
                     }
-                    className="h-7 px-2 rounded-md bg-[#2d6a3e] text-white text-[11px] font-bold cursor-pointer"
+                    className="h-7 px-2 rounded-md bg-[#2d6a3e] text-white text-[11px] font-bold shrink-0 cursor-pointer"
                   >
                     OK
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsCreatingInlineTag(false)}
-                    className="h-7 px-1.5 rounded-md border border-[#cfd8d2] text-[11px] text-[#526657] cursor-pointer"
+                    className="h-7 px-1.5 rounded-md border border-[#cfd8d2] text-[11px] text-[#526657] shrink-0 cursor-pointer"
                   >
                     ✕
                   </button>
@@ -1013,7 +1085,7 @@ function SwipeableNotificationCard({
                     onChange={(e) =>
                       onUpdateDraft({ category: e.target.value })
                     }
-                    className="h-7 px-2 rounded-md border border-[#cfd8d2] bg-[#f8faf8] text-[11px] font-semibold text-[#141f17]"
+                    className="h-7 max-w-[170px] min-w-0 px-2 rounded-md border border-[#cfd8d2] bg-[#f8faf8] text-[11px] font-semibold text-[#141f17]"
                   >
                     <option value="">Sem tag</option>
                     {availableTags.map((tag) => (
@@ -1025,7 +1097,7 @@ function SwipeableNotificationCard({
                   <button
                     type="button"
                     onClick={() => setIsCreatingInlineTag(true)}
-                    className="h-7 px-2 rounded-md border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[11px] font-bold text-[#2d6a3e] flex items-center gap-0.5 cursor-pointer"
+                    className="h-7 px-2 rounded-md border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[11px] font-bold text-[#2d6a3e] flex items-center gap-0.5 shrink-0 cursor-pointer"
                     title="Cadastrar nova tag"
                   >
                     <Plus className="w-3 h-3" />
@@ -1078,18 +1150,18 @@ function SwipeableNotificationCard({
                 value={draft.amountStr}
                 onChange={(e) => onUpdateDraft({ amountStr: e.target.value })}
                 placeholder="Valor (R$)"
-                className="h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-right text-xs font-bold text-[#141f17]"
+                className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-right text-xs font-bold text-[#141f17]"
               />
               <input
                 type="date"
                 value={draft.date}
                 onChange={(e) => onUpdateDraft({ date: e.target.value })}
-                className="h-9 px-2 rounded-lg border border-[#c5d1c8] text-xs font-semibold text-[#141f17]"
+                className="w-full min-w-0 h-9 px-2 rounded-lg border border-[#c5d1c8] text-xs font-semibold text-[#141f17]"
               />
               <select
                 value={draft.category}
                 onChange={(e) => onUpdateDraft({ category: e.target.value })}
-                className="h-9 px-2 rounded-lg border border-[#c5d1c8] bg-white text-xs text-[#141f17]"
+                className="col-span-2 sm:col-span-1 w-full min-w-0 h-9 px-2 rounded-lg border border-[#c5d1c8] bg-white text-xs text-[#141f17]"
               >
                 <option value="">Tag / Categoria</option>
                 {availableTags.map((tag) => (
@@ -1098,7 +1170,7 @@ function SwipeableNotificationCard({
                   </option>
                 ))}
               </select>
-              <div className="flex items-center gap-1">
+              <div className="col-span-2 sm:col-span-1 flex items-center gap-1 min-w-0">
                 <input
                   type="text"
                   value={draft.description}
@@ -1106,7 +1178,7 @@ function SwipeableNotificationCard({
                     onUpdateDraft({ description: e.target.value })
                   }
                   placeholder="Descrição"
-                  className="flex-1 h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-xs text-[#141f17]"
+                  className="flex-1 w-full min-w-0 h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-xs text-[#141f17]"
                 />
                 {draft.targetMode === "expense_fixed" && (
                   <button
@@ -1169,7 +1241,7 @@ function SwipeableNotificationCard({
         ) : (
           <div
             onPointerDown={(e) => e.stopPropagation()}
-            className="flex items-center justify-between mt-2 pt-2 border-t border-[#e4ebe6] text-xs"
+            className="flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-[#e4ebe6] text-xs"
           >
             <span
               className={`px-2 py-0.5 rounded font-bold text-[11px] ${

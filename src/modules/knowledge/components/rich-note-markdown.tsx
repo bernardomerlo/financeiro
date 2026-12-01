@@ -31,7 +31,7 @@ function renderInlineRichText(text: string): React.ReactNode[] {
       return (
         <span
           key={idx}
-          className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] text-[11px] text-[#526657]"
+          className="inline-flex items-center max-w-full break-words px-1.5 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] text-[11px] text-[#526657]"
         >
           {inner}
         </span>
@@ -53,7 +53,7 @@ function renderInlineRichText(text: string): React.ReactNode[] {
           key={idx}
           href={href}
           spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] inline"
-          className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-semibold hover:underline"
+          className="inline-flex items-center gap-1 max-w-full break-words px-1.5 py-0.2 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-semibold hover:underline"
         >
           <span>{label}</span>
         </NavLink>
@@ -71,7 +71,7 @@ function renderInlineRichText(text: string): React.ReactNode[] {
               key={idx}
               href={href}
               spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] inline"
-              className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-semibold hover:underline"
+              className="inline-flex items-center gap-1 max-w-full break-words px-1.5 py-0.2 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-semibold hover:underline"
             >
               <span>{label}</span>
             </NavLink>
@@ -119,7 +119,7 @@ function renderInlineRichText(text: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="px-1 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] font-mono text-[11.5px] text-[#141f17]"
+          className="px-1 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] font-mono text-[11.5px] text-[#141f17] break-all"
         >
           {part.slice(1, -1)}
         </code>
@@ -313,7 +313,11 @@ export function RichNoteMarkdown({
           <img
             src={imgMatch[2]}
             alt={alt}
-            style={explicitW ? { maxWidth: `${explicitW}px` } : undefined}
+            style={
+              explicitW
+                ? { width: `${explicitW}px`, maxWidth: "100%" }
+                : undefined
+            }
             className="max-w-full rounded-xl border border-[#cfd8d2] bg-white shadow-2xs"
             loading="lazy"
           />
@@ -336,7 +340,7 @@ export function RichNoteMarkdown({
       blocks.push(
         <div
           key={`qt_${i}`}
-          className={`my-2 p-3 rounded-xl border-l-4 text-xs sm:text-sm space-y-1 ${
+          className={`my-2 p-3 rounded-xl border-l-4 text-xs sm:text-sm space-y-1 min-w-0 break-words ${
             isWarning
               ? "bg-[#fff3cd]/60 border-[#d97706] text-[#5c4300]"
               : "bg-[#e8f5e9]/60 border-[#2d6a3e] text-[#141f17]"
@@ -348,7 +352,9 @@ export function RichNoteMarkdown({
             </div>
           )}
           {bodyLines.map((ql, idx) => (
-            <p key={idx}>{renderInlineRichText(ql)}</p>
+            <p key={idx} className="min-w-0 break-words">
+              {renderInlineRichText(ql)}
+            </p>
           ))}
         </div>
       );
@@ -361,7 +367,7 @@ export function RichNoteMarkdown({
       blocks.push(
         <div
           key={`h_${i}`}
-          className={`font-extrabold text-[#141f17] pt-2 ${
+          className={`font-extrabold text-[#141f17] pt-2 min-w-0 break-words ${
             lvl === 1 ? "text-lg" : lvl === 2 ? "text-base" : "text-sm"
           }`}
         >
@@ -380,7 +386,7 @@ export function RichNoteMarkdown({
         <div
           key={`tsk_${i}`}
           style={{ paddingLeft: `${indent}px` }}
-          className="flex items-start gap-2 text-xs sm:text-sm py-0.5"
+          className="flex items-start gap-2 text-xs sm:text-sm py-0.5 min-w-0"
         >
           <button
             type="button"
@@ -398,7 +404,11 @@ export function RichNoteMarkdown({
           >
             {done ? "✓" : ""}
           </button>
-          <span className={done ? "line-through text-[#526657]" : "text-[#141f17]"}>
+          <span
+            className={`min-w-0 flex-1 break-words ${
+              done ? "line-through text-[#526657]" : "text-[#141f17]"
+            }`}
+          >
             {renderInlineRichText(taskMatch[3])}
           </span>
         </div>
@@ -413,10 +423,10 @@ export function RichNoteMarkdown({
         <div
           key={`bl_${i}`}
           style={{ paddingLeft: `${indent}px` }}
-          className="flex items-start gap-2 text-xs sm:text-sm"
+          className="flex items-start gap-2 text-xs sm:text-sm min-w-0"
         >
-          <span className="text-[#2d6a3e] font-bold mt-0.5">•</span>
-          <span className="flex-1 text-[#141f17]">
+          <span className="text-[#2d6a3e] font-bold mt-0.5 shrink-0">•</span>
+          <span className="flex-1 min-w-0 break-words text-[#141f17]">
             {renderInlineRichText(bulletMatch[2])}
           </span>
         </div>
@@ -425,11 +435,14 @@ export function RichNoteMarkdown({
     }
 
     blocks.push(
-      <p key={`p_${i}`} className="text-xs sm:text-sm text-[#141f17] leading-relaxed">
+      <p
+        key={`p_${i}`}
+        className="text-xs sm:text-sm text-[#141f17] leading-relaxed min-w-0 break-words"
+      >
         {renderInlineRichText(line)}
       </p>
     );
   }
 
-  return <div className="space-y-1">{blocks}</div>;
+  return <div className="space-y-1 min-w-0 break-words">{blocks}</div>;
 }

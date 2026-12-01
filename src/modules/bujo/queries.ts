@@ -124,8 +124,14 @@ export async function getBujoDayViewData(
   const dayTasks = nestedAll.filter(
     (t) => t.date === date && t.source === "daily"
   );
+  // Only roll over top-level tasks (`parentId === null`) so orphan subtasks
+  // whose parent was already completed/cancelled are never promoted on their own.
   const rolledOverTasks = nestedAll.filter(
-    (t) => t.date != null && t.date < date && t.status === "todo"
+    (t) =>
+      t.date != null &&
+      t.date < date &&
+      t.status === "todo" &&
+      t.parentId === null
   );
 
   const outgoingLinks = linkRows
@@ -145,16 +151,55 @@ export async function getBujoDayViewData(
         .map((l) => l.sourceId)
     )
   );
+  const backlinkTaskIds = Array.from(
+    new Set(
+      linkRows
+        .filter((l) => l.targetSlug === date && l.sourceType === "bujo_task")
+        .map((l) => l.sourceId)
+    )
+  );
+
   const backlinkNoteMap = new Map<string, { slug: string; title: string }>();
-  if (backlinkNoteIds.length > 0) {
-    const matchedNotes = await db
-      .select({ id: notes.id, slug: notes.slug, title: notes.title })
-      .from(notes)
-      .where(inArray(notes.id, backlinkNoteIds));
-    for (const mn of matchedNotes) {
-      backlinkNoteMap.set(mn.id, { slug: mn.slug, title: mn.title });
-    }
-  }
+  const backlinkTaskMap = new Map<
+    string,
+    { date: string | null; year: number; title: string; source: string }
+  >();
+
+  await Promise.all([
+    backlinkNoteIds.length > 0
+      ? db
+          .select({ id: notes.id, slug: notes.slug, title: notes.title })
+          .from(notes)
+          .where(inArray(notes.id, backlinkNoteIds))
+          .then((matchedNotes) => {
+            for (const mn of matchedNotes) {
+              backlinkNoteMap.set(mn.id, { slug: mn.slug, title: mn.title });
+            }
+          })
+      : Promise.resolve(),
+    backlinkTaskIds.length > 0
+      ? db
+          .select({
+            id: bujoTasks.id,
+            date: bujoTasks.date,
+            year: bujoTasks.year,
+            title: bujoTasks.title,
+            source: bujoTasks.source,
+          })
+          .from(bujoTasks)
+          .where(inArray(bujoTasks.id, backlinkTaskIds))
+          .then((matchedTasks) => {
+            for (const mt of matchedTasks) {
+              backlinkTaskMap.set(mt.id, {
+                date: mt.date,
+                year: mt.year,
+                title: mt.title,
+                source: mt.source,
+              });
+            }
+          })
+      : Promise.resolve(),
+  ]);
 
   const backlinks = linkRows
     .filter(
@@ -173,6 +218,33 @@ export async function getBujoDayViewData(
           targetSlug: l.targetSlug,
           href: ref ? `/notas/${ref.slug}` : "/notas",
           label: ref ? `Nota: ${ref.title}` : "Nota conectada",
+        };
+      }
+      if (l.sourceType === "bujo_task") {
+        const taskRef = backlinkTaskMap.get(l.sourceId);
+        const taskHref = taskRef?.date
+          ? `/bujo/${taskRef.date}`
+          : taskRef?.source === "goal" || taskRef?.source === "annual_log"
+            ? `/bujo/anual/${taskRef.year}`
+            : "/bujo";
+        const shortTitle = taskRef
+          ? taskRef.title.length > 48
+            ? `${taskRef.title.slice(0, 47)}…`
+            : taskRef.title
+          : null;
+        const taskLabel = taskRef
+          ? taskRef.date
+            ? `Tarefa (${taskRef.date}): ${shortTitle}`
+            : `Tarefa: ${shortTitle}`
+          : "Tarefa vinculada";
+        return {
+          id: l.id,
+          sourceType: l.sourceType,
+          sourceId: l.sourceId,
+          targetRaw: l.targetRaw,
+          targetSlug: l.targetSlug,
+          href: taskHref,
+          label: taskLabel,
         };
       }
       return {

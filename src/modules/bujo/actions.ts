@@ -308,6 +308,22 @@ export async function migrateBujoTaskToDateAction(input: {
   const targetYear = Number(input.targetDate.slice(0, 4));
   const targetMonth = Number(input.targetDate.slice(5, 7));
 
+  const existing = await client.execute({
+    sql: `SELECT DISTINCT date FROM bujo_tasks WHERE id = ? OR parent_id = ?`,
+    args: [input.id, input.id],
+  });
+
+  if (existing.rows.length === 0) {
+    throw new Error("Tarefa não encontrada para migração.");
+  }
+
+  const originDates = new Set<string>();
+  for (const row of existing.rows) {
+    if (row.date) {
+      originDates.add(String(row.date));
+    }
+  }
+
   const res = await client.execute({
     sql: `UPDATE bujo_tasks
           SET date = ?, year = ?, month = ?, updated_at = ?
@@ -328,6 +344,20 @@ export async function migrateBujoTaskToDateAction(input: {
   }
 
   revalidateBujoRoutes(input.targetDate);
+  const targetYm = input.targetDate.slice(0, 7);
+  const targetYearStr = input.targetDate.slice(0, 4);
+  for (const originDate of originDates) {
+    if (originDate === input.targetDate) continue;
+    revalidatePath(`/bujo/${originDate}`);
+    const originYm = originDate.slice(0, 7);
+    if (originYm !== targetYm) {
+      revalidatePath(`/bujo/mes/${originYm}`);
+    }
+    const originYearStr = originDate.slice(0, 4);
+    if (originYearStr !== targetYearStr) {
+      revalidatePath(`/bujo/anual/${originYearStr}`);
+    }
+  }
   return { ok: true };
 }
 

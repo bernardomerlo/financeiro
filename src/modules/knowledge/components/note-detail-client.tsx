@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -28,6 +29,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { NavLink } from "@/core/components/nav-link";
+import { EASE_FLUID, SPRING_SNAPPY } from "@/core/components/motion-primitives";
 import { startNavProgress, stopNavProgress } from "@/core/lib/nav-progress-bus";
 import { useSerializedMutationQueue } from "@/modules/bujo/use-mutation-queue";
 import {
@@ -82,14 +84,14 @@ function EntityRefChips({
             <NavLink
               key={`${ref.slug}-${idx}`}
               href={`/notas/${ref.slug}`}
-              className="px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[11px] font-bold text-[#1b5e20] hover:bg-[#d8eedb]"
+              className="px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[11px] font-bold text-[#1b5e20] hover:bg-[#d8eedb] max-w-full truncate"
             >
-              <span>{ref.label}</span>
+              <span className="truncate">{ref.label}</span>
             </NavLink>
           ) : (
             <span
               key={`${ref.label}-${idx}`}
-              className="px-2 py-0.5 rounded-full bg-[#f4f6f4] border border-[#cfd8d2] text-[11px] font-semibold text-[#37473b]"
+              className="px-2 py-0.5 rounded-full bg-[#f4f6f4] border border-[#cfd8d2] text-[11px] font-semibold text-[#37473b] max-w-full truncate"
             >
               {ref.label}
             </span>
@@ -110,7 +112,7 @@ function EnvironmentLinkRow({
   if (!value) return null;
   const isUrl = /^https?:\/\//i.test(value.trim());
   return (
-    <div className="flex items-start justify-between gap-2 text-xs py-1 border-b border-[#eff3f0] last:border-b-0">
+    <div className="flex items-start justify-between gap-2 text-xs py-1 border-b border-[#eff3f0] last:border-b-0 min-w-0">
       <span className="text-[11px] font-bold text-[#526657] shrink-0">
         {label}
       </span>
@@ -119,13 +121,13 @@ function EnvironmentLinkRow({
           href={value.trim()}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[#2d6a3e] font-bold hover:underline inline-flex items-center gap-1 break-all text-right"
+          className="text-[#2d6a3e] font-bold hover:underline inline-flex items-center gap-1 break-all text-right min-w-0"
         >
           <span className="line-clamp-1">{value.trim()}</span>
           <ExternalLink className="w-3 h-3 shrink-0" />
         </a>
       ) : (
-        <span className="text-[#141f17] font-semibold break-all text-right">
+        <span className="text-[#141f17] font-semibold break-all text-right min-w-0">
           {value}
         </span>
       )}
@@ -507,7 +509,7 @@ export function NoteDetailClient({
                 <span className="text-[#9fb0a3]">/</span>
                 <NavLink
                   href={`/notas?folder=${encodeURIComponent(subPath)}`}
-                  className="text-xs font-semibold text-[#526657] hover:text-[#2d6a3e] hover:underline"
+                  className="text-xs font-semibold text-[#526657] hover:text-[#2d6a3e] hover:underline max-w-[160px] truncate inline-block align-bottom"
                 >
                   <span>{seg}</span>
                 </NavLink>
@@ -516,9 +518,9 @@ export function NoteDetailClient({
           })}
         </div>
 
-        <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+        <div className="flex items-center gap-2 min-w-0 w-full sm:w-auto sm:flex-initial justify-end">
           {/* Quick Jump Search */}
-          <div className="relative w-full sm:w-64">
+          <div className="relative min-w-0 flex-1 sm:flex-initial w-full sm:w-64">
             <Search className="w-3.5 h-3.5 text-[#526657] absolute left-2.5 top-2" />
             <input
               type="text"
@@ -556,30 +558,39 @@ export function NoteDetailClient({
               </button>
             )}
 
-            {jumpOpen && jumpQuery.trim() && (
-              <div className="absolute right-0 mt-1 w-80 max-w-[90vw] bg-white rounded-xl border border-[#cfd8d2] shadow-xl p-1.5 z-40 space-y-0.5">
-                {jumpSuggestions.length > 0 ? (
-                  jumpSuggestions.map((item) => (
-                    <NavLink
-                      key={item.id}
-                      href={`/notas/${item.slug}`}
-                      className="w-full px-2.5 py-1.5 rounded-lg hover:bg-[#f4f6f4] flex items-center justify-between gap-2 text-xs"
-                    >
-                      <span className="font-bold text-[#141f17] truncate">
-                        {item.title}
-                      </span>
-                      <span className="text-[10px] font-semibold text-[#526657] shrink-0">
-                        {item.category}
-                      </span>
-                    </NavLink>
-                  ))
-                ) : (
-                  <div className="px-2.5 py-2 text-[11px] text-[#526657]">
-                    Enter busca FTS5 por “{jumpQuery}”
-                  </div>
-                )}
-              </div>
-            )}
+            <AnimatePresence>
+              {jumpOpen && jumpQuery.trim() && (
+                <motion.div
+                  key="note-quick-jump-dropdown"
+                  initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                  transition={{ duration: 0.14, ease: EASE_FLUID }}
+                  className="absolute left-0 sm:left-auto sm:right-0 mt-1 w-full sm:w-80 max-w-[calc(100vw-24px)] bg-white rounded-xl border border-[#cfd8d2] shadow-xl p-1.5 z-40 space-y-0.5"
+                >
+                  {jumpSuggestions.length > 0 ? (
+                    jumpSuggestions.map((item) => (
+                      <NavLink
+                        key={item.id}
+                        href={`/notas/${item.slug}`}
+                        className="w-full px-2.5 py-1.5 rounded-lg hover:bg-[#f4f6f4] flex items-center justify-between gap-2 text-xs"
+                      >
+                        <span className="font-bold text-[#141f17] truncate">
+                          {item.title}
+                        </span>
+                        <span className="text-[10px] font-semibold text-[#526657] shrink-0">
+                          {item.category}
+                        </span>
+                      </NavLink>
+                    ))
+                  ) : (
+                    <div className="px-2.5 py-2 text-[11px] text-[#526657]">
+                      Enter busca FTS5 por “{jumpQuery}”
+                    </div>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           <NavLink
@@ -658,10 +669,12 @@ export function NoteDetailClient({
                   </button>
                 )}
 
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.92 }}
+                  transition={SPRING_SNAPPY}
                   onClick={handleTogglePin}
-                  className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer ${
+                  className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors ${
                     isPinned
                       ? "bg-amber-50 border-amber-200 text-amber-800"
                       : "bg-white border-[#cfd8d2] text-[#526657] hover:bg-[#f4f6f4]"
@@ -671,12 +684,12 @@ export function NoteDetailClient({
                   <span className="hidden sm:inline">
                     {isPinned ? "Fixada" : "Fixar"}
                   </span>
-                </button>
+                </motion.button>
 
                 <button
                   type="button"
                   onClick={() => setEditingProps((v) => !v)}
-                  className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer ${
+                  className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors ${
                     editingProps
                       ? "bg-[#e8f5e9] border-[#a5d6a7] text-[#1b5e20]"
                       : "bg-white border-[#cfd8d2] text-[#526657] hover:bg-[#f4f6f4]"
@@ -686,34 +699,50 @@ export function NoteDetailClient({
                   <span className="hidden sm:inline">Propriedades</span>
                 </button>
 
-                {confirmDelete ? (
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      disabled={deleting}
-                      onClick={handleDeleteNote}
-                      className="h-8 px-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+                <AnimatePresence mode="wait">
+                  {confirmDelete ? (
+                    <motion.div
+                      key="confirm-delete-bar"
+                      initial={{ opacity: 0, scale: 0.94 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.94 }}
+                      transition={{ duration: 0.14, ease: EASE_FLUID }}
+                      className="flex items-center gap-1"
                     >
-                      {deleting ? "Excluindo..." : "Confirmar"}
-                    </button>
-                    <button
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.95 }}
+                        disabled={deleting}
+                        onClick={handleDeleteNote}
+                        className="h-8 px-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+                      >
+                        {deleting ? "Excluindo..." : "Confirmar"}
+                      </motion.button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDelete(false)}
+                        className="h-8 px-2 rounded-lg border border-[#cfd8d2] text-xs font-bold text-[#526657] cursor-pointer"
+                      >
+                        Cancelar
+                      </button>
+                    </motion.div>
+                  ) : (
+                    <motion.button
+                      key="delete-trigger-btn"
                       type="button"
-                      onClick={() => setConfirmDelete(false)}
-                      className="h-8 px-2 rounded-lg border border-[#cfd8d2] text-xs font-bold text-[#526657] cursor-pointer"
+                      initial={{ opacity: 0, scale: 0.94 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.94 }}
+                      transition={{ duration: 0.14, ease: EASE_FLUID }}
+                      whileTap={{ scale: 0.9 }}
+                      onClick={() => setConfirmDelete(true)}
+                      title="Excluir nota"
+                      className="h-8 w-8 rounded-lg border border-[#cfd8d2] text-[#526657] hover:text-red-600 hover:border-red-300 flex items-center justify-center cursor-pointer"
                     >
-                      Cancelar
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmDelete(true)}
-                    title="Excluir nota"
-                    className="h-8 w-8 rounded-lg border border-[#cfd8d2] text-[#526657] hover:text-red-600 hover:border-red-300 flex items-center justify-center cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                )}
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </motion.button>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
 
@@ -738,7 +767,7 @@ export function NoteDetailClient({
               <h1
                 onClick={() => setEditingTitle(true)}
                 title="Clique para editar o título"
-                className="text-xl sm:text-2xl font-extrabold text-[#141f17] tracking-tight cursor-text hover:text-[#2d6a3e] transition-colors"
+                className="text-xl sm:text-2xl font-extrabold text-[#141f17] tracking-tight cursor-text hover:text-[#2d6a3e] transition-colors break-words"
               >
                 {title}
               </h1>
@@ -757,9 +786,11 @@ export function NoteDetailClient({
                     {TICKET_STAGE_ORDER.map((stageId) => {
                       const active = ticketTimeline.stage === stageId;
                       return (
-                        <button
+                        <motion.button
                           key={stageId}
                           type="button"
+                          whileTap={active ? undefined : { scale: 0.94 }}
+                          transition={SPRING_SNAPPY}
                           disabled={transitioningTicket || active}
                           onClick={() => void handleTicketStageClick(stageId)}
                           className={`h-7 px-3 rounded-lg text-xs font-bold border transition-all ${
@@ -774,7 +805,7 @@ export function NoteDetailClient({
                           }
                         >
                           {TICKET_STAGES[stageId].shortLabel}
-                        </button>
+                        </motion.button>
                       );
                     })}
                   </div>
@@ -850,11 +881,18 @@ export function NoteDetailClient({
               </div>
             </div>
 
-            {editingProps && (
-              <form
-                onSubmit={handleSaveMetadata}
-                className="pt-3 border-t border-[#e5ebe7] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"
-              >
+            <AnimatePresence initial={false}>
+              {editingProps && (
+                <motion.form
+                  key="note-editing-props-panel"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.2, ease: EASE_FLUID }}
+                  onSubmit={handleSaveMetadata}
+                  className="overflow-hidden"
+                >
+                  <div className="pt-3 border-t border-[#e5ebe7] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 <div>
                   <label className="block text-[10px] font-bold text-[#526657] mb-1">
                     Área Base
@@ -928,7 +966,7 @@ export function NoteDetailClient({
                         ))}
                       </select>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[10px] font-bold text-[#526657] mb-1">
                         Início
                       </label>
@@ -941,10 +979,10 @@ export function NoteDetailClient({
                             start: e.target.value || null,
                           }))
                         }
-                        className="w-full h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
+                        className="w-full min-w-0 h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="block text-[10px] font-bold text-[#526657] mb-1">
                         Conclusão
                       </label>
@@ -957,7 +995,7 @@ export function NoteDetailClient({
                             end: e.target.value || null,
                           }))
                         }
-                        className="w-full h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
+                        className="w-full min-w-0 h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
                       />
                     </div>
                     <div>
@@ -1132,12 +1170,14 @@ export function NoteDetailClient({
                     <span>Salvar Propriedades</span>
                   </button>
                 </div>
-              </form>
-            )}
+                  </div>
+                </motion.form>
+              )}
+            </AnimatePresence>
           </section>
 
           {/* Direct Editor / Kanban / Canvas Surface */}
-          <section className="bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-5 shadow-2xs">
+          <section className="bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-5 shadow-2xs min-w-0">
             {noteType === "canvas" ? (
               <CanvasViewer rawJson={contentMarkdown} />
             ) : noteType === "kanban" && !kanbanRawMode ? (
@@ -1166,8 +1206,8 @@ export function NoteDetailClient({
         <aside
           className={
             !isWideBoard
-              ? "xl:col-span-4 space-y-3 xl:sticky xl:top-3"
-              : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"
+              ? "xl:col-span-4 space-y-3 xl:sticky xl:top-3 min-w-0"
+              : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 min-w-0"
           }
         >
           {/* Obsidian Local Graph */}
@@ -1204,11 +1244,11 @@ export function NoteDetailClient({
                     {(properties.email ?? []).map((mail) => (
                       <div
                         key={mail}
-                        className="flex items-center justify-between gap-2"
+                        className="flex items-center justify-between gap-2 min-w-0"
                       >
                         <a
                           href={`mailto:${mail}`}
-                          className="inline-flex items-center gap-1.5 text-[#2d6a3e] font-semibold hover:underline truncate"
+                          className="inline-flex items-center gap-1.5 text-[#2d6a3e] font-semibold hover:underline truncate min-w-0"
                         >
                           <Mail className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">{mail}</span>
@@ -1216,7 +1256,7 @@ export function NoteDetailClient({
                         <button
                           type="button"
                           onClick={() => handleCopy(mail, mail)}
-                          className="p-1 rounded hover:bg-[#eff3f0] text-[#526657] cursor-pointer"
+                          className="p-1 rounded hover:bg-[#eff3f0] text-[#526657] shrink-0 cursor-pointer"
                         >
                           {copiedKey === mail ? (
                             <Check className="w-3 h-3 text-[#2d6a3e]" />
@@ -1229,19 +1269,19 @@ export function NoteDetailClient({
                     {(properties.phone ?? []).map((tel) => (
                       <div
                         key={tel}
-                        className="flex items-center justify-between gap-2"
+                        className="flex items-center justify-between gap-2 min-w-0"
                       >
                         <a
                           href={`tel:${tel}`}
-                          className="inline-flex items-center gap-1.5 text-[#141f17] font-semibold hover:underline"
+                          className="inline-flex items-center gap-1.5 text-[#141f17] font-semibold hover:underline min-w-0"
                         >
-                          <Phone className="w-3.5 h-3.5 text-[#2d6a3e]" />
-                          <span>{tel}</span>
+                          <Phone className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+                          <span className="break-all">{tel}</span>
                         </a>
                         <button
                           type="button"
                           onClick={() => handleCopy(tel, tel)}
-                          className="p-1 rounded hover:bg-[#eff3f0] text-[#526657] cursor-pointer"
+                          className="p-1 rounded hover:bg-[#eff3f0] text-[#526657] shrink-0 cursor-pointer"
                         >
                           {copiedKey === tel ? (
                             <Check className="w-3 h-3 text-[#2d6a3e]" />
@@ -1278,7 +1318,7 @@ export function NoteDetailClient({
 
               {noteType === "ticket" && (
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-extrabold text-[#141f17]">
                       Detalhes do Chamado
                     </span>
@@ -1373,9 +1413,9 @@ export function NoteDetailClient({
                   <NavLink
                     key={item.id}
                     href={item.href}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f8faf8] border border-[#cfd8d2] hover:border-[#2d6a3e] text-xs font-semibold text-[#141f17]"
+                    className="inline-flex items-center gap-1 max-w-full px-2.5 py-1 rounded-full bg-[#f8faf8] border border-[#cfd8d2] hover:border-[#2d6a3e] text-xs font-semibold text-[#141f17]"
                   >
-                    <span>{item.title}</span>
+                    <span className="truncate">{item.title}</span>
                   </NavLink>
                 ))}
               </div>
@@ -1393,9 +1433,9 @@ export function NoteDetailClient({
                   <NavLink
                     key={item.id}
                     href={item.href}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] hover:bg-[#d8eedb] text-xs font-bold text-[#1b5e20]"
+                    className="inline-flex items-center gap-1 max-w-full px-2.5 py-1 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] hover:bg-[#d8eedb] text-xs font-bold text-[#1b5e20]"
                   >
-                    <span>{item.title}</span>
+                    <span className="truncate">{item.title}</span>
                   </NavLink>
                 ))}
               </div>

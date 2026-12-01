@@ -342,9 +342,9 @@ export function KeyboardShortcutsAndPalette() {
                     filteredCommands[selectedIndex].action();
                   }
                 }}
-                className="flex-1 text-xs font-medium text-[#141f17] bg-transparent focus:outline-none"
+                className="flex-1 min-w-0 text-xs font-medium text-[#141f17] bg-transparent focus:outline-none"
               />
-              <kbd className="px-1.5 py-0.5 text-[10px] font-semibold bg-[#eff3f0] text-[#526657] border border-[#cfd8d2] rounded">
+              <kbd className="px-1.5 py-0.5 text-[10px] font-semibold bg-[#eff3f0] text-[#526657] border border-[#cfd8d2] rounded shrink-0">
                 Esc
               </kbd>
             </div>
@@ -364,21 +364,21 @@ export function KeyboardShortcutsAndPalette() {
                       type="button"
                       onMouseEnter={() => setSelectedIndex(idx)}
                       onClick={() => cmd.action()}
-                      className={`w-full px-3 py-2 rounded-lg flex items-center justify-between text-xs transition-colors cursor-pointer ${
+                      className={`w-full px-3 py-2 rounded-lg flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
                         active
                           ? "bg-[#2d6a3e] text-white font-semibold"
                           : "text-[#141f17] hover:bg-[#eff3f0]"
                       }`}
                     >
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
                         <Icon
-                          className={`w-3.5 h-3.5 ${
+                          className={`w-3.5 h-3.5 shrink-0 ${
                             active ? "text-white" : "text-[#2d6a3e]"
                           }`}
                         />
-                        <span>{cmd.label}</span>
+                        <span className="truncate">{cmd.label}</span>
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1 shrink-0">
                         <kbd
                           className={`px-1.5 py-0.5 text-[10px] rounded border ${
                             active

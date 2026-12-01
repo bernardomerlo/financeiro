@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
   BarChart3,
@@ -16,6 +17,10 @@ import {
   X,
 } from "lucide-react";
 import { startNavProgress, stopNavProgress } from "@/core/lib/nav-progress-bus";
+import {
+  MODAL_BACKDROP_TRANSITION,
+  SPRING_SNAPPY,
+} from "@/core/components/motion-primitives";
 import type { GlobalSearchResultItem } from "@/modules/knowledge/queries";
 
 interface QuickNavItem {
@@ -220,7 +225,7 @@ export function GlobalCommandPalette() {
     }
   };
 
-  if (!open || isLoginPage) return null;
+  if (isLoginPage) return null;
 
   const renderIcon = (item: { kind: string; href: string }) => {
     if (item.kind === "note") return <FileText className="w-4 h-4 text-[#2d6a3e]" />;
@@ -236,14 +241,26 @@ export function GlobalCommandPalette() {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-[1px] flex items-start justify-center pt-[10vh] px-3"
-      onClick={() => setOpen(false)}
-    >
-      <div
-        className="w-full max-w-xl bg-white rounded-2xl border border-[#cfd8d2] shadow-2xl overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="global-command-palette-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={MODAL_BACKDROP_TRANSITION}
+          className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-[1px] flex items-start justify-center pt-[10vh] px-3"
+          onClick={() => setOpen(false)}
+        >
+          <motion.div
+            key="global-command-palette-dialog"
+            initial={{ opacity: 0, scale: 0.96, y: -8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: -6 }}
+            transition={SPRING_SNAPPY}
+            className="w-full max-w-xl bg-white rounded-2xl border border-[#cfd8d2] shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
         <div className="flex items-center gap-2.5 px-3.5 py-2.5 border-b border-[#e5ebe7] bg-[#f8faf8]">
           {loading ? (
             <Loader2 className="w-4 h-4 animate-spin text-[#2d6a3e] shrink-0" />
@@ -257,7 +274,7 @@ export function GlobalCommandPalette() {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleInputKeyDown}
             placeholder="Buscar notas, livros, dias do BuJo ou ir para módulo..."
-            className="flex-1 bg-transparent text-sm text-[#141f17] placeholder:text-[#7c8e81] focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent text-sm text-[#141f17] placeholder:text-[#7c8e81] focus:outline-none"
           />
           <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-white border border-[#d8e0da] text-[10px] font-bold text-[#526657]">
             ESC
@@ -265,13 +282,13 @@ export function GlobalCommandPalette() {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="p-1 rounded-lg hover:bg-[#e5ebe7] text-[#526657] cursor-pointer"
+            className="p-1 rounded-lg hover:bg-[#e5ebe7] text-[#526657] cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto p-2 space-y-1">
+        <div className="max-h-[55dvh] sm:max-h-[60vh] overflow-y-auto p-2 space-y-1">
           {combinedItems.length === 0 ? (
             <div className="py-8 text-center text-xs text-[#526657]">
               {loading
@@ -321,11 +338,13 @@ export function GlobalCommandPalette() {
           )}
         </div>
 
-        <div className="px-3.5 py-2 border-t border-[#e5ebe7] bg-[#f8faf8] flex items-center justify-between text-[10px] font-semibold text-[#526657]">
+        <div className="px-3.5 py-2 border-t border-[#e5ebe7] bg-[#f8faf8] flex flex-wrap items-center justify-between gap-1 text-[10px] font-semibold text-[#526657]">
           <span>↑ ↓ navegar • Enter abrir</span>
           <span>Atalho: Ctrl + K</span>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

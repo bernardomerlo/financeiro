@@ -2,8 +2,14 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import { Lock, Eye, EyeOff, ArrowRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  EASE_FLUID,
+  SPRING_GENTLE,
+  SPRING_SNAPPY,
+} from "@/core/components/motion-primitives";
 import { loginWithPasswordAction } from "@/app/actions";
 import { AUTH_CACHE_KEY } from "@/lib/auth";
 
@@ -74,8 +80,13 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-dvh flex items-center justify-center bg-[#f4f6f4] p-4 select-none">
-      <div className="w-full max-w-xs bg-white rounded-xl border border-[#cfd8d2] shadow-lg overflow-hidden">
+    <div className="min-h-dvh flex items-center justify-center bg-[#f4f6f4] p-4 select-none overflow-x-clip">
+      <motion.div
+        initial={{ opacity: 0, y: 12, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={SPRING_GENTLE}
+        className="w-full max-w-xs bg-white rounded-xl border border-[#cfd8d2] shadow-lg overflow-hidden"
+      >
         <div className="px-4 py-3 border-b border-[#d8e0da] bg-[#eff3f0] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded bg-[#2d6a3e] text-white flex items-center justify-center">
@@ -106,7 +117,7 @@ export default function LoginPage() {
                   if (error) setError("");
                 }}
                 placeholder="••••••••••••"
-                className={`w-full h-10 pl-3 pr-9 rounded-lg border text-sm font-medium text-[#141f17] focus:outline-none focus:ring-2 ${
+                className={`w-full h-10 pl-3 pr-9 rounded-lg border text-base sm:text-sm font-medium text-[#141f17] focus:outline-none focus:ring-2 ${
                   error
                     ? "border-[#cc0000] focus:ring-[#cc0000]"
                     : "border-[#c5d1c8] focus:ring-[#2d6a3e]"
@@ -126,13 +137,28 @@ export default function LoginPage() {
                 )}
               </button>
             </div>
-            {error && (
-              <p className="mt-1.5 text-xs font-semibold text-[#cc0000]">{error}</p>
-            )}
+            <div className="overflow-hidden">
+              <AnimatePresence>
+                {error && (
+                  <motion.p
+                    key={error}
+                    initial={{ opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: [0, -6, 6, -4, 4, 0] }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.34, ease: EASE_FLUID }}
+                    className="mt-1.5 text-xs font-semibold text-[#cc0000] break-words"
+                  >
+                    {error}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
 
-          <button
+          <motion.button
             type="submit"
+            whileTap={{ scale: 0.98 }}
+            transition={SPRING_SNAPPY}
             disabled={isLoading || !password}
             className="w-full h-9 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
@@ -144,9 +170,9 @@ export default function LoginPage() {
                 <ArrowRight className="w-3.5 h-3.5" />
               </>
             )}
-          </button>
+          </motion.button>
         </form>
-      </div>
+      </motion.div>
     </div>
   );
 }

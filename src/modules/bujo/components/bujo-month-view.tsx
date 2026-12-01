@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   Activity,
   CheckCircle2,
@@ -18,6 +19,11 @@ import { saveBujoMonthConsiderationsAction } from "@/modules/bujo/actions";
 import { WEEKDAY_NAMES_PT } from "@/modules/bujo/bujo-utils";
 import { useSerializedMutationQueue } from "@/modules/bujo/use-mutation-queue";
 import { NavLink } from "@/core/components/nav-link";
+import {
+  EASE_FLUID,
+  FadeSection,
+  SPRING_SNAPPY,
+} from "@/core/components/motion-primitives";
 import type { BujoMonthViewData } from "../types";
 
 interface BujoMonthViewProps {
@@ -75,8 +81,8 @@ function SleepSvgChart({
     .join(" ");
 
   return (
-    <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2">
-      <div className="flex items-center justify-between text-xs">
+    <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
         <span className="font-extrabold text-[#141f17]">{title}</span>
         <span className="text-[11px] text-[#526657]">
           Faixa ideal: {idealMinY}–{idealMaxY} {unit}
@@ -88,7 +94,7 @@ function SleepSvgChart({
           Sem dados de sono neste mês ainda.
         </div>
       ) : (
-        <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-44 overflow-visible">
+        <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-44">
           <rect
             x={padL}
             y={idealTop}
@@ -118,11 +124,14 @@ function SleepSvgChart({
             </g>
           ))}
 
-          <polyline
+          <motion.polyline
             fill="none"
             stroke="#0284c7"
             strokeWidth="2.2"
             points={polyline}
+            initial={{ pathLength: 0, opacity: 0.4 }}
+            animate={{ pathLength: 1, opacity: 1 }}
+            transition={{ duration: 0.55, ease: EASE_FLUID }}
           />
 
           {validPoints.map((pt, idx) => (
@@ -215,22 +224,24 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
   return (
     <div className="space-y-3">
       {/* Month Header */}
-      <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <NavLink
-            href={`/bujo/mes/${data.prevYearMonth}`}
-            icon={<ChevronLeft className="w-4 h-4" />}
-            spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e]"
-            className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center"
-            title={`Mês anterior (${data.prevYearMonth})`}
-          />
-          <div>
-            <div className="flex items-center gap-2">
+      <FadeSection className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2 min-w-0">
+        <div className="flex items-center gap-2 min-w-0 max-w-full">
+          <motion.div whileTap={{ scale: 0.92 }} transition={SPRING_SNAPPY} className="shrink-0">
+            <NavLink
+              href={`/bujo/mes/${data.prevYearMonth}`}
+              icon={<ChevronLeft className="w-4 h-4" />}
+              spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e]"
+              className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center shrink-0"
+              title={`Mês anterior (${data.prevYearMonth})`}
+            />
+          </motion.div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-base font-extrabold text-[#141f17]">
                 {data.monthName} de {data.year}
               </h1>
               <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
                   isSyncing || dirty
                     ? "bg-[#fff3cd] text-[#7c5800]"
                     : "bg-[#eff3f0] text-[#526657]"
@@ -255,13 +266,15 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
               Agregação automática de tarefas, sono, hábitos e gastos do mês
             </p>
           </div>
-          <NavLink
-            href={`/bujo/mes/${data.nextYearMonth}`}
-            icon={<ChevronRight className="w-4 h-4" />}
-            spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e]"
-            className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center"
-            title={`Próximo mês (${data.nextYearMonth})`}
-          />
+          <motion.div whileTap={{ scale: 0.92 }} transition={SPRING_SNAPPY} className="shrink-0">
+            <NavLink
+              href={`/bujo/mes/${data.nextYearMonth}`}
+              icon={<ChevronRight className="w-4 h-4" />}
+              spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e]"
+              className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center shrink-0"
+              title={`Próximo mês (${data.nextYearMonth})`}
+            />
+          </motion.div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
@@ -285,95 +298,100 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
             <strong>{formatBRL(data.stats.totalDailySpent)}</strong>
           </span>
         </div>
-      </div>
+      </FadeSection>
 
       {/* Calendar Grid */}
-      <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2">
+      <FadeSection
+        delay={0.04}
+        className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2"
+      >
         <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
           Calendário do Mês & Compromissos Pendentes
         </h2>
 
-        <div className="grid grid-cols-7 gap-1">
-          {WEEKDAY_NAMES_PT.map((dow) => (
-            <div
-              key={dow}
-              className="text-center text-[11px] font-bold text-[#526657] py-1"
-            >
-              {dow}
-            </div>
-          ))}
-
-          {data.calendarWeeks.flat().map((cell, idx) => {
-            if (!cell.date || !cell.dayNumber) {
-              return <div key={`empty-${idx}`} className="min-h-[76px]" />;
-            }
-            const dayRow = dayByDate.get(cell.date);
-            const isToday = cell.date === todayIso;
-            const isPast = cell.date < todayIso;
-
-            return (
-              <Link
-                key={cell.date}
-                href={`/bujo/${cell.date}`}
-                className={`min-h-[76px] rounded-lg border p-1.5 flex flex-col justify-between transition-colors ${
-                  isToday
-                    ? "border-2 border-[#2d6a3e] bg-[#e8f5e9]/60"
-                    : isPast
-                      ? "border-[#e4ebe6] bg-[#f8faf8]/70 hover:bg-[#eff3f0]"
-                      : "border-[#cfd8d2] bg-white hover:bg-[#f8faf8]"
-                }`}
+        <div className="overflow-x-auto thin-scroll -mx-1 px-1">
+          <div className="grid grid-cols-7 gap-1 min-w-[540px] sm:min-w-0">
+            {WEEKDAY_NAMES_PT.map((dow) => (
+              <div
+                key={dow}
+                className="text-center text-[11px] font-bold text-[#526657] py-1"
               >
-                <div className="flex items-center justify-between gap-1">
-                  <span
-                    className={`text-[11px] font-extrabold tabular-nums ${
-                      isToday ? "text-[#1b5e20]" : "text-[#141f17]"
-                    }`}
-                  >
-                    {cell.dayNumber}
-                  </span>
-                  <span className="text-[10px]">
-                    {dayRow?.didGym ? "💪" : ""}
-                    {dayRow?.didCardio ? "🚴" : ""}
-                    {dayRow?.didVitamin ? "💊" : ""}
-                    {dayRow?.didReading ? "📖" : ""}
-                  </span>
-                </div>
+                {dow}
+              </div>
+            ))}
 
-                <div className="space-y-0.5 my-1">
-                  {dayRow?.pendingTasks.slice(0, 2).map((task) => (
-                    <div
-                      key={task.id}
-                      className="text-[10px] leading-tight font-medium text-[#2d6a3e] truncate"
-                      title={task.title}
+            {data.calendarWeeks.flat().map((cell, idx) => {
+              if (!cell.date || !cell.dayNumber) {
+                return <div key={`empty-${idx}`} className="min-h-[76px]" />;
+              }
+              const dayRow = dayByDate.get(cell.date);
+              const isToday = cell.date === todayIso;
+              const isPast = cell.date < todayIso;
+
+              return (
+                <Link
+                  key={cell.date}
+                  href={`/bujo/${cell.date}`}
+                  className={`min-h-[76px] min-w-0 overflow-hidden rounded-lg border p-1.5 flex flex-col justify-between transition-colors ${
+                    isToday
+                      ? "border-2 border-[#2d6a3e] bg-[#e8f5e9]/60"
+                      : isPast
+                        ? "border-[#e4ebe6] bg-[#f8faf8]/70 hover:bg-[#eff3f0]"
+                        : "border-[#cfd8d2] bg-white hover:bg-[#f8faf8]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span
+                      className={`text-[11px] font-extrabold tabular-nums ${
+                        isToday ? "text-[#1b5e20]" : "text-[#141f17]"
+                      }`}
                     >
-                      • {task.title}
-                    </div>
-                  ))}
-                  {dayRow && dayRow.pendingTasks.length > 2 && (
-                    <div className="text-[9px] font-bold text-[#526657]">
-                      +{dayRow.pendingTasks.length - 2} mais
-                    </div>
-                  )}
-                </div>
+                      {cell.dayNumber}
+                    </span>
+                    <span className="text-[10px] truncate">
+                      {dayRow?.didGym ? "💪" : ""}
+                      {dayRow?.didCardio ? "🚴" : ""}
+                      {dayRow?.didVitamin ? "💊" : ""}
+                      {dayRow?.didReading ? "📖" : ""}
+                    </span>
+                  </div>
 
-                <div className="flex items-center justify-between text-[9px] text-[#526657] tabular-nums">
-                  <span>
-                    {dayRow?.sleepScore != null ? `💤${dayRow.sleepScore}` : ""}
-                  </span>
-                  <span>
-                    {dayRow && dayRow.dailySpent > 0
-                      ? `R$${Math.round(dayRow.dailySpent)}`
-                      : ""}
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
+                  <div className="space-y-0.5 my-1 min-w-0">
+                    {dayRow?.pendingTasks.slice(0, 2).map((task) => (
+                      <div
+                        key={task.id}
+                        className="text-[10px] leading-tight font-medium text-[#2d6a3e] truncate"
+                        title={task.title}
+                      >
+                        • {task.title}
+                      </div>
+                    ))}
+                    {dayRow && dayRow.pendingTasks.length > 2 && (
+                      <div className="text-[9px] font-bold text-[#526657]">
+                        +{dayRow.pendingTasks.length - 2} mais
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between text-[9px] text-[#526657] tabular-nums">
+                    <span>
+                      {dayRow?.sleepScore != null ? `💤${dayRow.sleepScore}` : ""}
+                    </span>
+                    <span>
+                      {dayRow && dayRow.dailySpent > 0
+                        ? `R$${Math.round(dayRow.dailySpent)}`
+                        : ""}
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      </FadeSection>
 
       {/* Sleep Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <FadeSection delay={0.08} className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <SleepSvgChart
           title="Horas de Sono"
           unit="h"
@@ -402,23 +420,25 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
             value: d.sleepScore,
           }))}
         />
-      </div>
+      </FadeSection>
 
       {/* Monthly Considerations + Log Anual Commitments */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <FadeSection delay={0.12} className="grid grid-cols-1 lg:grid-cols-12 gap-3">
         <div className="lg:col-span-6 bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
               Considerações de {data.monthName}
             </h2>
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.95 }}
+              transition={SPRING_SNAPPY}
               onClick={() => flushConsiderations(considerations, true)}
               className="h-7 px-2.5 rounded-lg bg-[#2d6a3e] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Salvar</span>
-            </button>
+            </motion.button>
           </div>
           <textarea
             value={considerations}
@@ -434,14 +454,14 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
           />
         </div>
 
-        <div className="lg:col-span-6 bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2">
-          <div className="flex items-center justify-between">
+        <div className="lg:col-span-6 bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
               Compromissos do Log Anual ({data.annualCommitments.length})
             </h2>
             <Link
               href={`/bujo/anual/${data.year}`}
-              className="text-[11px] font-bold text-[#2d6a3e] hover:underline"
+              className="text-[11px] font-bold text-[#2d6a3e] hover:underline shrink-0"
             >
               Gerenciar no Log Anual →
             </Link>
@@ -456,14 +476,14 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
               {data.annualCommitments.map((c) => (
                 <div
                   key={c.id}
-                  className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs flex items-center justify-between gap-2"
+                  className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs flex items-center justify-between gap-2 min-w-0"
                 >
                   <span
-                    className={
+                    className={`min-w-0 break-words ${
                       c.status !== "todo"
                         ? "line-through text-[#526657]"
                         : "font-medium text-[#141f17]"
-                    }
+                    }`}
                   >
                     {c.title}
                   </span>
@@ -480,10 +500,13 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
             </div>
           )}
         </div>
-      </div>
+      </FadeSection>
 
       {/* Consolidated Daily Table */}
-      <div className="bg-white rounded-xl border border-[#cfd8d2] shadow-2xs overflow-hidden">
+      <FadeSection
+        delay={0.16}
+        className="bg-white rounded-xl border border-[#cfd8d2] shadow-2xs overflow-hidden"
+      >
         <div className="px-3.5 py-2.5 border-b border-[#e4ebe6] flex items-center justify-between">
           <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
             <Activity className="w-3.5 h-3.5 text-[#2d6a3e]" />
@@ -493,17 +516,17 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
+          <table className="w-full min-w-[540px] text-xs text-left border-collapse">
             <thead className="bg-[#eff3f0] text-[#4e6153] font-bold">
               <tr>
-                <th className="py-2 px-3">Data</th>
-                <th className="py-2 px-2">Sono</th>
-                <th className="py-2 px-2">Nota Sono</th>
-                <th className="py-2 px-2 text-center">Academia</th>
-                <th className="py-2 px-2 text-center">Cardio</th>
-                <th className="py-2 px-2 text-center">Vitamina</th>
-                <th className="py-2 px-2 text-center">Leitura</th>
-                <th className="py-2 px-3 text-right">Diário (R$)</th>
+                <th className="py-2 px-3 whitespace-nowrap">Data</th>
+                <th className="py-2 px-2 whitespace-nowrap">Sono</th>
+                <th className="py-2 px-2 whitespace-nowrap">Nota Sono</th>
+                <th className="py-2 px-2 text-center whitespace-nowrap">Academia</th>
+                <th className="py-2 px-2 text-center whitespace-nowrap">Cardio</th>
+                <th className="py-2 px-2 text-center whitespace-nowrap">Vitamina</th>
+                <th className="py-2 px-2 text-center whitespace-nowrap">Leitura</th>
+                <th className="py-2 px-3 text-right whitespace-nowrap">Diário (R$)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e4ebe6] tabular-nums">
@@ -562,7 +585,7 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
             </tbody>
           </table>
         </div>
-      </div>
+      </FadeSection>
     </div>
   );
 }

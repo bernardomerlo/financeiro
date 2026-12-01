@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   BarChart3,
@@ -42,6 +43,13 @@ import type { BujoDayViewData } from "@/modules/bujo/types";
 import type { LibraryDashboardData } from "@/modules/library/types";
 import type { KnowledgeDashboardData } from "@/modules/knowledge/types";
 import { TopNavbar } from "@/core/components/top-navbar";
+import {
+  FADE_UP_VARIANTS,
+  FadeSection,
+  SPRING_SNAPPY,
+  StaggerGrid,
+  StaggerItem,
+} from "@/core/components/motion-primitives";
 
 interface HubReadingBookPreview {
   id: string;
@@ -229,16 +237,16 @@ export function HubOverviewClient({
         simulationImpact={projection.totalSimulationImpactOnCurrentMonth}
       />
 
-      <main className="flex-1 max-w-[1640px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16 space-y-6">
+      <main className="flex-1 max-w-[1640px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 pb-16 space-y-6">
         {/* Hub Banner + Today Cockpit */}
-        <section className="bg-white rounded-2xl border border-[#cfd8d2] p-5 sm:p-6 shadow-2xs space-y-5">
+        <FadeSection className="bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-6 min-w-0 shadow-2xs space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               <div className="w-12 h-12 rounded-2xl bg-[#2d6a3e] text-white flex items-center justify-center shrink-0 shadow-xs">
                 <LayoutGrid className="w-6 h-6" />
               </div>
-              <div>
-                <h1 className="text-lg sm:text-xl font-extrabold text-[#141f17] tracking-tight">
+              <div className="min-w-0">
+                <h1 className="text-lg sm:text-xl font-extrabold text-[#141f17] tracking-tight break-words">
                   Personal Hub • Cockpit de Hoje
                 </h1>
                 <p className="text-sm text-[#526657] capitalize">
@@ -280,121 +288,134 @@ export function HubOverviewClient({
           </div>
 
           {/* Unified Today Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-[#e4ebe6]">
-            <Link
-              href="/bujo"
-              className="p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] transition-colors space-y-1.5"
-            >
-              <div className="text-xs text-[#526657] font-semibold flex items-center gap-1.5">
-                <CalendarCheck className="w-4 h-4 text-[#2d6a3e]" />
-                <span>Tarefas Hoje</span>
-              </div>
-              <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
-                {todayPendingCount} pendente(s) • {todayDoneCount} feita(s)
-              </div>
-              {initialTodayBujo.rolledOverTasks.length > 0 && (
-                <div className="text-xs font-semibold text-[#7c5800]">
-                  +{initialTodayBujo.rolledOverTasks.length} rolada(s) de ontem
+          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-[#e4ebe6]">
+            <StaggerItem whileHover={{ y: -2 }} transition={SPRING_SNAPPY} className="flex">
+              <Link
+                href="/bujo"
+                className="w-full p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] hover:shadow-xs transition-colors space-y-1.5"
+              >
+                <div className="text-xs text-[#526657] font-semibold flex items-center gap-1.5">
+                  <CalendarCheck className="w-4 h-4 text-[#2d6a3e]" />
+                  <span>Tarefas Hoje</span>
                 </div>
-              )}
-            </Link>
+                <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
+                  {todayPendingCount} pendente(s) • {todayDoneCount} feita(s)
+                </div>
+                {initialTodayBujo.rolledOverTasks.length > 0 && (
+                  <div className="text-xs font-semibold text-[#7c5800]">
+                    +{initialTodayBujo.rolledOverTasks.length} rolada(s) de ontem
+                  </div>
+                )}
+              </Link>
+            </StaggerItem>
 
-            <Link
-              href="/saude"
-              className="p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] transition-colors space-y-1.5"
-            >
-              <div className="text-xs text-[#526657] font-semibold flex items-center gap-1.5">
-                <Moon className="w-4 h-4 text-[#0284c7]" />
-                <span>Sono Hoje</span>
-              </div>
-              <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
-                {initialTodayBujo.sleep.minutes != null
-                  ? formatDurationHoursMinutes(initialTodayBujo.sleep.minutes)
-                  : "Aguardando sync"}
-                {initialTodayBujo.sleep.score != null
-                  ? ` (Score ${initialTodayBujo.sleep.score})`
-                  : ""}
-              </div>
-            </Link>
+            <StaggerItem whileHover={{ y: -2 }} transition={SPRING_SNAPPY} className="flex">
+              <Link
+                href="/saude"
+                className="w-full p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] hover:shadow-xs transition-colors space-y-1.5"
+              >
+                <div className="text-xs text-[#526657] font-semibold flex items-center gap-1.5">
+                  <Moon className="w-4 h-4 text-[#0284c7]" />
+                  <span>Sono Hoje</span>
+                </div>
+                <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
+                  {initialTodayBujo.sleep.minutes != null
+                    ? formatDurationHoursMinutes(initialTodayBujo.sleep.minutes)
+                    : "Aguardando sync"}
+                  {initialTodayBujo.sleep.score != null
+                    ? ` (Score ${initialTodayBujo.sleep.score})`
+                    : ""}
+                </div>
+              </Link>
+            </StaggerItem>
 
-            <Link
-              href="/bujo"
-              className="p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] transition-colors space-y-2"
-            >
-              <div className="text-xs text-[#526657] font-semibold">
-                Hábitos de Hoje
-              </div>
-              <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
-                <span
-                  className={`inline-flex items-center gap-1 ${
-                    initialTodayBujo.gym.value
-                      ? "text-[#1b5e20]"
-                      : "text-[#8a9a8f]"
-                  }`}
-                >
-                  <Dumbbell className="w-4 h-4" />
-                  <span>Academia</span>
-                </span>
-                <span
-                  className={`inline-flex items-center gap-1 ${
-                    initialTodayBujo.cardio.value
-                      ? "text-[#0369a1]"
-                      : "text-[#8a9a8f]"
-                  }`}
-                >
-                  <Footprints className="w-4 h-4" />
-                  <span>Cardio</span>
-                </span>
-                <span
-                  className={`inline-flex items-center gap-1 ${
-                    initialTodayBujo.vitamin
-                      ? "text-[#6b21a8]"
-                      : "text-[#8a9a8f]"
-                  }`}
-                >
-                  <Pill className="w-4 h-4" />
-                  <span>Vitamina</span>
-                </span>
-                <span
-                  className={`inline-flex items-center gap-1 ${
-                    initialTodayBujo.reading.value
-                      ? "text-[#7c5800]"
-                      : "text-[#8a9a8f]"
-                  }`}
-                >
-                  <BookOpen className="w-4 h-4" />
-                  <span>Leitura</span>
-                </span>
-              </div>
-            </Link>
+            <StaggerItem whileHover={{ y: -2 }} transition={SPRING_SNAPPY} className="flex">
+              <Link
+                href="/bujo"
+                className="w-full p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] hover:shadow-xs transition-colors space-y-2"
+              >
+                <div className="text-xs text-[#526657] font-semibold">
+                  Hábitos de Hoje
+                </div>
+                <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
+                  <span
+                    className={`inline-flex items-center gap-1 ${
+                      initialTodayBujo.gym.value
+                        ? "text-[#1b5e20]"
+                        : "text-[#8a9a8f]"
+                    }`}
+                  >
+                    <Dumbbell className="w-4 h-4" />
+                    <span>Academia</span>
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 ${
+                      initialTodayBujo.cardio.value
+                        ? "text-[#0369a1]"
+                        : "text-[#8a9a8f]"
+                    }`}
+                  >
+                    <Footprints className="w-4 h-4" />
+                    <span>Cardio</span>
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 ${
+                      initialTodayBujo.vitamin
+                        ? "text-[#6b21a8]"
+                        : "text-[#8a9a8f]"
+                    }`}
+                  >
+                    <Pill className="w-4 h-4" />
+                    <span>Vitamina</span>
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 ${
+                      initialTodayBujo.reading.value
+                        ? "text-[#7c5800]"
+                        : "text-[#8a9a8f]"
+                    }`}
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    <span>Leitura</span>
+                  </span>
+                </div>
+              </Link>
+            </StaggerItem>
 
-            <Link
-              href="/financeiro"
-              className="p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] transition-colors space-y-1.5"
-            >
-              <div className="text-xs text-[#526657] font-semibold flex items-center gap-1.5">
-                <Wallet className="w-4 h-4 text-[#2d6a3e]" />
-                <span>Diário Hoje / Saldo</span>
-              </div>
-              <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
-                {formatBRL(initialTodayBujo.financeSummary.dailySpent)} /{" "}
-                {formatBRL(currentBalance)}
-              </div>
-            </Link>
-          </div>
-        </section>
+            <StaggerItem whileHover={{ y: -2 }} transition={SPRING_SNAPPY} className="flex">
+              <Link
+                href="/financeiro"
+                className="w-full p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] hover:shadow-xs transition-colors space-y-1.5"
+              >
+                <div className="text-xs text-[#526657] font-semibold flex items-center gap-1.5">
+                  <Wallet className="w-4 h-4 text-[#2d6a3e]" />
+                  <span>Diário Hoje / Saldo</span>
+                </div>
+                <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
+                  {formatBRL(initialTodayBujo.financeSummary.dailySpent)} /{" "}
+                  {formatBRL(currentBalance)}
+                </div>
+              </Link>
+            </StaggerItem>
+          </StaggerGrid>
+        </FadeSection>
 
         {/* Spacious Bento Grid (3 cols top row, 2 wide cols bottom row on XL) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-5">
+        <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-5">
           {/* MODULE 1: BULLET JOURNAL */}
-          <section className="xl:col-span-2 bg-white rounded-2xl border border-[#cfd8d2] p-5 sm:p-6 shadow-2xs flex flex-col justify-between gap-5">
+          <motion.section
+            variants={FADE_UP_VARIANTS}
+            whileHover={{ y: -2 }}
+            transition={SPRING_SNAPPY}
+            className="xl:col-span-2 bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-6 min-w-0 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between gap-5"
+          >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="w-11 h-11 rounded-xl bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] flex items-center justify-center shrink-0">
                     <BookOpenCheck className="w-5 h-5" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h2 className="text-base font-extrabold text-[#141f17]">
                       Bullet Journal
                     </h2>
@@ -409,46 +430,51 @@ export function HubOverviewClient({
                 <div className="text-xs font-semibold text-[#526657]">
                   Considerações de Hoje:
                 </div>
-                <div className="text-[#141f17] line-clamp-3 font-medium leading-relaxed">
+                <div className="text-[#141f17] line-clamp-3 font-medium leading-relaxed break-words">
                   {initialTodayBujo.todayNote.trim() ||
                     "Nada escrito para hoje ainda — clique para escrever."}
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#e4ebe6]">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 pt-3 border-t border-[#e4ebe6]">
               <Link
                 href="/bujo"
-                className="h-9 px-3 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors"
+                className="h-9 px-1.5 sm:px-3 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-[11px] sm:text-sm font-bold flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 transition-colors"
               >
-                <span>Diário</span>
+                <span className="truncate">Diário</span>
               </Link>
               <Link
                 href="/bujo/mes"
-                className="h-9 px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                className="h-9 px-1.5 sm:px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-[11px] sm:text-sm font-semibold flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 transition-colors"
               >
-                <CalendarRange className="w-4 h-4 text-[#2d6a3e]" />
-                <span>Mês</span>
+                <CalendarRange className="hidden min-[375px]:block w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#2d6a3e] shrink-0" />
+                <span className="truncate">Mês</span>
               </Link>
               <Link
                 href="/bujo/anual"
-                className="h-9 px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                className="h-9 px-1.5 sm:px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-[11px] sm:text-sm font-semibold flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 transition-colors"
               >
-                <Sparkles className="w-4 h-4 text-[#2d6a3e]" />
-                <span>Anual</span>
+                <Sparkles className="hidden min-[375px]:block w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#2d6a3e] shrink-0" />
+                <span className="truncate">Anual</span>
               </Link>
             </div>
-          </section>
+          </motion.section>
 
           {/* MODULE 2: FINANCEIRO */}
-          <section className="xl:col-span-2 bg-white rounded-2xl border border-[#cfd8d2] p-5 sm:p-6 shadow-2xs flex flex-col justify-between gap-5">
+          <motion.section
+            variants={FADE_UP_VARIANTS}
+            whileHover={{ y: -2 }}
+            transition={SPRING_SNAPPY}
+            className="xl:col-span-2 bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-6 min-w-0 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between gap-5"
+          >
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="w-11 h-11 rounded-xl bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] flex items-center justify-center shrink-0">
                     <Wallet className="w-5 h-5" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h2 className="text-base font-extrabold text-[#141f17]">
                       Financeiro (CashFlow)
                     </h2>
@@ -460,67 +486,72 @@ export function HubOverviewClient({
                 {pendingNotificationsCount > 0 && (
                   <Link
                     href="/financeiro/notificacoes"
-                    className="px-2.5 py-1 rounded-full bg-[#1b5e20] text-white text-xs font-bold tabular-nums"
+                    className="px-2.5 py-1 rounded-full bg-[#1b5e20] text-white text-xs font-bold tabular-nums shrink-0"
                   >
                     {pendingNotificationsCount} pendente(s)
                   </Link>
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1">
-                  <div className="text-xs font-medium text-[#526657]">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                <div className="p-2.5 sm:p-3.5 min-w-0 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1">
+                  <div className="text-xs font-medium text-[#526657] truncate">
                     Saldo Hoje
                   </div>
-                  <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
+                  <div className="text-sm sm:text-lg font-extrabold text-[#141f17] tabular-nums truncate">
                     {formatBRL(currentBalance)}
                   </div>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1">
-                  <div className="text-xs font-medium text-[#526657]">
+                <div className="p-2.5 sm:p-3.5 min-w-0 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1">
+                  <div className="text-xs font-medium text-[#526657] truncate">
                     Fim do Mês
                   </div>
-                  <div className="text-base sm:text-lg font-extrabold text-[#141f17] tabular-nums">
+                  <div className="text-sm sm:text-lg font-extrabold text-[#141f17] tabular-nums truncate">
                     {formatBRL(projectedEndOfMonth)}
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#e4ebe6]">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 pt-3 border-t border-[#e4ebe6]">
               <Link
                 href="/financeiro"
-                className="h-9 px-3 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors"
+                className="h-9 px-1.5 sm:px-3 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-[11px] sm:text-sm font-bold flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 transition-colors"
               >
-                <Table2 className="w-4 h-4" />
-                <span>Fluxo</span>
+                <Table2 className="hidden min-[375px]:block w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span className="truncate">Fluxo</span>
               </Link>
               <Link
                 href="/financeiro/insights"
-                className="h-9 px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                className="h-9 px-1.5 sm:px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-[11px] sm:text-sm font-semibold flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 transition-colors"
               >
-                <BarChart3 className="w-4 h-4 text-[#2d6a3e]" />
-                <span>Metas</span>
+                <BarChart3 className="hidden min-[375px]:block w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#2d6a3e] shrink-0" />
+                <span className="truncate">Metas</span>
               </Link>
               <Link
                 href="/financeiro/notificacoes"
-                className="h-9 px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                className="h-9 px-1.5 sm:px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-[11px] sm:text-sm font-semibold flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 transition-colors"
               >
-                <Bell className="w-4 h-4 text-[#2d6a3e]" />
-                <span>Notif.</span>
+                <Bell className="hidden min-[375px]:block w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#2d6a3e] shrink-0" />
+                <span className="truncate">Notif.</span>
               </Link>
             </div>
-          </section>
+          </motion.section>
 
           {/* MODULE 3: CONHECIMENTO & CHAMADOS */}
-          <section className="xl:col-span-2 bg-white rounded-2xl border border-[#cfd8d2] p-5 sm:p-6 shadow-2xs flex flex-col justify-between gap-5">
+          <motion.section
+            variants={FADE_UP_VARIANTS}
+            whileHover={{ y: -2 }}
+            transition={SPRING_SNAPPY}
+            className="xl:col-span-2 bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-6 min-w-0 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between gap-5"
+          >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="w-11 h-11 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 flex items-center justify-center shrink-0">
                     <Layers className="w-5 h-5" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h2 className="text-base font-extrabold text-[#141f17]">
                       Conhecimento & Chamados
                     </h2>
@@ -535,11 +566,11 @@ export function HubOverviewClient({
 
               {initialOpenTickets.length > 0 ? (
                 <div className="space-y-2">
-                  <div className="text-xs font-bold text-[#526657] flex items-center justify-between">
+                  <div className="text-xs font-bold text-[#526657] flex items-center justify-between gap-2">
                     <span>Chamados em Andamento</span>
                     <Link
                       href="/notas?view=tickets"
-                      className="text-[#2d6a3e] hover:underline"
+                      className="text-[#2d6a3e] hover:underline shrink-0"
                     >
                       Gerenciar →
                     </Link>
@@ -549,13 +580,13 @@ export function HubOverviewClient({
                       <Link
                         key={t.id}
                         href={`/notas/${t.slug}`}
-                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] text-xs transition-colors"
+                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] text-xs transition-colors min-w-0"
                       >
-                        <div className="min-w-0 flex items-center gap-2">
-                          <span className="font-extrabold text-[#141f17] shrink-0">
+                        <div className="min-w-0 flex-1 flex items-center gap-2">
+                          <span className="font-extrabold text-[#141f17] truncate">
                             {t.title}
                           </span>
-                          <span className="text-[#526657] truncate">
+                          <span className="hidden sm:inline text-[#526657] truncate max-w-[40%]">
                             {t.systemLabel}
                           </span>
                         </div>
@@ -573,40 +604,45 @@ export function HubOverviewClient({
               )}
             </div>
 
-            <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#e4ebe6]">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 pt-3 border-t border-[#e4ebe6]">
               <Link
                 href="/notas"
-                className="h-9 px-3 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors"
+                className="h-9 px-1.5 sm:px-3 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-[11px] sm:text-sm font-bold flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 transition-colors"
               >
-                <Layers className="w-4 h-4" />
-                <span>Notas</span>
+                <Layers className="hidden min-[375px]:block w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span className="truncate">Notas</span>
               </Link>
               <Link
                 href="/notas?view=tickets"
-                className="h-9 px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                className="h-9 px-1.5 sm:px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-[11px] sm:text-sm font-semibold flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 transition-colors"
               >
-                <Ticket className="w-4 h-4 text-[#d97706]" />
-                <span>Chamados</span>
+                <Ticket className="hidden min-[375px]:block w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#d97706] shrink-0" />
+                <span className="truncate">Chamados</span>
               </Link>
               <Link
                 href="/notas?view=graph"
-                className="h-9 px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                className="h-9 px-1.5 sm:px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-[11px] sm:text-sm font-semibold flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 transition-colors"
               >
-                <Network className="w-4 h-4 text-[#2d6a3e]" />
-                <span>Grafo</span>
+                <Network className="hidden min-[375px]:block w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#2d6a3e] shrink-0" />
+                <span className="truncate">Grafo</span>
               </Link>
             </div>
-          </section>
+          </motion.section>
 
           {/* MODULE 4: SAMSUNG HEALTH */}
-          <section className="xl:col-span-3 bg-white rounded-2xl border border-[#cfd8d2] p-5 sm:p-6 shadow-2xs flex flex-col justify-between gap-5">
+          <motion.section
+            variants={FADE_UP_VARIANTS}
+            whileHover={{ y: -2 }}
+            transition={SPRING_SNAPPY}
+            className="xl:col-span-3 bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-6 min-w-0 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between gap-5"
+          >
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="w-11 h-11 rounded-xl bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] flex items-center justify-center shrink-0">
                     <HeartPulse className="w-5 h-5" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h2 className="text-base font-extrabold text-[#141f17]">
                       Samsung Health
                     </h2>
@@ -616,7 +652,7 @@ export function HubOverviewClient({
                   </div>
                 </div>
                 {latestSleep && (
-                  <span className="px-2.5 py-1 rounded-full bg-[#f8faf8] border border-[#e4ebe6] text-xs font-semibold text-[#526657]">
+                  <span className="px-2.5 py-1 rounded-full bg-[#f8faf8] border border-[#e4ebe6] text-xs font-semibold text-[#526657] shrink-0">
                     Último registro: {formatShortDate(latestSleep.date)}
                   </span>
                 )}
@@ -670,17 +706,22 @@ export function HubOverviewClient({
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-          </section>
+          </motion.section>
 
           {/* MODULE 5: BIBLIOTECA */}
-          <section className="md:col-span-2 xl:col-span-3 bg-white rounded-2xl border border-[#cfd8d2] p-5 sm:p-6 shadow-2xs flex flex-col justify-between gap-5">
+          <motion.section
+            variants={FADE_UP_VARIANTS}
+            whileHover={{ y: -2 }}
+            transition={SPRING_SNAPPY}
+            className="md:col-span-2 xl:col-span-3 bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-6 min-w-0 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between gap-5"
+          >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="w-11 h-11 rounded-xl bg-[#fff3cd] border border-[#ffe69c] text-[#7c5800] flex items-center justify-center shrink-0">
                     <Library className="w-5 h-5" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h2 className="text-base font-extrabold text-[#141f17]">
                       Biblioteca
                     </h2>
@@ -693,7 +734,7 @@ export function HubOverviewClient({
 
               {initialLibrarySummary ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1">
+                  <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1 min-w-0">
                     <div className="text-xs font-medium text-[#526657]">
                       Acervo / Lidos
                     </div>
@@ -702,7 +743,7 @@ export function HubOverviewClient({
                       {initialLibrarySummary.finishedCount}
                     </div>
                   </div>
-                  <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1">
+                  <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1 min-w-0">
                     <div className="text-xs font-medium text-[#526657]">
                       Páginas no Ano
                     </div>
@@ -713,7 +754,7 @@ export function HubOverviewClient({
                   {initialReadingBooks[0] ? (
                     <Link
                       href={`/biblioteca/${initialReadingBooks[0].id}`}
-                      className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] space-y-1.5 transition-colors"
+                      className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] space-y-1.5 transition-colors min-w-0"
                     >
                       <div className="text-xs font-bold text-[#141f17] truncate">
                         Lendo: {initialReadingBooks[0].title}
@@ -727,7 +768,7 @@ export function HubOverviewClient({
                       </div>
                     </Link>
                   ) : (
-                    <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] text-xs text-[#526657] flex items-center">
+                    <div className="p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] text-xs text-[#526657] flex items-center min-w-0">
                       Nenhum livro em leitura ativa
                     </div>
                   )}
@@ -748,8 +789,8 @@ export function HubOverviewClient({
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-          </section>
-        </div>
+          </motion.section>
+        </StaggerGrid>
       </main>
     </div>
   );

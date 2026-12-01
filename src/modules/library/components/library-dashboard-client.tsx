@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   BookOpen,
   BookOpenCheck,
@@ -16,6 +17,17 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { TopNavbar } from "@/core/components/top-navbar";
 import { NavLink } from "@/core/components/nav-link";
+import {
+  AnimatedProgressBar,
+  EASE_FLUID,
+  FADE_UP_VARIANTS,
+  FadeSection,
+  MODAL_BACKDROP_TRANSITION,
+  SPRING_SNAPPY,
+  StaggerGrid,
+  StaggerItem,
+  TabPill,
+} from "@/core/components/motion-primitives";
 import { getLocalTodayIsoDate } from "@/lib/cashflow-engine";
 import { formatShortDate } from "@/lib/format";
 import {
@@ -283,7 +295,7 @@ export function LibraryDashboardClient({
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-3 py-4 pb-16 space-y-3.5">
         {/* Header Bar */}
-        <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
+        <FadeSection className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] flex items-center justify-center shrink-0">
               <Library className="w-5 h-5" />
@@ -298,19 +310,21 @@ export function LibraryDashboardClient({
             </div>
           </div>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.96 }}
+            transition={SPRING_SNAPPY}
             onClick={() => setIsNewBookOpen(true)}
             className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Novo Livro</span>
-          </button>
-        </div>
+          </motion.button>
+        </FadeSection>
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-xs">
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
+        <StaggerGrid className="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-xs">
+          <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
             <div className="text-[11px] font-semibold text-[#526657]">
               Lendo Agora
             </div>
@@ -320,9 +334,9 @@ export function LibraryDashboardClient({
             <div className="text-[10px] text-[#526657]">
               {liveCounts.to_read} na fila (&quot;Quero Ler&quot;)
             </div>
-          </div>
+          </StaggerItem>
 
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
+          <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
             <div className="text-[11px] font-semibold text-[#526657]">
               Concluídos ({initialData.currentYear})
             </div>
@@ -332,9 +346,9 @@ export function LibraryDashboardClient({
             <div className="text-[10px] text-[#526657]">
               Total geral: {liveCounts.finished} concluídos
             </div>
-          </div>
+          </StaggerItem>
 
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
+          <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
             <div className="text-[11px] font-semibold text-[#526657]">
               Páginas Lidas ({initialData.currentYear})
             </div>
@@ -344,9 +358,9 @@ export function LibraryDashboardClient({
             <div className="text-[10px] text-[#526657]">
               Em {initialData.summary.readingDaysCurrentYear} dia(s) com log
             </div>
-          </div>
+          </StaggerItem>
 
-          <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
+          <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
             <div className="text-[11px] font-semibold text-[#526657]">
               Acervo Total
             </div>
@@ -356,13 +370,13 @@ export function LibraryDashboardClient({
             <div className="text-[10px] text-[#526657]">
               {liveCounts.abandoned} abandonado(s)
             </div>
-          </div>
-        </div>
+          </StaggerItem>
+        </StaggerGrid>
 
         {/* Filters & Search */}
-        <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] overflow-x-auto thin-scroll">
+        <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs space-y-2.5 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] max-w-full min-w-0 overflow-x-auto no-scrollbar">
               {(
                 [
                   { id: "all", label: `Todos (${liveCounts.total})` },
@@ -376,13 +390,19 @@ export function LibraryDashboardClient({
                   key={tab.id}
                   type="button"
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap cursor-pointer ${
+                  className={`relative px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     statusFilter === tab.id
-                      ? "bg-white text-[#141f17] shadow-2xs"
+                      ? "text-[#141f17]"
                       : "text-[#4e6153] hover:text-[#141f17]"
                   }`}
                 >
-                  {tab.label}
+                  {statusFilter === tab.id && (
+                    <TabPill
+                      layoutId="library-status-tab-pill"
+                      className="absolute inset-0 rounded-md bg-white shadow-2xs"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
                 </button>
               ))}
             </div>
@@ -438,13 +458,17 @@ export function LibraryDashboardClient({
             Nenhum livro encontrado com os filtros atuais.
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredBooks.map((book) => {
               const statusMeta = BOOK_STATUS_META[book.status];
               return (
-                <div
+                <motion.div
                   key={book.id}
-                  className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs flex flex-col justify-between gap-3"
+                  layout="position"
+                  variants={FADE_UP_VARIANTS}
+                  whileHover={{ y: -2 }}
+                  transition={{ duration: 0.2, ease: EASE_FLUID }}
+                  className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between gap-3"
                 >
                   <div className="flex gap-3">
                     <NavLink href={`/biblioteca/${book.id}`} className="shrink-0">
@@ -456,11 +480,11 @@ export function LibraryDashboardClient({
                     </NavLink>
 
                     <div className="min-w-0 flex-1 space-y-1.5">
-                      <div className="flex items-start justify-between gap-1.5">
+                      <div className="flex items-start justify-between gap-1.5 min-w-0">
                         <NavLink
                           href={`/biblioteca/${book.id}`}
-                          spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
-                          className="text-xs sm:text-sm font-extrabold text-[#141f17] hover:text-[#2d6a3e] leading-snug line-clamp-2 inline-flex items-center gap-1"
+                          spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] inline mr-1"
+                          className="block text-xs sm:text-sm font-extrabold text-[#141f17] hover:text-[#2d6a3e] leading-snug line-clamp-2 break-words"
                         >
                           <span>{book.title}</span>
                         </NavLink>
@@ -499,18 +523,17 @@ export function LibraryDashboardClient({
                             {book.progressPct}%
                           </span>
                         </div>
-                        <div className="h-1.5 rounded-full bg-[#eff3f0] overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${
-                              book.status === "finished"
-                                ? "bg-[#0284c7]"
-                                : book.status === "abandoned"
-                                  ? "bg-[#d97706]"
-                                  : "bg-[#2d6a3e]"
-                            }`}
-                            style={{ width: `${book.progressPct}%` }}
-                          />
-                        </div>
+                        <AnimatedProgressBar
+                          percent={book.progressPct}
+                          trackClassName="h-1.5 rounded-full bg-[#eff3f0] overflow-hidden"
+                          barClassName={`h-full w-full rounded-full ${
+                            book.status === "finished"
+                              ? "bg-[#0284c7]"
+                              : book.status === "abandoned"
+                                ? "bg-[#d97706]"
+                                : "bg-[#2d6a3e]"
+                          }`}
+                        />
                       </div>
                     </div>
                   </div>
@@ -522,13 +545,15 @@ export function LibraryDashboardClient({
                         : `${book.sessionsCount} sessão(ões)`}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <button
+                      <motion.button
                         type="button"
+                        whileTap={{ scale: 0.94 }}
+                        transition={SPRING_SNAPPY}
                         onClick={() => openQuickLog(book)}
                         className="h-7 px-2 rounded-lg bg-[#e8f5e9] hover:bg-[#d7ecd9] border border-[#a5d6a7] text-[11px] font-bold text-[#1b5e20] cursor-pointer"
                       >
                         + Ler hoje
-                      </button>
+                      </motion.button>
                       <NavLink
                         href={`/biblioteca/${book.id}`}
                         spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e]"
@@ -538,10 +563,10 @@ export function LibraryDashboardClient({
                       </NavLink>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
-          </div>
+          </StaggerGrid>
         )}
 
         {/* Recent Reading Logs Across Library */}
@@ -558,24 +583,24 @@ export function LibraryDashboardClient({
               {initialData.recentLogs.slice(0, 8).map((log) => (
                 <div
                   key={log.id}
-                  className="py-2 flex flex-wrap items-center justify-between gap-2"
+                  className="py-2 flex flex-wrap items-center justify-between gap-2 min-w-0"
                 >
-                  <div className="min-w-0 flex items-center gap-2">
+                  <div className="min-w-0 flex-1 flex items-center gap-2">
                     <NavLink
                       href={`/bujo/${log.date}`}
                       spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e]"
-                      className="px-1.5 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] text-[10px] font-bold text-[#141f17] hover:text-[#2d6a3e]"
+                      className="px-1.5 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] text-[10px] font-bold text-[#141f17] hover:text-[#2d6a3e] shrink-0"
                     >
                       <span>{formatShortDate(log.date)}</span>
                     </NavLink>
                     <NavLink
                       href={`/biblioteca/${log.bookId}`}
-                      className="font-bold text-[#141f17] hover:text-[#2d6a3e] truncate"
+                      className="font-bold text-[#141f17] hover:text-[#2d6a3e] truncate min-w-0"
                     >
                       <span>{log.bookTitle}</span>
                     </NavLink>
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] text-[#526657] tabular-nums">
+                  <div className="flex items-center gap-2 text-[11px] text-[#526657] tabular-nums shrink-0">
                     {log.pageNumber != null && <span>Pág. {log.pageNumber}</span>}
                     {log.pagesReadDelta > 0 && (
                       <span className="px-1.5 py-0.5 rounded bg-[#e8f5e9] text-[#1b5e20] font-bold">
@@ -591,9 +616,26 @@ export function LibraryDashboardClient({
       </main>
 
       {/* Modal: Novo Livro */}
-      {isNewBookOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3">
-          <div className="bg-white rounded-2xl border border-[#cfd8d2] max-w-md w-full p-4 shadow-xl space-y-3">
+      <AnimatePresence>
+        {isNewBookOpen && (
+          <motion.div
+            key="new-book-modal-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={MODAL_BACKDROP_TRANSITION}
+            onClick={() => setIsNewBookOpen(false)}
+            className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-3"
+          >
+            <motion.div
+              key="new-book-modal-dialog"
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 8 }}
+              transition={SPRING_SNAPPY}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-2xl border border-[#cfd8d2] max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 shadow-xl space-y-3"
+            >
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-extrabold text-[#141f17] flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-[#2d6a3e]" />
@@ -602,7 +644,7 @@ export function LibraryDashboardClient({
               <button
                 type="button"
                 onClick={() => setIsNewBookOpen(false)}
-                className="p-1 rounded-lg hover:bg-[#eff3f0] cursor-pointer"
+                className="p-1 rounded-lg hover:bg-[#eff3f0] cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -617,22 +659,22 @@ export function LibraryDashboardClient({
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="Ex.: O Problema dos Três Corpos"
-                  className="mt-1 w-full h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
+                  className="mt-1 w-full min-w-0 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="min-w-0">
                   <label className="font-bold text-[#37473b]">Autor</label>
                   <input
                     type="text"
                     value={newAuthor}
                     onChange={(e) => setNewAuthor(e.target.value)}
                     placeholder="Ex.: Cixin Liu"
-                    className="mt-1 w-full h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
+                    className="mt-1 w-full min-w-0 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="font-bold text-[#37473b]">Total Pág.</label>
                   <input
                     type="number"
@@ -640,18 +682,18 @@ export function LibraryDashboardClient({
                     value={newPages}
                     onChange={(e) => setNewPages(e.target.value)}
                     placeholder="Ex.: 320"
-                    className="mt-1 w-full h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
+                    className="mt-1 w-full min-w-0 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="min-w-0">
                   <label className="font-bold text-[#37473b]">Status</label>
                   <select
                     value={newStatus}
                     onChange={(e) => setNewStatus(e.target.value as BookStatus)}
-                    className="mt-1 w-full h-8 px-2 rounded-lg border border-[#c5d1c8] bg-white"
+                    className="mt-1 w-full min-w-0 h-8 px-2 rounded-lg border border-[#c5d1c8] bg-white"
                   >
                     <option value="reading">Lendo</option>
                     <option value="to_read">Quero Ler</option>
@@ -659,7 +701,7 @@ export function LibraryDashboardClient({
                     <option value="abandoned">Abandonado</option>
                   </select>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="font-bold text-[#37473b]">
                     Tags (vírgula)
                   </label>
@@ -668,7 +710,7 @@ export function LibraryDashboardClient({
                     value={newTags}
                     onChange={(e) => setNewTags(e.target.value)}
                     placeholder="sci-fi, arquitetura"
-                    className="mt-1 w-full h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
+                    className="mt-1 w-full min-w-0 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
                   />
                 </div>
               </div>
@@ -704,50 +746,68 @@ export function LibraryDashboardClient({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Modal: Quick Reading Log */}
-      {logBook && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3">
-          <div className="bg-white rounded-2xl border border-[#cfd8d2] max-w-md w-full p-4 shadow-xl space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
+      <AnimatePresence>
+        {logBook && (
+          <motion.div
+            key="quick-log-modal-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={MODAL_BACKDROP_TRANSITION}
+            onClick={() => setLogBook(null)}
+            className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-3"
+          >
+            <motion.div
+              key="quick-log-modal-dialog"
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 8 }}
+              transition={SPRING_SNAPPY}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-2xl border border-[#cfd8d2] max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 shadow-xl space-y-3"
+            >
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <h2 className="text-sm font-extrabold text-[#141f17]">
                   Registrar Leitura
                 </h2>
-                <p className="text-[11px] text-[#526657]">{logBook.title}</p>
+                <p className="text-[11px] text-[#526657] truncate">{logBook.title}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setLogBook(null)}
-                className="p-1 rounded-lg hover:bg-[#eff3f0] cursor-pointer"
+                className="p-1 rounded-lg hover:bg-[#eff3f0] cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleSaveQuickLog} className="space-y-2.5 text-xs">
-              <div className="grid grid-cols-2 gap-2">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="min-w-0">
                   <label className="font-bold text-[#37473b]">Data</label>
                   <input
                     type="date"
                     required
                     value={logDate}
                     onChange={(e) => setLogDate(e.target.value)}
-                    className="mt-1 w-full h-8 px-2 rounded-lg border border-[#c5d1c8]"
+                    className="mt-1 w-full min-w-0 h-8 px-2 rounded-lg border border-[#c5d1c8]"
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="font-bold text-[#37473b]">Evento</label>
                   <select
                     value={logEventType}
                     onChange={(e) =>
                       setLogEventType(e.target.value as ReadingEventType)
                     }
-                    className="mt-1 w-full h-8 px-2 rounded-lg border border-[#c5d1c8] bg-white"
+                    className="mt-1 w-full min-w-0 h-8 px-2 rounded-lg border border-[#c5d1c8] bg-white"
                   >
                     <option value="progress">Progresso (Pág.)</option>
                     <option value="started">Iniciei</option>
@@ -809,9 +869,10 @@ export function LibraryDashboardClient({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

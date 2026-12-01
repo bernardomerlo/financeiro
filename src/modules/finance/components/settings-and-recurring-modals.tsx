@@ -13,6 +13,10 @@ import {
   Tag,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  MODAL_BACKDROP_TRANSITION,
+  SPRING_SHEET,
+} from "@/core/components/motion-primitives";
 import { useCashflowStore } from "@/store/use-cashflow-store";
 import {
   updateSettingsAction,
@@ -174,15 +178,15 @@ export function SettingsAndRecurringModals() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.12 }}
+              transition={MODAL_BACKDROP_TRANSITION}
               className="fixed inset-0 bg-black/45 backdrop-blur-[1px]"
               onClick={() => setSettingsModalOpen(false)}
             />
             <motion.div
-              initial={{ opacity: 0, y: 28 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 28 }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 24, scale: 0.98 }}
+              transition={SPRING_SHEET}
               className="relative bg-white w-full lg:max-w-md rounded-t-2xl lg:rounded-xl shadow-2xl border-t lg:border border-[#cfd8d2] overflow-hidden z-10 pb-safe"
               role="dialog"
               aria-modal="true"
@@ -214,7 +218,7 @@ export function SettingsAndRecurringModals() {
 
               <form onSubmit={handleSaveSettings} className="p-4 space-y-3.5 text-xs max-h-[80dvh] overflow-y-auto thin-scroll">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <label className="block font-semibold text-[#526657] mb-1">
                       Saldo Inicial (R$)
                     </label>
@@ -224,10 +228,10 @@ export function SettingsAndRecurringModals() {
                       required
                       value={initialBalance}
                       onChange={(e) => setInitialBalance(e.target.value)}
-                      className="w-full h-11 lg:h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-base lg:text-xs font-bold"
+                      className="w-full min-w-0 h-11 lg:h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-base lg:text-xs font-bold"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block font-semibold text-[#526657] mb-1">
                       Data Base
                     </label>
@@ -236,7 +240,7 @@ export function SettingsAndRecurringModals() {
                       required
                       value={initialBalanceDate}
                       onChange={(e) => setInitialBalanceDate(e.target.value)}
-                      className="w-full h-11 lg:h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-base lg:text-xs"
+                      className="w-full min-w-0 h-11 lg:h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-base lg:text-xs"
                     />
                   </div>
                 </div>
@@ -304,7 +308,7 @@ export function SettingsAndRecurringModals() {
                     <Tag className="w-3.5 h-3.5 text-[#2d6a3e]" />
                     <span>Tags / Categorias ({availableTags.length})</span>
                   </label>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <input
                       type="text"
                       value={newTagInput}
@@ -316,7 +320,7 @@ export function SettingsAndRecurringModals() {
                         }
                       }}
                       placeholder="Nova tag (ex.: iFood, Mercado, Pet...)"
-                      className="flex-1 h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-xs"
+                      className="flex-1 min-w-0 w-full h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-xs"
                     />
                     <button
                       type="button"
@@ -387,15 +391,15 @@ export function SettingsAndRecurringModals() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.12 }}
+              transition={MODAL_BACKDROP_TRANSITION}
               className="fixed inset-0 bg-black/45 backdrop-blur-[1px]"
               onClick={() => setRecurringModalOpen(false)}
             />
             <motion.div
-              initial={{ opacity: 0, y: 28 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 28 }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 24, scale: 0.98 }}
+              transition={SPRING_SHEET}
               className="relative bg-white w-full lg:max-w-lg rounded-t-2xl lg:rounded-xl shadow-2xl border-t lg:border border-[#cfd8d2] overflow-hidden z-10 pb-safe"
               role="dialog"
               aria-modal="true"

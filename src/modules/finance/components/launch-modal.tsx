@@ -17,6 +17,11 @@ import {
   Plus,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  MODAL_BACKDROP_TRANSITION,
+  SPRING_SHEET,
+  SPRING_SNAPPY,
+} from "@/core/components/motion-primitives";
 import { useCashflowStore } from "@/store/use-cashflow-store";
 import {
   calculateCreditCardInstallmentDates,
@@ -397,15 +402,15 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.12 }}
+            transition={MODAL_BACKDROP_TRANSITION}
             className="fixed inset-0 bg-black/45 backdrop-blur-[1px]"
             onClick={closeLaunchModal}
           />
           <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 28 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 24, scale: 0.98 }}
+            transition={SPRING_SHEET}
             className="relative bg-white w-full lg:max-w-md rounded-t-2xl lg:rounded-xl shadow-2xl border-t lg:border border-[#cfd8d2] overflow-hidden z-10 pb-safe"
             role="dialog"
             aria-modal="true"
@@ -416,8 +421,8 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
             </div>
 
             {/* Header: Displays the clicked date (no date picker inside modal - RN-01) */}
-            <div className="px-4 py-3 border-b border-[#d8e0da] flex items-center justify-between bg-[#eff3f0]">
-              <div className="flex items-center gap-2">
+            <div className="px-4 py-3 border-b border-[#d8e0da] flex items-center justify-between gap-2 bg-[#eff3f0]">
+              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                 <h2
                   id="modal-launch-title"
                   className="text-sm font-bold text-[#141f17]"
@@ -425,7 +430,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                   Dia {formatFullDate(date)}
                 </h2>
                 {dayDailyTransactions.length > 0 && (
-                  <span className="px-2 py-0.5 rounded-md bg-[#fff3cd] border border-[#ffe69c] text-[11px] font-bold text-[#7c5800] tabular-nums">
+                  <span className="px-2 py-0.5 rounded-md bg-[#fff3cd] border border-[#ffe69c] text-[11px] font-bold text-[#7c5800] tabular-nums shrink-0">
                     Diário: {formatBRL(dayDailySum)}
                   </span>
                 )}
@@ -433,7 +438,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
               <button
                 type="button"
                 onClick={closeLaunchModal}
-                className="w-8 h-8 rounded-lg text-[#526657] hover:bg-white flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-lg text-[#526657] hover:bg-white flex items-center justify-center shrink-0 cursor-pointer"
                 aria-label="Fechar modal"
               >
                 <X className="w-4 h-4" />
@@ -488,10 +493,10 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                             key={tx.id}
                             className="p-3 rounded-xl border-2 border-[#2d6a3e] bg-[#eef6f0] shadow-md space-y-2.5 transition-all"
                           >
-                            <div className="flex items-center justify-between">
-                              <span className="text-[11px] font-bold text-[#1b5e20] flex items-center gap-1.5">
-                                <span className="w-2 h-2 rounded-full bg-[#2d6a3e] animate-pulse" />
-                                <span>
+                            <div className="flex items-center justify-between gap-2 min-w-0">
+                              <span className="text-[11px] font-bold text-[#1b5e20] flex items-center gap-1.5 min-w-0">
+                                <span className="w-2 h-2 rounded-full bg-[#2d6a3e] animate-pulse shrink-0" />
+                                <span className="truncate">
                                   Editando:{" "}
                                   {tx.description || tx.category || badgeLabel}
                                 </span>
@@ -499,7 +504,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                               <button
                                 type="button"
                                 onClick={cancelInlineEdit}
-                                className="text-[11px] font-semibold text-[#526657] hover:text-[#141f17] cursor-pointer"
+                                className="text-[11px] font-semibold text-[#526657] hover:text-[#141f17] shrink-0 cursor-pointer"
                               >
                                 Cancelar
                               </button>
@@ -545,8 +550,8 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                             </div>
 
                             {/* Inline Value + (if Saída) Payment Method */}
-                            <div className="flex items-center gap-2">
-                              <div className="flex-1">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+                              <div className="flex-1 min-w-0">
                                 <label className="block text-[10px] font-bold text-[#2d6a3e] uppercase mb-0.5">
                                   Valor (R$)
                                 </label>
@@ -567,12 +572,12 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                                     }
                                   }}
                                   placeholder="0,00"
-                                  className="w-full h-9 px-2.5 rounded-lg border border-[#2d6a3e] bg-white text-right text-sm font-bold text-[#141f17] focus:outline-none focus:ring-2 focus:ring-[#2d6a3e]"
+                                  className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-[#2d6a3e] bg-white text-right text-sm font-bold text-[#141f17] focus:outline-none focus:ring-2 focus:ring-[#2d6a3e]"
                                 />
                               </div>
 
                               {editType === "expense_fixed" && (
-                                <div>
+                                <div className="min-w-0">
                                   <label className="block text-[10px] font-bold text-[#526657] uppercase mb-0.5">
                                     Pagamento
                                   </label>
@@ -781,9 +786,11 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                               type="button"
                               onClick={() => startInlineEdit(tx)}
                               className="h-7 px-2 rounded-md border border-[#cfd8d2] bg-white hover:bg-[#eff3f0] text-[#141f17] text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                              aria-label="Editar transação"
+                              title="Editar"
                             >
                               <Pencil className="w-3 h-3" />
-                              <span>Editar</span>
+                              <span className="hidden sm:inline">Editar</span>
                             </button>
 
                             <button
@@ -791,13 +798,15 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                               disabled={deletingTxId === tx.id}
                               onClick={() => handleDeleteTransaction(tx)}
                               className="h-7 px-2 rounded-md border border-[#ef9a9a] bg-[#ffebee] hover:bg-[#ffcdd2] text-[#9e1c1c] text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                              aria-label="Excluir transação"
+                              title="Excluir"
                             >
                               {deletingTxId === tx.id ? (
                                 <Loader2 className="w-3 h-3 animate-spin" />
                               ) : (
                                 <Trash2 className="w-3 h-3" />
                               )}
-                              <span>Excluir</span>
+                              <span className="hidden sm:inline">Excluir</span>
                             </button>
                           </div>
                         </div>
@@ -856,11 +865,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                         {active && (
                           <motion.span
                             layoutId="launch-modal-tab-pill"
-                            transition={{
-                              type: "spring",
-                              stiffness: 450,
-                              damping: 34,
-                            }}
+                            transition={SPRING_SNAPPY}
                             className="absolute inset-0 bg-white rounded-md shadow-2xs -z-10"
                           />
                         )}
@@ -895,8 +900,8 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                 {/* Cartão & Parcelas (apenas para Saída - RN-05 & RN-09) */}
                 {txType === "expense_fixed" && (
                   <div className="p-2.5 rounded-lg bg-[#eff3f0] border border-[#d5ded8] space-y-2">
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className="grid grid-cols-2 gap-1 bg-white p-0.5 rounded-md border border-[#d5ded8]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-1 bg-white p-0.5 rounded-md border border-[#d5ded8] min-w-0">
                         <button
                           type="button"
                           onClick={() => {
@@ -933,7 +938,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                         onChange={(e) =>
                           setInstallments(Number(e.target.value))
                         }
-                        className="w-full h-8 px-2 rounded-md border border-[#c5d1c8] bg-white text-xs font-semibold text-[#141f17] disabled:opacity-50"
+                        className="w-full min-w-0 h-8 px-2 rounded-md border border-[#c5d1c8] bg-white text-xs font-semibold text-[#141f17] disabled:opacity-50"
                       >
                         {Array.from({ length: 18 }, (_, i) => i + 1).map(
                           (n) => (
@@ -949,7 +954,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                     </div>
 
                     {paymentMethod === "credit_card" && (
-                      <div className="text-[11px] text-[#141f17] flex justify-between">
+                      <div className="text-[11px] text-[#141f17] flex flex-wrap items-center justify-between gap-1.5">
                         <span>
                           Fecha dia {settings.creditCardClosingDay} • Vence dia{" "}
                           {settings.creditCardDueDay}
@@ -1033,7 +1038,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                 </div>
 
                 {/* Simulação & Preview Fim do Mês */}
-                <div className="p-2 rounded-lg bg-[#eff3f0] border border-[#d5ded8] flex items-center justify-between text-xs">
+                <div className="p-2 rounded-lg bg-[#eff3f0] border border-[#d5ded8] flex flex-wrap items-center justify-between gap-1.5 text-xs">
                   <button
                     type="button"
                     onClick={() => setIsSimulation(!isSimulation)}

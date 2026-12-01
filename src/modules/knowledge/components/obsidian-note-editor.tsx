@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   CalendarDays,
   Code2,
@@ -13,6 +14,7 @@ import {
   Plus,
 } from "lucide-react";
 import { toast } from "sonner";
+import { EASE_FLUID, TabPill } from "@/core/components/motion-primitives";
 import { createNoteAction } from "@/modules/knowledge/actions";
 import {
   KNOWLEDGE_SPACE_MAP,
@@ -573,21 +575,31 @@ function AutoGrowMarkdownTextarea({
         className="w-full p-2.5 rounded-xl border border-[#2d6a3e] bg-[#fafcfa] font-mono text-xs sm:text-[13px] leading-relaxed text-[#141f17] focus:outline-none focus:ring-2 focus:ring-[#2d6a3e]/15 resize-y"
       />
 
-      {wikiMatch && (
-        <WikilinkAutocompletePopover
-          candidates={wikiCandidates}
-          query={wikiMatch.query}
-          selectedIdx={selectedIdx}
-          onSelect={(cand) =>
-            insertSnippetAt(
-              `[${cand.label}](${cand.href})`,
-              wikiMatch.startIdx,
-              wikiMatch.endIdx
-            )
-          }
-          onCreateNote={(title) => void handleCreateInlineNote(title)}
-        />
-      )}
+      <AnimatePresence>
+        {wikiMatch && wikiCandidates.length > 0 && (
+          <motion.div
+            key="wikilink-autocomplete"
+            initial={{ opacity: 0, y: -4, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            transition={{ duration: 0.14, ease: EASE_FLUID }}
+          >
+            <WikilinkAutocompletePopover
+              candidates={wikiCandidates}
+              query={wikiMatch.query}
+              selectedIdx={selectedIdx}
+              onSelect={(cand) =>
+                insertSnippetAt(
+                  `[${cand.label}](${cand.href})`,
+                  wikiMatch.startIdx,
+                  wikiMatch.endIdx
+                )
+              }
+              onCreateNote={(title) => void handleCreateInlineNote(title)}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -745,8 +757,8 @@ export function ObsidianNoteEditor({
       }}
     >
       {/* Slim Live Editor Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#e5ebe7]">
-        <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-xl border border-[#d5ded8]">
+      <div className="relative flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#e5ebe7]">
+        <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-xl border border-[#d5ded8] max-w-full min-w-0 overflow-x-auto no-scrollbar">
           {[
             { id: "direct", label: "Direto (Live)", icon: Eye },
             { id: "split", label: "Lado a Lado", icon: Columns2 },
@@ -765,20 +777,26 @@ export function ObsidianNoteEditor({
                   }
                   setViewMode(m.id as EditorViewMode);
                 }}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                className={`relative px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   active
-                    ? "bg-white text-[#141f17] shadow-2xs"
+                    ? "text-[#141f17]"
                     : "text-[#4e6153] hover:text-[#141f17]"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 text-[#2d6a3e]" />
-                <span>{m.label}</span>
+                {active && (
+                  <TabPill
+                    layoutId="obsidian-editor-mode-pill"
+                    className="absolute inset-0 rounded-lg bg-white shadow-2xs"
+                  />
+                )}
+                <Icon className="w-3.5 h-3.5 text-[#2d6a3e] relative z-10 shrink-0" />
+                <span className="relative z-10">{m.label}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="flex items-center gap-1.5 relative">
+        <div className="flex items-center gap-1.5">
           <input
             ref={fileInputRef}
             type="file"
@@ -813,19 +831,28 @@ export function ObsidianNoteEditor({
             <Link2 className="w-3.5 h-3.5 text-[#2d6a3e]" />
             <span>Conectar [[</span>
           </button>
+        </div>
 
+        <AnimatePresence>
           {linkPickerOpen && (
-            <div className="absolute right-0 top-9 w-80 bg-white rounded-xl border border-[#cfd8d2] shadow-xl p-3 z-30 space-y-2.5">
+            <motion.div
+              key="obsidian-link-picker-popover"
+              initial={{ opacity: 0, y: -6, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -4, scale: 0.97 }}
+              transition={{ duration: 0.15, ease: EASE_FLUID }}
+              className="absolute left-0 right-0 sm:left-auto sm:right-0 top-full mt-1.5 sm:w-80 max-w-full bg-white rounded-xl border border-[#cfd8d2] shadow-xl p-3 z-30 space-y-2.5"
+            >
               <div className="space-y-1.5">
                 <label className="block text-[10px] font-bold text-[#526657]">
                   Vincular dia do Bullet Journal
                 </label>
-                <div className="flex gap-1.5">
+                <div className="flex gap-1.5 min-w-0">
                   <input
                     type="date"
                     value={bujoDateInput}
                     onChange={(e) => setBujoDateInput(e.target.value)}
-                    className="flex-1 h-7 px-2 rounded-lg border border-[#cfd8d2] text-xs"
+                    className="flex-1 min-w-0 w-full h-7 px-2 rounded-lg border border-[#cfd8d2] text-xs"
                   />
                   <button
                     type="button"
@@ -835,7 +862,7 @@ export function ObsidianNoteEditor({
                         `/bujo/${bujoDateInput}`
                       )
                     }
-                    className="h-7 px-2.5 rounded-lg bg-[#2d6a3e] text-white text-[11px] font-bold cursor-pointer"
+                    className="h-7 px-2.5 rounded-lg bg-[#2d6a3e] text-white text-[11px] font-bold shrink-0 cursor-pointer"
                   >
                     Inserir
                   </button>
@@ -872,9 +899,9 @@ export function ObsidianNoteEditor({
                   ))}
                 </div>
               </div>
-            </div>
+            </motion.div>
           )}
-        </div>
+        </AnimatePresence>
       </div>
 
       {/* MODE 1: DIRECT OBSIDIAN LIVE BLOCKS */}
@@ -899,7 +926,7 @@ export function ObsidianNoteEditor({
                     autoFocus
                     minRows={Math.max(2, Math.min(12, block.endLine - block.startLine + 1))}
                   />
-                  <div className="mt-1 flex items-center justify-between text-[10px] text-[#526657]">
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-[10px] text-[#526657]">
                     <span>Digite [[ para linkar • Ctrl+V cola imagem • Esc ou clique fora salva</span>
                     <button
                       type="button"
@@ -907,7 +934,7 @@ export function ObsidianNoteEditor({
                         e.preventDefault();
                         commitBlockEdit(block);
                       }}
-                      className="font-bold text-[#2d6a3e] hover:underline cursor-pointer"
+                      className="font-bold text-[#2d6a3e] hover:underline shrink-0 cursor-pointer"
                     >
                       Concluir bloco
                     </button>
@@ -979,7 +1006,7 @@ export function ObsidianNoteEditor({
       {/* MODE 2: SPLIT LIVE (SIDE-BY-SIDE) */}
       {viewMode === "split" && (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-3.5 items-start">
-          <div>
+          <div className="min-w-0">
             <AutoGrowMarkdownTextarea
               value={markdown}
               onChange={onChangeMarkdown}
@@ -994,7 +1021,7 @@ export function ObsidianNoteEditor({
               textareaRefOut={mainTextareaRef}
             />
           </div>
-          <div className="p-4 rounded-xl border border-[#e4ebe6] bg-[#fafcfa] min-h-[420px]">
+          <div className="min-w-0 p-4 rounded-xl border border-[#e4ebe6] bg-[#fafcfa] min-h-[420px]">
             <RichNoteMarkdown
               content={markdown}
               onToggleCheckboxLine={handleToggleCheckboxLine}

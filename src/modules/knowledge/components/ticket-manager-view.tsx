@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
   AlertTriangle,
@@ -24,6 +25,12 @@ import {
   Ticket,
 } from "lucide-react";
 import { NavLink } from "@/core/components/nav-link";
+import {
+  EASE_FLUID,
+  SPRING_GENTLE,
+  SPRING_SNAPPY,
+  TabPill,
+} from "@/core/components/motion-primitives";
 import {
   TICKET_STAGES,
   TICKET_STAGE_ORDER,
@@ -243,9 +250,9 @@ export function TicketManagerView({
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="bg-white rounded-2xl border border-[#cfd8d2] p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-xl border border-[#d5ded8]">
+      <div className="bg-white rounded-2xl border border-[#cfd8d2] p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3 min-w-0 max-w-full">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+          <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-xl border border-[#d5ded8] max-w-full min-w-0 overflow-x-auto no-scrollbar">
             {(
               [
                 { id: "kanban", label: "Kanban", icon: LayoutGrid },
@@ -261,14 +268,20 @@ export function TicketManagerView({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveView(tab.id)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  className={`relative px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     activeView === tab.id
-                      ? "bg-white text-[#141f17] shadow-2xs"
+                      ? "text-[#141f17]"
                       : "text-[#4e6153] hover:text-[#141f17]"
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5 text-[#2d6a3e]" />
-                  <span>{tab.label}</span>
+                  {activeView === tab.id && (
+                    <TabPill
+                      layoutId="ticket-view-pill"
+                      className="absolute inset-0 rounded-lg bg-white shadow-2xs"
+                    />
+                  )}
+                  <Icon className="w-3.5 h-3.5 text-[#2d6a3e] relative z-10 shrink-0" />
+                  <span className="relative z-10">{tab.label}</span>
                 </button>
               );
             })}
@@ -282,13 +295,19 @@ export function TicketManagerView({
                     key={s}
                     type="button"
                     onClick={() => setGanttScale(s)}
-                    className={`px-2 py-1 rounded text-[11px] font-bold cursor-pointer ${
-                      ganttScale === s
-                        ? "bg-white text-[#141f17] shadow-2xs"
-                        : "text-[#526657]"
+                    className={`relative px-2 py-1 rounded text-[11px] font-bold cursor-pointer transition-colors ${
+                      ganttScale === s ? "text-[#141f17]" : "text-[#526657]"
                     }`}
                   >
-                    {s === "day" ? "Dia" : "Semana"}
+                    {ganttScale === s && (
+                      <TabPill
+                        layoutId="ticket-gantt-scale-pill"
+                        className="absolute inset-0 rounded bg-white shadow-2xs"
+                      />
+                    )}
+                    <span className="relative z-10">
+                      {s === "day" ? "Dia" : "Semana"}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -307,8 +326,8 @@ export function TicketManagerView({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative w-48 sm:w-56">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0">
+          <div className="relative w-full sm:w-56">
             <Search className="w-3.5 h-3.5 text-[#526657] absolute left-2.5 top-2.5" />
             <input
               type="text"
@@ -322,7 +341,7 @@ export function TicketManagerView({
           <select
             value={systemFilter}
             onChange={(e) => setSystemFilter(e.target.value)}
-            className="h-8 px-2.5 rounded-xl border border-[#cfd8d2] bg-white text-xs font-semibold text-[#141f17]"
+            className="h-8 max-w-full min-w-0 px-2.5 rounded-xl border border-[#cfd8d2] bg-white text-xs font-semibold text-[#141f17]"
           >
             <option value="all">Todos sistemas</option>
             {systemsList.map((s) => (
@@ -353,9 +372,17 @@ export function TicketManagerView({
         </div>
       </div>
 
+      <AnimatePresence mode="wait">
       {/* VIEW 1: KANBAN BOARD (Drag & Drop + 1-Click Stage Advance) */}
       {activeView === "kanban" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <motion.div
+          key="ticket-view-kanban"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.18, ease: EASE_FLUID }}
+          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5"
+        >
           {TICKET_STAGE_ORDER.map((stageId, stageIdx) => {
             const meta = TICKET_STAGES[stageId];
             const colTickets = filteredTickets.filter((t) => t.stage === stageId);
@@ -414,20 +441,24 @@ export function TicketManagerView({
                   {colTickets.map((t) => {
                     const nextStage = TICKET_STAGE_ORDER[stageIdx + 1];
                     return (
-                      <div
+                      <motion.div
                         key={t.note.id}
-                        draggable
-                        onDragStart={(e) => {
-                          setDraggedId(t.note.id);
-                          e.dataTransfer.setData("text/plain", t.note.id);
-                          e.dataTransfer.effectAllowed = "move";
-                        }}
-                        onDragEnd={() => {
-                          setDraggedId(null);
-                          setDragOverStage(null);
-                        }}
-                        className="bg-white rounded-xl border border-[#cfd8d2] hover:border-[#2d6a3e] p-3 shadow-2xs space-y-2 cursor-grab active:cursor-grabbing"
+                        layout="position"
+                        transition={SPRING_GENTLE}
                       >
+                        <div
+                          draggable
+                          onDragStart={(e) => {
+                            setDraggedId(t.note.id);
+                            e.dataTransfer.setData("text/plain", t.note.id);
+                            e.dataTransfer.effectAllowed = "move";
+                          }}
+                          onDragEnd={() => {
+                            setDraggedId(null);
+                            setDragOverStage(null);
+                          }}
+                          className="bg-white rounded-xl border border-[#cfd8d2] hover:border-[#2d6a3e] p-3 shadow-2xs space-y-2 cursor-grab active:cursor-grabbing"
+                        >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
@@ -505,8 +536,8 @@ export function TicketManagerView({
                         )}
 
                         {/* 1-Click Stage Buttons */}
-                        <div className="flex items-center justify-between gap-1 pt-1.5 border-t border-[#eff3f0]">
-                          <div className="flex items-center gap-1">
+                        <div className="flex flex-wrap items-center justify-between gap-1 pt-1.5 border-t border-[#eff3f0]">
+                          <div className="flex flex-wrap items-center gap-1">
                             {TICKET_STAGE_ORDER.map((s) => (
                               <button
                                 key={s}
@@ -529,8 +560,10 @@ export function TicketManagerView({
                             ))}
                           </div>
                           {nextStage && (
-                            <button
+                            <motion.button
                               type="button"
+                              whileTap={{ scale: 0.94 }}
+                              transition={SPRING_SNAPPY}
                               onClick={() =>
                                 void onTransitionStatus(t.note.id, nextStage)
                               }
@@ -539,22 +572,30 @@ export function TicketManagerView({
                             >
                               <span>Avançar</span>
                               <ArrowRight className="w-2.5 h-2.5" />
-                            </button>
+                            </motion.button>
                           )}
                         </div>
-                      </div>
+                        </div>
+                      </motion.div>
                     );
                   })}
                 </div>
               </div>
             );
           })}
-        </div>
+        </motion.div>
       )}
 
       {/* VIEW 2: GANTT TIMELINE */}
       {activeView === "gantt" && (
-        <div className="bg-white rounded-2xl border border-[#cfd8d2] overflow-hidden shadow-2xs">
+        <motion.div
+          key="ticket-view-gantt"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.18, ease: EASE_FLUID }}
+          className="bg-white rounded-2xl border border-[#cfd8d2] overflow-hidden shadow-2xs"
+        >
           {!ganttData ? (
             <div className="p-10 text-center text-xs text-[#526657]">
               Nenhum chamado encontrado para exibir no Gantt.
@@ -650,7 +691,7 @@ export function TicketManagerView({
               </div>
 
               {/* Right Scrollable Timeline */}
-              <div className="flex-1 overflow-x-auto thin-scroll">
+              <div className="flex-1 min-w-0 w-full overflow-x-auto thin-scroll">
                 <div style={{ width: ganttData.totalWidth }}>
                   {/* Header */}
                   <div className="h-12 bg-[#f8faf8] border-b border-[#d8e0da] flex">
@@ -782,13 +823,20 @@ export function TicketManagerView({
               </div>
             </div>
           )}
-        </div>
+        </motion.div>
       )}
 
       {/* VIEW 3: TABLE VIEW */}
       {activeView === "table" && (
-        <div className="bg-white rounded-2xl border border-[#cfd8d2] overflow-x-auto shadow-2xs">
-          <table className="w-full text-left border-collapse text-xs">
+        <motion.div
+          key="ticket-view-table"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.18, ease: EASE_FLUID }}
+          className="bg-white rounded-2xl border border-[#cfd8d2] overflow-x-auto shadow-2xs"
+        >
+          <table className="w-full min-w-[720px] text-left border-collapse text-xs">
             <thead>
               <tr className="bg-[#f8faf8] border-b border-[#d8e0da] text-[11px] font-extrabold uppercase tracking-wider text-[#526657]">
                 {[
@@ -925,12 +973,19 @@ export function TicketManagerView({
               ))}
             </tbody>
           </table>
-        </div>
+        </motion.div>
       )}
 
       {/* VIEW 4: CALENDAR VIEW */}
       {activeView === "calendar" && (
-        <div className="bg-white rounded-2xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3">
+        <motion.div
+          key="ticket-view-calendar"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.18, ease: EASE_FLUID }}
+          className="bg-white rounded-2xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3"
+        >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <button
@@ -960,73 +1015,84 @@ export function TicketManagerView({
             </h3>
           </div>
 
-          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-[#526657]">
-            {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((w) => (
-              <div key={w} className="py-1">
-                {w}
+          <div className="overflow-x-auto thin-scroll -mx-1 px-1">
+            <div className="min-w-[540px] sm:min-w-0 space-y-1.5">
+              <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-[#526657]">
+                {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((w) => (
+                  <div key={w} className="py-1">
+                    {w}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
 
-          <div className="space-y-1.5">
-            {calendarWeeks.map((week, wi) => (
-              <div key={wi} className="grid grid-cols-7 gap-1.5">
-                {week.map((cell, ci) => {
-                  if (!cell.iso) {
-                    return (
-                      <div
-                        key={ci}
-                        className="min-h-[96px] rounded-xl bg-[#f8faf8]/50 border border-[#eff3f0]"
-                      />
-                    );
-                  }
-                  const dayTickets = filteredTickets.filter(
-                    (t) => t.startDate <= cell.iso! && cell.iso! <= t.endDate
-                  );
-                  const isToday = cell.iso === todayIso;
-                  return (
-                    <div
-                      key={cell.iso}
-                      className={`min-h-[96px] rounded-xl border p-1.5 flex flex-col gap-1 ${
-                        isToday
-                          ? "border-[#2d6a3e] bg-[#e8f5e9]/35"
-                          : "border-[#e4ebe6] bg-white"
-                      }`}
-                    >
-                      <div className="text-[11px] font-extrabold text-[#37473b] tabular-nums">
-                        {cell.dayNum}
-                      </div>
-                      <div className="space-y-1 overflow-hidden">
-                        {dayTickets.slice(0, 3).map((t) => (
-                          <NavLink
-                            key={t.note.id}
-                            href={`/notas/${t.note.slug}`}
-                            style={{
-                              backgroundColor: TICKET_STAGES[t.stage].color,
-                            }}
-                            className="block px-1.5 py-0.5 rounded text-[10px] font-bold text-white truncate hover:brightness-95"
-                          >
-                            <span>{t.note.title}</span>
-                          </NavLink>
-                        ))}
-                        {dayTickets.length > 3 && (
-                          <div className="text-[9.5px] font-bold text-[#526657] px-1">
-                            +{dayTickets.length - 3} mais
+              <div className="space-y-1.5">
+                {calendarWeeks.map((week, wi) => (
+                  <div key={wi} className="grid grid-cols-7 gap-1.5">
+                    {week.map((cell, ci) => {
+                      if (!cell.iso) {
+                        return (
+                          <div
+                            key={ci}
+                            className="min-h-[96px] rounded-xl bg-[#f8faf8]/50 border border-[#eff3f0]"
+                          />
+                        );
+                      }
+                      const dayTickets = filteredTickets.filter(
+                        (t) => t.startDate <= cell.iso! && cell.iso! <= t.endDate
+                      );
+                      const isToday = cell.iso === todayIso;
+                      return (
+                        <div
+                          key={cell.iso}
+                          className={`min-h-[96px] min-w-0 overflow-hidden rounded-xl border p-1.5 flex flex-col gap-1 ${
+                            isToday
+                              ? "border-[#2d6a3e] bg-[#e8f5e9]/35"
+                              : "border-[#e4ebe6] bg-white"
+                          }`}
+                        >
+                          <div className="text-[11px] font-extrabold text-[#37473b] tabular-nums">
+                            {cell.dayNum}
                           </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+                          <div className="space-y-1 overflow-hidden min-w-0">
+                            {dayTickets.slice(0, 3).map((t) => (
+                              <NavLink
+                                key={t.note.id}
+                                href={`/notas/${t.note.slug}`}
+                                style={{
+                                  backgroundColor: TICKET_STAGES[t.stage].color,
+                                }}
+                                className="block px-1.5 py-0.5 rounded text-[10px] font-bold text-white truncate hover:brightness-95"
+                              >
+                                <span>{t.note.title}</span>
+                              </NavLink>
+                            ))}
+                            {dayTickets.length > 3 && (
+                              <div className="text-[9.5px] font-bold text-[#526657] px-1">
+                                +{dayTickets.length - 3} mais
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* VIEW 5: FLOW & ANALYTICS */}
       {activeView === "analytics" && (
-        <div className="space-y-4">
+        <motion.div
+          key="ticket-view-analytics"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.18, ease: EASE_FLUID }}
+          className="space-y-4"
+        >
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {[
               {
@@ -1101,25 +1167,30 @@ export function TicketManagerView({
                   );
                   return analytics.stageStats.map((s) => (
                     <div key={s.stage} className="space-y-1 text-xs">
-                      <div className="flex items-center justify-between font-bold">
-                        <span className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-1 font-bold">
+                        <span className="flex items-center gap-1.5 min-w-0">
                           <span
-                            className="w-2.5 h-2.5 rounded-full"
+                            className="w-2.5 h-2.5 rounded-full shrink-0"
                             style={{ backgroundColor: s.color }}
                           />
-                          <span>{s.label}</span>
+                          <span className="break-words">{s.label}</span>
                         </span>
-                        <span className="text-[#526657] tabular-nums">
+                        <span className="text-[#526657] tabular-nums shrink-0">
                           {s.avgDays}d média ({s.totalDays}d total • {s.ticketCount}x)
                         </span>
                       </div>
                       <div className="h-2.5 rounded-full bg-[#eff3f0] overflow-hidden">
-                        <div
+                        <motion.div
+                          initial={{ scaleX: 0 }}
+                          animate={{
+                            scaleX: Math.max(0.05, Math.min(1, s.avgDays / maxAvg)),
+                          }}
+                          transition={{ duration: 0.45, ease: EASE_FLUID }}
                           style={{
-                            width: `${Math.max(5, (s.avgDays / maxAvg) * 100)}%`,
+                            transformOrigin: "left center",
                             backgroundColor: s.color,
                           }}
-                          className="h-full rounded-full"
+                          className="h-full w-full rounded-full"
                         />
                       </div>
                     </div>
@@ -1143,9 +1214,9 @@ export function TicketManagerView({
                     <NavLink
                       key={t.note.id}
                       href={`/notas/${t.note.slug}`}
-                      className="flex items-center justify-between px-3 py-2 rounded-xl border border-[#e4ebe6] hover:border-[#2d6a3e] text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[#e4ebe6] hover:border-[#2d6a3e] text-xs"
                     >
-                      <div>
+                      <div className="min-w-0 flex-1 break-words">
                         <span className="font-extrabold text-[#141f17]">
                           {t.note.title}
                         </span>
@@ -1153,7 +1224,7 @@ export function TicketManagerView({
                           {t.systemLabel}
                         </span>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-[10.5px] font-bold text-red-700">
+                      <span className="px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-[10.5px] font-bold text-red-700 shrink-0">
                         {t.reworkCount} retrabalho(s)
                       </span>
                     </NavLink>
@@ -1174,18 +1245,18 @@ export function TicketManagerView({
                   key={`${tr.ticketId}_${tr.date}_${i}`}
                   className="py-2 flex flex-wrap items-center justify-between gap-2"
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded bg-[#f4f6f4] border border-[#e4ebe6] font-mono text-[11px] font-bold text-[#37473b]">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <span className="px-2 py-0.5 rounded bg-[#f4f6f4] border border-[#e4ebe6] font-mono text-[11px] font-bold text-[#37473b] shrink-0">
                       {tr.date}
                     </span>
                     <NavLink
                       href={`/notas/${tr.ticketSlug}`}
-                      className="font-extrabold text-[#141f17] hover:text-[#2d6a3e] hover:underline"
+                      className="font-extrabold text-[#141f17] hover:text-[#2d6a3e] hover:underline break-words"
                     >
                       <span>{tr.ticketTitle}</span>
                     </NavLink>
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                     {tr.fromStage && (
                       <>
                         <span
@@ -1212,8 +1283,9 @@ export function TicketManagerView({
               ))}
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 }

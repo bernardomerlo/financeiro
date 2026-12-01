@@ -151,6 +151,68 @@ export function resolveHabitBoolean(
 }
 
 /**
+ * Pure habit toggle state machine:
+ * Every click ALWAYS flips the visual `value` (`!current.value`).
+ * - If the next value matches `current.autoValue`, clears manual override (`null`, source: "auto").
+ * - Otherwise persists an explicit manual override (`1` or `0`, source: "manual").
+ */
+export function resolveNextHabitToggle(current: ResolvedHabitState): {
+  override: number | null;
+  nextState: ResolvedHabitState;
+} {
+  const nextValue = !current.value;
+  if (nextValue === current.autoValue) {
+    return {
+      override: null,
+      nextState: {
+        value: current.autoValue,
+        source: "auto",
+        autoValue: current.autoValue,
+      },
+    };
+  }
+  return {
+    override: nextValue ? 1 : 0,
+    nextState: {
+      value: nextValue,
+      source: "manual",
+      autoValue: current.autoValue,
+    },
+  };
+}
+
+/**
+ * Surgically re-inserts a single deleted task (or subtask) back into its list
+ * without clobbering concurrent mutations to sibling tasks.
+ */
+export function restoreTaskInList(
+  tasks: BujoTaskDTO[],
+  task: BujoTaskDTO,
+  parentId: string | null,
+  originalIndex: number
+): BujoTaskDTO[] {
+  if (parentId) {
+    return tasks.map((parent) => {
+      if (parent.id !== parentId) return parent;
+      if (parent.subtasks.some((s) => s.id === task.id)) return parent;
+      const clampedIndex = Math.max(
+        0,
+        Math.min(originalIndex, parent.subtasks.length)
+      );
+      const nextSubtasks = [...parent.subtasks];
+      nextSubtasks.splice(clampedIndex, 0, task);
+      return { ...parent, subtasks: nextSubtasks };
+    });
+  }
+
+  if (tasks.some((t) => t.id === task.id)) return tasks;
+  const clampedIndex = Math.max(0, Math.min(originalIndex, tasks.length));
+  const next = [...tasks];
+  next.splice(clampedIndex, 0, task);
+  return next;
+}
+
+/**
  * Mirrors the Log Anual.md heatmap color algorithm:
  * - sleepScore >= 75: green, intensity = sleepScore
  * - 0 < sleepScore < 75: red, intensity = 100 - sleepScore

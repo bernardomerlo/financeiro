@@ -156,12 +156,12 @@ export function HubRadarStrip({
 
       {/* Live Inventory Strip across all active modules */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
-        <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6]">
-          <div className="text-[11px] text-[#526657] font-semibold flex items-center gap-1">
-            <Wallet className="w-3.5 h-3.5 text-[#2d6a3e]" />
-            <span>Finanças & Notificações</span>
+        <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] min-w-0">
+          <div className="text-[11px] text-[#526657] font-semibold flex items-center gap-1 min-w-0">
+            <Wallet className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+            <span className="truncate">Finanças & Notificações</span>
           </div>
-          <div className="text-sm font-extrabold text-[#141f17] mt-0.5 tabular-nums">
+          <div className="text-sm font-extrabold text-[#141f17] mt-0.5 tabular-nums break-words">
             {coverage.realFinanceTransactionsCount} lançamento(s)
           </div>
           <div className="text-[10px] text-[#526657] mt-0.5">
@@ -178,12 +178,12 @@ export function HubRadarStrip({
           </div>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6]">
-          <div className="text-[11px] text-[#526657] font-semibold flex items-center gap-1">
-            <Moon className="w-3.5 h-3.5 text-[#0284c7]" />
-            <span>Sono (Samsung Health)</span>
+        <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] min-w-0">
+          <div className="text-[11px] text-[#526657] font-semibold flex items-center gap-1 min-w-0">
+            <Moon className="w-3.5 h-3.5 text-[#0284c7] shrink-0" />
+            <span className="truncate">Sono (Samsung Health)</span>
           </div>
-          <div className="text-sm font-extrabold text-[#141f17] mt-0.5 tabular-nums">
+          <div className="text-sm font-extrabold text-[#141f17] mt-0.5 tabular-nums break-words">
             {coverage.sleepsCount} noite(s) •{" "}
             {coverage.avgSleepMinutes != null
               ? formatDurationHoursMinutes(coverage.avgSleepMinutes)
@@ -198,12 +198,12 @@ export function HubRadarStrip({
           </div>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6]">
-          <div className="text-[11px] text-[#526657] font-semibold flex items-center gap-1">
-            <Dumbbell className="w-3.5 h-3.5 text-[#d97706]" />
-            <span>Treinos & Exercícios</span>
+        <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] min-w-0">
+          <div className="text-[11px] text-[#526657] font-semibold flex items-center gap-1 min-w-0">
+            <Dumbbell className="w-3.5 h-3.5 text-[#d97706] shrink-0" />
+            <span className="truncate">Treinos & Exercícios</span>
           </div>
-          <div className="text-sm font-extrabold text-[#141f17] mt-0.5 tabular-nums">
+          <div className="text-sm font-extrabold text-[#141f17] mt-0.5 tabular-nums break-words">
             {coverage.exercisesCount} sessão(ões)
           </div>
           <div className="text-[10px] text-[#526657] mt-0.5">
@@ -212,12 +212,12 @@ export function HubRadarStrip({
           </div>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6]">
-          <div className="text-[11px] text-[#526657] font-semibold flex items-center gap-1">
-            <BookOpenCheck className="w-3.5 h-3.5 text-[#6b21a8]" />
-            <span>Bullet Journal</span>
+        <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] min-w-0">
+          <div className="text-[11px] text-[#526657] font-semibold flex items-center gap-1 min-w-0">
+            <BookOpenCheck className="w-3.5 h-3.5 text-[#6b21a8] shrink-0" />
+            <span className="truncate">Bullet Journal</span>
           </div>
-          <div className="text-sm font-extrabold text-[#141f17] mt-0.5 tabular-nums">
+          <div className="text-sm font-extrabold text-[#141f17] mt-0.5 tabular-nums break-words">
             {coverage.bujoDaysCount} dia(s) • {coverage.bujoNotesCount} nota(s)
           </div>
           <div className="text-[10px] text-[#526657] mt-0.5">
@@ -226,12 +226,12 @@ export function HubRadarStrip({
           </div>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6]">
-          <div className="text-[11px] text-[#526657] font-semibold flex items-center gap-1">
-            <Library className="w-3.5 h-3.5 text-[#7c5800]" />
-            <span>Biblioteca</span>
+        <div className="col-span-2 lg:col-span-1 p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] min-w-0">
+          <div className="text-[11px] text-[#526657] font-semibold flex items-center gap-1 min-w-0">
+            <Library className="w-3.5 h-3.5 text-[#7c5800] shrink-0" />
+            <span className="truncate">Biblioteca</span>
           </div>
-          <div className="text-sm font-extrabold text-[#141f17] mt-0.5 tabular-nums">
+          <div className="text-sm font-extrabold text-[#141f17] mt-0.5 tabular-nums break-words">
             {coverage.booksTotal} livro(s) • {coverage.booksFinished} lido(s)
           </div>
           <div className="text-[10px] text-[#526657] mt-0.5">
@@ -305,20 +305,20 @@ export function CrossModuleDashboardTab({
     <div className="space-y-4">
       {/* Row 1: Complete Registered Data Inventory across 4 Modules */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-bold text-[#141f17]">
-            <span className="flex items-center gap-1.5">
-              <Wallet className="w-4 h-4 text-[#2d6a3e]" />
-              <span>Financeiro Real</span>
+        <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs space-y-1.5 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold text-[#141f17]">
+            <span className="flex items-center gap-1.5 min-w-0">
+              <Wallet className="w-4 h-4 text-[#2d6a3e] shrink-0" />
+              <span className="truncate">Financeiro Real</span>
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-[#e8f5e9] text-[#1b5e20] text-[10px]">
+            <span className="px-2 py-0.5 rounded-full bg-[#e8f5e9] text-[#1b5e20] text-[10px] shrink-0">
               {coverage.activeRecurringCount} fixo(s)
             </span>
           </div>
           <div className="text-xl font-extrabold text-[#141f17] tabular-nums">
             {coverage.realFinanceTransactionsCount} transações
           </div>
-          <div className="text-[11px] text-[#526657]">
+          <div className="text-[11px] text-[#526657] break-words">
             {coverage.topFinanceTag ? (
               <>
                 Top Tag: <strong>{coverage.topFinanceTag}</strong> (
@@ -331,14 +331,14 @@ export function CrossModuleDashboardTab({
           </div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-bold text-[#141f17]">
-            <span className="flex items-center gap-1.5">
-              <Bell className="w-4 h-4 text-[#9a3412]" />
-              <span>Automação MacroDroid</span>
+        <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs space-y-1.5 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold text-[#141f17]">
+            <span className="flex items-center gap-1.5 min-w-0">
+              <Bell className="w-4 h-4 text-[#9a3412] shrink-0" />
+              <span className="truncate">Automação MacroDroid</span>
             </span>
             <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+              className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                 coverage.notificationsPending > 0
                   ? "bg-[#fff3cd] text-[#7c5800]"
                   : "bg-[#eff3f0] text-[#526657]"
@@ -350,26 +350,26 @@ export function CrossModuleDashboardTab({
           <div className="text-xl font-extrabold text-[#141f17] tabular-nums">
             {coverage.notificationsApproved}/{coverage.notificationsTotal} aprovadas
           </div>
-          <div className="text-[11px] text-[#526657]">
+          <div className="text-[11px] text-[#526657] break-words">
             Automático: <strong>{formatBRL(coverage.notificationsApprovedAmount)}</strong>{" "}
             • Pendente: <strong>{formatBRL(coverage.notificationsPendingAmount)}</strong>
           </div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-bold text-[#141f17]">
-            <span className="flex items-center gap-1.5">
-              <HeartPulse className="w-4 h-4 text-[#0284c7]" />
-              <span>Samsung Health</span>
+        <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs space-y-1.5 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold text-[#141f17]">
+            <span className="flex items-center gap-1.5 min-w-0">
+              <HeartPulse className="w-4 h-4 text-[#0284c7] shrink-0" />
+              <span className="truncate">Samsung Health</span>
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-[#e0f2fe] text-[#0369a1] text-[10px]">
+            <span className="px-2 py-0.5 rounded-full bg-[#e0f2fe] text-[#0369a1] text-[10px] shrink-0">
               Score {coverage.avgSleepScore ?? "--"}
             </span>
           </div>
           <div className="text-xl font-extrabold text-[#141f17] tabular-nums">
             {coverage.sleepsCount} sono(s) • {coverage.exercisesCount} treino(s)
           </div>
-          <div className="text-[11px] text-[#526657]">
+          <div className="text-[11px] text-[#526657] break-words">
             Média de sono:{" "}
             <strong>
               {coverage.avgSleepMinutes != null
@@ -380,20 +380,20 @@ export function CrossModuleDashboardTab({
           </div>
         </div>
 
-        <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs space-y-1.5">
-          <div className="flex items-center justify-between text-xs font-bold text-[#141f17]">
-            <span className="flex items-center gap-1.5">
-              <BookOpenCheck className="w-4 h-4 text-[#6b21a8]" />
-              <span>BuJo & Biblioteca</span>
+        <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs space-y-1.5 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold text-[#141f17]">
+            <span className="flex items-center gap-1.5 min-w-0">
+              <BookOpenCheck className="w-4 h-4 text-[#6b21a8] shrink-0" />
+              <span className="truncate">BuJo & Biblioteca</span>
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-[#f3e8ff] text-[#6b21a8] text-[10px]">
+            <span className="px-2 py-0.5 rounded-full bg-[#f3e8ff] text-[#6b21a8] text-[10px] shrink-0">
               {coverage.booksTotal} livros
             </span>
           </div>
           <div className="text-xl font-extrabold text-[#141f17] tabular-nums">
             {coverage.bujoDaysCount} dia(s) • {coverage.readingPagesTotal} pág.
           </div>
-          <div className="text-[11px] text-[#526657]">
+          <div className="text-[11px] text-[#526657] break-words">
             Tarefas: <strong>{coverage.bujoTasksDone}/{coverage.bujoTasksTotal}</strong>{" "}
             • Lidos: <strong>{coverage.booksFinished}</strong> ({coverage.booksReading} lendo)
             {coverage.notesTotal > 0
@@ -441,8 +441,8 @@ export function CrossModuleDashboardTab({
           </div>
 
           <div className="space-y-2 text-xs">
-            <div className="p-2.5 rounded-xl bg-[#e8f5e9]/60 border border-[#a5d6a7] flex items-center justify-between">
-              <div>
+            <div className="p-2.5 rounded-xl bg-[#e8f5e9]/60 border border-[#a5d6a7] flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <div className="font-bold text-[#1b5e20]">
                   Sono Bom (Score ≥ 75 ou ≥ 7h)
                 </div>
@@ -453,7 +453,7 @@ export function CrossModuleDashboardTab({
                     : "--"}
                 </div>
               </div>
-              <div className="text-right tabular-nums">
+              <div className="text-right tabular-nums shrink-0">
                 <div className="text-sm font-extrabold text-[#141f17]">
                   {correlations.goodSleepAvgDailySpent != null
                     ? formatBRL(correlations.goodSleepAvgDailySpent)
@@ -463,8 +463,8 @@ export function CrossModuleDashboardTab({
               </div>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-[#ffebee]/60 border border-[#ef9a9a] flex items-center justify-between">
-              <div>
+            <div className="p-2.5 rounded-xl bg-[#ffebee]/60 border border-[#ef9a9a] flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <div className="font-bold text-[#9e1c1c]">
                   Sono Baixo (Score &lt; 75 ou &lt; 7h)
                 </div>
@@ -475,7 +475,7 @@ export function CrossModuleDashboardTab({
                     : "--"}
                 </div>
               </div>
-              <div className="text-right tabular-nums">
+              <div className="text-right tabular-nums shrink-0">
                 <div className="text-sm font-extrabold text-[#141f17]">
                   {correlations.poorSleepAvgDailySpent != null
                     ? formatBRL(correlations.poorSleepAvgDailySpent)
@@ -485,7 +485,7 @@ export function CrossModuleDashboardTab({
               </div>
             </div>
 
-            <div className="pt-1.5 border-t border-[#eff3f0] flex items-center justify-between text-[11px]">
+            <div className="pt-1.5 border-t border-[#eff3f0] flex flex-wrap items-center justify-between gap-1 text-[11px]">
               <span className="text-[#526657]">Diferença (Sono Baixo - Bom):</span>
               <span className="font-extrabold text-[#141f17] tabular-nums">
                 {correlations.spendingDeltaPoorMinusGood != null
@@ -509,8 +509,8 @@ export function CrossModuleDashboardTab({
           </div>
 
           <div className="space-y-2 text-xs">
-            <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#d5ded8] flex items-center justify-between">
-              <div>
+            <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#d5ded8] flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <div className="font-bold text-[#141f17]">
                   Dias Ativos ({correlations.activeDaysCount})
                 </div>
@@ -519,7 +519,7 @@ export function CrossModuleDashboardTab({
                   <strong>{correlations.activeDaysAvgSleepScore ?? "--"}</strong>
                 </div>
               </div>
-              <div className="text-right tabular-nums">
+              <div className="text-right tabular-nums shrink-0">
                 <div className="text-sm font-extrabold text-[#2d6a3e]">
                   {correlations.activeDaysAvgDailySpent != null
                     ? formatBRL(correlations.activeDaysAvgDailySpent)
@@ -529,8 +529,8 @@ export function CrossModuleDashboardTab({
               </div>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#d5ded8] flex items-center justify-between">
-              <div>
+            <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#d5ded8] flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <div className="font-bold text-[#141f17]">
                   Dias Sem Treino ({correlations.restDaysCount})
                 </div>
@@ -539,7 +539,7 @@ export function CrossModuleDashboardTab({
                   <strong>{correlations.restDaysAvgSleepScore ?? "--"}</strong>
                 </div>
               </div>
-              <div className="text-right tabular-nums">
+              <div className="text-right tabular-nums shrink-0">
                 <div className="text-sm font-extrabold text-[#141f17]">
                   {correlations.restDaysAvgDailySpent != null
                     ? formatBRL(correlations.restDaysAvgDailySpent)
@@ -608,16 +608,16 @@ export function CrossModuleDashboardTab({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
+          <table className="w-full min-w-[560px] text-xs text-left border-collapse">
             <thead>
               <tr className="border-b border-[#d8e0da] text-[11px] text-[#526657]">
-                <th className="py-2 pr-3 font-bold">Dia</th>
-                <th className="py-2 px-3 font-bold text-right">Dias c/ Mov.</th>
-                <th className="py-2 px-3 font-bold text-right">Média Diário</th>
-                <th className="py-2 px-3 font-bold text-right">Estouros Meta</th>
-                <th className="py-2 px-3 font-bold text-right">Sono Médio</th>
-                <th className="py-2 px-3 font-bold text-right">Nota Sono</th>
-                <th className="py-2 pl-3 font-bold text-right">Treinos / Tarefas</th>
+                <th className="py-2 pr-3 font-bold whitespace-nowrap">Dia</th>
+                <th className="py-2 px-3 font-bold text-right whitespace-nowrap">Dias c/ Mov.</th>
+                <th className="py-2 px-3 font-bold text-right whitespace-nowrap">Média Diário</th>
+                <th className="py-2 px-3 font-bold text-right whitespace-nowrap">Estouros Meta</th>
+                <th className="py-2 px-3 font-bold text-right whitespace-nowrap">Sono Médio</th>
+                <th className="py-2 px-3 font-bold text-right whitespace-nowrap">Nota Sono</th>
+                <th className="py-2 pl-3 font-bold text-right whitespace-nowrap">Treinos / Tarefas</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#eff3f0] tabular-nums">
@@ -683,16 +683,16 @@ export function CrossModuleDashboardTab({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left border-collapse">
+          <table className="w-full min-w-[560px] text-xs text-left border-collapse">
             <thead>
               <tr className="border-b border-[#d8e0da] text-[11px] text-[#526657]">
-                <th className="py-2 pr-3 font-bold">Data</th>
-                <th className="py-2 px-3 font-bold text-right">Diário</th>
-                <th className="py-2 px-3 font-bold text-right">Saídas / Entr.</th>
-                <th className="py-2 px-3 font-bold">Top Tag</th>
-                <th className="py-2 px-3 font-bold text-right">Sono</th>
-                <th className="py-2 px-3 font-bold">Hábitos & BuJo</th>
-                <th className="py-2 pl-3 font-bold text-right">Ações</th>
+                <th className="py-2 pr-3 font-bold whitespace-nowrap">Data</th>
+                <th className="py-2 px-3 font-bold text-right whitespace-nowrap">Diário</th>
+                <th className="py-2 px-3 font-bold text-right whitespace-nowrap">Saídas / Entr.</th>
+                <th className="py-2 px-3 font-bold whitespace-nowrap">Top Tag</th>
+                <th className="py-2 px-3 font-bold text-right whitespace-nowrap">Sono</th>
+                <th className="py-2 px-3 font-bold whitespace-nowrap">Hábitos & BuJo</th>
+                <th className="py-2 pl-3 font-bold text-right whitespace-nowrap">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#eff3f0] tabular-nums">

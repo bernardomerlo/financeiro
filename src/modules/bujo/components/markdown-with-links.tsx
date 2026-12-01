@@ -20,7 +20,7 @@ function DateWikilink({ target, label }: { target: string; label: string }) {
           e.preventDefault();
         }
       }}
-      className="inline-flex items-center px-1.5 py-0.2 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-semibold hover:underline"
+      className="inline-flex items-center max-w-full break-words px-1.5 py-0.2 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-semibold hover:underline"
     >
       📅 {label}
     </Link>
@@ -42,7 +42,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
       return (
         <span
           key={idx}
-          className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] text-[11px] font-mono text-[#526657]"
+          className="inline-flex items-center max-w-full break-words px-1.5 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] text-[11px] font-mono text-[#526657]"
         >
           📎 {inner}
         </span>
@@ -64,7 +64,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
       return (
         <span
           key={idx}
-          className="inline-flex items-center px-1.5 py-0.2 rounded bg-[#eff3f0] border border-[#cfd8d2] text-[#2d6a3e] font-semibold"
+          className="inline-flex items-center max-w-full break-words px-1.5 py-0.2 rounded bg-[#eff3f0] border border-[#cfd8d2] text-[#2d6a3e] font-semibold"
           title={`Referência: ${target}`}
         >
           {label}
@@ -119,7 +119,7 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="px-1 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] font-mono text-[11px] text-[#141f17]"
+          className="px-1 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] font-mono text-[11px] text-[#141f17] break-all"
         >
           {part.slice(1, -1)}
         </code>
@@ -144,7 +144,7 @@ export function MarkdownWithLinks({
   const lines = content.split(/\r?\n/);
 
   return (
-    <div className="space-y-1 text-xs text-[#141f17] leading-relaxed">
+    <div className="space-y-1 text-xs text-[#141f17] leading-relaxed min-w-0 break-words">
       {lines.map((line, i) => {
         const lineTrim = line.trim();
         if (!lineTrim) {
@@ -157,7 +157,7 @@ export function MarkdownWithLinks({
           return (
             <div
               key={i}
-              className={`font-extrabold text-[#141f17] pt-1 ${
+              className={`font-extrabold text-[#141f17] pt-1 break-words ${
                 level <= 2 ? "text-sm" : "text-xs"
               }`}
             >
@@ -174,7 +174,7 @@ export function MarkdownWithLinks({
             <div
               key={i}
               style={{ paddingLeft: `${indentPx}px` }}
-              className="flex items-start gap-1.5"
+              className="flex items-start gap-1.5 min-w-0"
             >
               <span
                 className={`mt-0.5 inline-flex items-center justify-center w-3.5 h-3.5 rounded border text-[10px] shrink-0 ${
@@ -185,7 +185,7 @@ export function MarkdownWithLinks({
               >
                 {done ? "✓" : ""}
               </span>
-              <span className={done ? "line-through text-[#526657]" : ""}>
+              <span className={`min-w-0 break-words ${done ? "line-through text-[#526657]" : ""}`}>
                 {renderInlineMarkdown(taskMatch[3])}
               </span>
             </div>
@@ -199,15 +199,15 @@ export function MarkdownWithLinks({
             <div
               key={i}
               style={{ paddingLeft: `${indentPx}px` }}
-              className="flex items-start gap-1.5"
+              className="flex items-start gap-1.5 min-w-0"
             >
-              <span className="text-[#2d6a3e] font-bold mt-0.5">•</span>
-              <span className="flex-1">{renderInlineMarkdown(bulletMatch[2])}</span>
+              <span className="text-[#2d6a3e] font-bold mt-0.5 shrink-0">•</span>
+              <span className="flex-1 min-w-0 break-words">{renderInlineMarkdown(bulletMatch[2])}</span>
             </div>
           );
         }
 
-        return <p key={i}>{renderInlineMarkdown(line)}</p>;
+        return <p key={i} className="break-words">{renderInlineMarkdown(line)}</p>;
       })}
     </div>
   );
