@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
   BookOpenCheck,
+  CalendarClock,
   CalendarDays,
   CalendarRange,
   Loader2,
@@ -62,9 +63,10 @@ function BujoShellInner({
   const refYearMonth = activeYearMonth || refDate.slice(0, 7);
   const refYear = activeYear || Number(refYearMonth.slice(0, 4));
 
+  const isWeekTab = pathname.startsWith("/bujo/semana");
   const isMonthTab = pathname.startsWith("/bujo/mes");
   const isAnnualTab = pathname.startsWith("/bujo/anual");
-  const isDayTab = !isMonthTab && !isAnnualTab;
+  const isDayTab = !isWeekTab && !isMonthTab && !isAnnualTab;
   const isDateBusy = isPendingRoute || Boolean(navState?.isLoadingDay);
 
   function handlePickDate(nextDate: string) {
@@ -121,6 +123,28 @@ function BujoShellInner({
                     />
                   )}
                   <span>Diário</span>
+                </NavLink>
+
+                <NavLink
+                  href="/bujo/semana"
+                  icon={
+                    <CalendarClock className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+                  }
+                  spinnerClassName="w-3.5 h-3.5 animate-spin text-[#2d6a3e] shrink-0"
+                  className={`relative isolate px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
+                    isWeekTab
+                      ? "text-[#141f17]"
+                      : "text-[#4e6153] hover:text-[#141f17]"
+                  }`}
+                >
+                  {isWeekTab && (
+                    <motion.span
+                      layoutId="bujo-shell-tab-pill"
+                      transition={TAB_PILL_SPRING}
+                      className="absolute inset-0 rounded-md bg-white shadow-2xs -z-10"
+                    />
+                  )}
+                  <span>Semana</span>
                 </NavLink>
 
                 <NavLink

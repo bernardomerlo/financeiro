@@ -1,3 +1,6 @@
+import type { LibraryGoals } from "@/core/bi/config";
+import type { LibraryAnalytics } from "./analytics";
+
 export type BookStatus = "reading" | "finished" | "abandoned" | "to_read";
 
 export type ReadingEventType =
@@ -56,6 +59,9 @@ export interface LibraryDashboardData {
     totalPagesReadAllTime: number;
   };
   currentYear: number;
+  todayIso: string;
+  goals: LibraryGoals;
+  analytics: LibraryAnalytics;
 }
 
 export interface BookDetailData {

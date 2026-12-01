@@ -1,6 +1,10 @@
 import type { FinanceDailySummary } from "@/modules/finance/summary";
 import type { HealthDailySummary } from "@/modules/health/summary";
 import type { LibraryDailyBookEntry } from "@/modules/library/summary";
+import type {
+  BujoAnnualAnalytics,
+  BujoMonthExecutiveSummary,
+} from "./analytics";
 
 export type BujoTaskStatus = "todo" | "done" | "cancelled";
 export type BujoTaskSource = "daily" | "annual_log" | "goal";
@@ -17,6 +21,8 @@ export interface BujoTaskDTO {
   source: BujoTaskSource;
   sortOrder: number;
   completedAt: string | null;
+  originalDate?: string | null;
+  migrationCount?: number;
   createdAt: string;
   updatedAt: string;
   subtasks: BujoTaskDTO[];
@@ -129,6 +135,7 @@ export interface BujoMonthViewData {
     readingDays: number;
     totalDailySpent: number;
   };
+  executiveSummary?: BujoMonthExecutiveSummary;
 }
 
 export interface BujoAnnualHeatmapDay {
@@ -144,6 +151,8 @@ export interface BujoAnnualHeatmapDay {
   didReading: boolean;
   dailySpent: number;
   hasNote: boolean;
+  noteWordCount?: number;
+  completedTasksCount?: number;
   color: "green" | "red" | "empty";
   intensity: number; // 0..100
 }
@@ -168,6 +177,7 @@ export interface BujoAnnualViewData {
     vitaminDays: number;
     readingDays: number;
   };
+  annualAnalytics?: BujoAnnualAnalytics;
 }
 
 export type DaySourceRecord = {

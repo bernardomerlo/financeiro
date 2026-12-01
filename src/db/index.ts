@@ -253,6 +253,27 @@ async function runSchemaMigration() {
         data_base64 TEXT NOT NULL,
         created_at TEXT NOT NULL
       )`,
+
+      // BI module (RN-22..RN-30): frozen executive digests + analytics indexes
+      `CREATE TABLE IF NOT EXISTS bi_digests (
+        id TEXT PRIMARY KEY,
+        period_type TEXT NOT NULL,
+        period_key TEXT NOT NULL UNIQUE,
+        vitality_score INTEGER NOT NULL,
+        confidence_pct INTEGER NOT NULL,
+        pillar_scores_json TEXT NOT NULL,
+        metrics_snapshot_json TEXT NOT NULL,
+        highlights_json TEXT NOT NULL,
+        actions_json TEXT NOT NULL,
+        executive_notes TEXT NOT NULL DEFAULT '',
+        generated_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS idx_transactions_date_type ON transactions(date, type)`,
+      `CREATE INDEX IF NOT EXISTS idx_transactions_purchase_date ON transactions(purchase_date)`,
+      `CREATE INDEX IF NOT EXISTS idx_transactions_installment_group ON transactions(installment_group_id)`,
+      `CREATE INDEX IF NOT EXISTS idx_bujo_tasks_status_date ON bujo_tasks(status, date)`,
+      `CREATE INDEX IF NOT EXISTS idx_health_sync_logs_synced_at ON health_sync_logs(synced_at)`,
     ],
     "write"
   );
@@ -283,7 +304,21 @@ async function runSchemaMigration() {
       { name: "notes", definition: "TEXT" },
       { name: "is_manual_override", definition: "INTEGER NOT NULL DEFAULT 0" },
     ]),
+    // BI (RN-28): exact rollover tracking for BuJo tasks
+    ensureColumnsExist("bujo_tasks", [
+      { name: "original_date", definition: "TEXT" },
+      { name: "migration_count", definition: "INTEGER NOT NULL DEFAULT 0" },
+    ]),
+    // BI: Essencial / Assinatura / Cortável classification for recurring rules
+    ensureColumnsExist("recurring_rules", [
+      { name: "essentiality", definition: "TEXT NOT NULL DEFAULT 'essential'" },
+    ]),
   ]);
+
+  // Legacy backfill: tasks created before rollover tracking keep their current date as original
+  await client.execute(
+    `UPDATE bujo_tasks SET original_date = date WHERE original_date IS NULL AND date IS NOT NULL`
+  );
 
   // Migrate any legacy daily_overrides rows into individual expense_daily transactions (RN-03, RN-04, RN-06)
   const legacyOverrides = await client.execute(

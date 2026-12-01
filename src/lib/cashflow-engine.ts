@@ -56,6 +56,7 @@ export interface RecurringRuleRecord {
   dayOfMonth: number;
   paymentMethod: "cash" | "credit_card";
   isActive: boolean;
+  essentiality?: "essential" | "subscription" | "discretionary";
 }
 
 export interface RecurringOccurrenceRecord {

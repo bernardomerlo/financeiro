@@ -24,7 +24,9 @@ import {
   Table as TableIcon,
   Ticket,
 } from "lucide-react";
+import type { TicketSlaConfig } from "@/core/bi/config";
 import { NavLink } from "@/core/components/nav-link";
+import { TicketFlowV2Panel } from "./ticket-flow-v2-panel";
 import {
   EASE_FLUID,
   SPRING_GENTLE,
@@ -47,6 +49,7 @@ type GanttScale = "day" | "week";
 interface TicketManagerViewProps {
   tickets: EnrichedTicket[];
   todayIso: string;
+  initialSlaConfig?: TicketSlaConfig;
   onTransitionStatus: (ticketId: string, nextStage: TicketStage) => Promise<void> | void;
   onOpenNewTicket: (defaultStage?: TicketStage) => void;
 }
@@ -66,6 +69,7 @@ function formatBrShort(iso: string): string {
 export function TicketManagerView({
   tickets,
   todayIso,
+  initialSlaConfig,
   onTransitionStatus,
   onOpenNewTicket,
 }: TicketManagerViewProps) {
@@ -1083,7 +1087,7 @@ export function TicketManagerView({
         </motion.div>
       )}
 
-      {/* VIEW 5: FLOW & ANALYTICS */}
+      {/* VIEW 5: FLOW & ANALYTICS 2.0 (RN-29) */}
       {activeView === "analytics" && (
         <motion.div
           key="ticket-view-analytics"
@@ -1093,146 +1097,11 @@ export function TicketManagerView({
           transition={{ duration: 0.18, ease: EASE_FLUID }}
           className="space-y-4"
         >
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {[
-              {
-                label: "Total Chamados",
-                val: `${analytics.totalTickets}`,
-                icon: ListChecks,
-                color: "text-[#141f17]",
-              },
-              {
-                label: "Em Andamento",
-                val: `${analytics.openTickets}`,
-                icon: Clock,
-                color: "text-blue-700",
-              },
-              {
-                label: "Concluídos",
-                val: `${analytics.completedTickets}`,
-                icon: CheckCircle2,
-                color: "text-emerald-700",
-              },
-              {
-                label: "Lead Time Médio",
-                val: `${analytics.avgLeadTimeDays}d`,
-                icon: Hourglass,
-                color: "text-purple-700",
-              },
-              {
-                label: "Total Retrabalhos",
-                val: `${analytics.totalReworks}`,
-                icon: AlertTriangle,
-                color: "text-amber-700",
-              },
-              {
-                label: "Taxa Retrabalho",
-                val: `${analytics.reworkRatePercent}%`,
-                icon: Ticket,
-                color:
-                  analytics.reworkRatePercent > 25
-                    ? "text-red-700"
-                    : "text-amber-700",
-              },
-            ].map((kpi) => {
-              const Icon = kpi.icon;
-              return (
-                <div
-                  key={kpi.label}
-                  className="bg-white rounded-2xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-1"
-                >
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#526657]">
-                    <Icon className={`w-3.5 h-3.5 ${kpi.color}`} />
-                    <span>{kpi.label}</span>
-                  </div>
-                  <div className={`text-xl font-extrabold tabular-nums ${kpi.color}`}>
-                    {kpi.val}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {/* Average Days per Stage */}
-            <div className="bg-white rounded-2xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3">
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17]">
-                Tempo Médio por Estágio (Cycle Time)
-              </h3>
-              <div className="space-y-2.5">
-                {(() => {
-                  const maxAvg = Math.max(
-                    ...analytics.stageStats.map((s) => s.avgDays),
-                    1
-                  );
-                  return analytics.stageStats.map((s) => (
-                    <div key={s.stage} className="space-y-1 text-xs">
-                      <div className="flex flex-wrap items-center justify-between gap-1 font-bold">
-                        <span className="flex items-center gap-1.5 min-w-0">
-                          <span
-                            className="w-2.5 h-2.5 rounded-full shrink-0"
-                            style={{ backgroundColor: s.color }}
-                          />
-                          <span className="break-words">{s.label}</span>
-                        </span>
-                        <span className="text-[#526657] tabular-nums shrink-0">
-                          {s.avgDays}d média ({s.totalDays}d total • {s.ticketCount}x)
-                        </span>
-                      </div>
-                      <div className="h-2.5 rounded-full bg-[#eff3f0] overflow-hidden">
-                        <motion.div
-                          initial={{ scaleX: 0 }}
-                          animate={{
-                            scaleX: Math.max(0.05, Math.min(1, s.avgDays / maxAvg)),
-                          }}
-                          transition={{ duration: 0.45, ease: EASE_FLUID }}
-                          style={{
-                            transformOrigin: "left center",
-                            backgroundColor: s.color,
-                          }}
-                          className="h-full w-full rounded-full"
-                        />
-                      </div>
-                    </div>
-                  ));
-                })()}
-              </div>
-            </div>
-
-            {/* Rework Watchlist */}
-            <div className="bg-white rounded-2xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3">
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17]">
-                Gargalos & Retrabalho
-              </h3>
-              {analytics.reworkTickets.length === 0 ? (
-                <p className="text-xs text-[#526657] py-4">
-                  Nenhuma regressão de status detectada no histórico.
-                </p>
-              ) : (
-                <div className="space-y-1.5">
-                  {analytics.reworkTickets.map((t) => (
-                    <NavLink
-                      key={t.note.id}
-                      href={`/notas/${t.note.slug}`}
-                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[#e4ebe6] hover:border-[#2d6a3e] text-xs"
-                    >
-                      <div className="min-w-0 flex-1 break-words">
-                        <span className="font-extrabold text-[#141f17]">
-                          {t.note.title}
-                        </span>
-                        <span className="text-[#526657] ml-2">
-                          {t.systemLabel}
-                        </span>
-                      </div>
-                      <span className="px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-[10.5px] font-bold text-red-700 shrink-0">
-                        {t.reworkCount} retrabalho(s)
-                      </span>
-                    </NavLink>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
+          <TicketFlowV2Panel
+            tickets={filteredTickets}
+            todayIso={todayIso}
+            initialSlaConfig={initialSlaConfig}
+          />
 
           {/* Recent Status Transitions */}
           <div className="bg-white rounded-2xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3">

@@ -586,6 +586,174 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
           </table>
         </div>
       </FadeSection>
+
+      {/* Monthly Executive BI Summary (RN-28) */}
+      {data.executiveSummary && (
+        <FadeSection className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17]">
+                Resumo Executivo do Mês (RN-28)
+              </h2>
+              <p className="text-[11px] text-[#526657]">
+                Execução raiz vs subtarefas • Qualidade dos dias (0–4 hábitos) • Perfil Seg–Dom • Entidades mais mencionadas
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+              <span className="px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-bold">
+                Raiz: {data.executiveSummary.tasks.root.executionPct ?? "--"}% (
+                {data.executiveSummary.tasks.root.done}/
+                {data.executiveSummary.tasks.root.done + data.executiveSummary.tasks.root.open})
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-[#eff3f0] border border-[#d5ded8] text-[#37473b] font-bold">
+                Subtarefas: {data.executiveSummary.tasks.subtasks.executionPct ?? "--"}%
+              </span>
+              {data.executiveSummary.tasks.overallCancelRatePct != null && (
+                <span
+                  className={`px-2 py-0.5 rounded-full font-bold border ${
+                    data.executiveSummary.tasks.overallCancelRateAlert
+                      ? "bg-[#ffebee] text-[#9e1c1c] border-[#ef9a9a]"
+                      : "bg-[#f8faf8] text-[#526657] border-[#d5ded8]"
+                  }`}
+                >
+                  Descarte: {data.executiveSummary.tasks.overallCancelRatePct}%
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* 4 Habits KPIs with streaks & MoM deltas */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {data.executiveSummary.habits.map((h) => (
+              <div
+                key={h.key}
+                className="p-3 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1 text-xs"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-[#141f17]">{h.label}</span>
+                  <span className="font-black text-[#2d6a3e] tabular-nums">
+                    {h.pct != null ? `${h.pct}%` : "--"}
+                  </span>
+                </div>
+                <div className="text-[10.5px] text-[#526657] tabular-nums">
+                  {h.daysDone}/{h.elapsedDays}d ({h.weeklyAvg}x/sem • meta {h.weeklyTarget}x)
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-[#526657] tabular-nums">
+                  <span>
+                    Streak: <strong>{h.currentStreak}d</strong> (rec. {h.bestStreak}d)
+                  </span>
+                  {h.deltaPct != null && h.deltaPct !== 0 && (
+                    <span
+                      className={`font-bold ${
+                        h.deltaPct > 0 ? "text-[#1b5e20]" : "text-[#9e1c1c]"
+                      }`}
+                    >
+                      {h.deltaPct > 0 ? "+" : ""}
+                      {h.deltaPct}pp
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Day Quality Distribution + Weekday Profile + Top Entities */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <div className="lg:col-span-4 p-3 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-2 text-xs">
+              <div className="font-extrabold text-[#141f17]">
+                Qualidade dos Dias ({data.executiveSummary.dayQuality.elapsedDays}d decorridos)
+              </div>
+              <div className="h-3 rounded-full bg-[#e4ebe6] overflow-hidden flex">
+                <div
+                  className="bg-[#1b5e20]"
+                  style={{ width: `${data.executiveSummary.dayQuality.perfectPct ?? 0}%` }}
+                  title={`4/4 Perfeitos: ${data.executiveSummary.dayQuality.perfectDays}d`}
+                />
+                <div
+                  className="bg-[#49af5d]"
+                  style={{ width: `${data.executiveSummary.dayQuality.goodPct ?? 0}%` }}
+                  title={`2–3/4 Bons: ${data.executiveSummary.dayQuality.goodDays}d`}
+                />
+                <div
+                  className="bg-[#d97706]"
+                  style={{ width: `${data.executiveSummary.dayQuality.lowPct ?? 0}%` }}
+                  title={`1/4 Baixos: ${data.executiveSummary.dayQuality.lowDays}d`}
+                />
+                <div
+                  className="bg-[#cbd5e1]"
+                  style={{ width: `${data.executiveSummary.dayQuality.zeroPct ?? 0}%` }}
+                  title={`0/4 Zerados: ${data.executiveSummary.dayQuality.zeroDays}d`}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-1 text-[10.5px] text-[#4e6153] tabular-nums">
+                <span>🟢 4/4: <strong>{data.executiveSummary.dayQuality.perfectDays}d</strong></span>
+                <span>🟩 2–3/4: <strong>{data.executiveSummary.dayQuality.goodDays}d</strong></span>
+                <span>🟠 1/4: <strong>{data.executiveSummary.dayQuality.lowDays}d</strong></span>
+                <span>⚪ 0/4: <strong>{data.executiveSummary.dayQuality.zeroDays}d</strong></span>
+              </div>
+              <div className="pt-1.5 border-t border-[#e4ebe6] text-[10.5px] text-[#526657]">
+                Log Anual: <strong>{data.executiveSummary.annualLogFulfillment.fulfillmentPct ?? "--"}%</strong> cumprido •{" "}
+                Diário escrito: <strong>{data.executiveSummary.journalPct ?? "--"}%</strong> ({data.executiveSummary.journalDays}d)
+              </div>
+            </div>
+
+            <div className="lg:col-span-4 p-3 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1.5 text-xs">
+              <div className="font-extrabold text-[#141f17]">
+                Perfil por Dia da Semana (Seg–Dom)
+              </div>
+              <div className="space-y-1">
+                {data.executiveSummary.weekdayProfile.map((w) => (
+                  <div key={w.weekdayIndex} className="flex items-center gap-2 text-[11px]">
+                    <span className="w-7 font-bold text-[#141f17]">{w.label}</span>
+                    <div className="flex-1 h-2 rounded-full bg-[#e4ebe6] overflow-hidden">
+                      <div
+                        className="h-full bg-[#2d6a3e] rounded-full"
+                        style={{ width: `${Math.min(100, ((w.avgHabits ?? 0) / 4) * 100)}%` }}
+                      />
+                    </div>
+                    <span className="w-11 text-right font-bold tabular-nums text-[#2d6a3e]">
+                      {w.avgHabits != null ? `${w.avgHabits.toFixed(1)}/4` : "—"}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-4 p-3 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-2 text-xs">
+              <div className="font-extrabold text-[#141f17]">
+                Entidades Mais Citadas no Mês
+              </div>
+              {data.executiveSummary.topEntities.length === 0 ? (
+                <p className="text-[11px] text-[#526657]">
+                  Nenhuma entidade conectada via links neste mês ainda.
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {data.executiveSummary.topEntities.map((ent) =>
+                    ent.href ? (
+                      <Link
+                        key={ent.slug}
+                        href={ent.href}
+                        className="px-2 py-1 rounded-lg bg-white border border-[#d5ded8] hover:border-[#2d6a3e] text-[11px] font-bold text-[#141f17] transition-colors"
+                      >
+                        {ent.label}{" "}
+                        <span className="text-[#2d6a3e]">({ent.count})</span>
+                      </Link>
+                    ) : (
+                      <span
+                        key={ent.slug}
+                        className="px-2 py-1 rounded-lg bg-white border border-[#d5ded8] text-[11px] font-bold text-[#37473b]"
+                      >
+                        {ent.label} ({ent.count})
+                      </span>
+                    )
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </FadeSection>
+      )}
     </div>
   );
 }

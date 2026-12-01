@@ -3,6 +3,8 @@ import { getTodayIsoDate } from "@/lib/cashflow-engine";
 import {
   getEnrichedTicketsData,
   getKnowledgeDashboardData,
+  getKnowledgeHealthData,
+  getTicketSlaConfig,
 } from "@/modules/knowledge/queries";
 import {
   KnowledgeHomeClient,
@@ -21,18 +23,24 @@ export default async function NotasPage({
     q?: string;
   }>;
 }) {
-  const [initialData, initialTickets, params] = await Promise.all([
-    getKnowledgeDashboardData(),
-    getEnrichedTicketsData(),
-    searchParams,
-  ]);
-
   const todayIso = getTodayIsoDate(
     new Date(),
     process.env.APP_TIMEZONE || undefined
   );
+
+  const [initialData, initialTickets, initialHealthReport, initialSlaConfig, params] =
+    await Promise.all([
+      getKnowledgeDashboardData(),
+      getEnrichedTicketsData(),
+      getKnowledgeHealthData(todayIso),
+      getTicketSlaConfig(),
+      searchParams,
+    ]);
+
   const viewParam: KnowledgeMainView =
-    params.view === "tickets" || params.view === "graph"
+    params.view === "tickets" ||
+    params.view === "graph" ||
+    params.view === "health"
       ? params.view
       : "home";
 
@@ -41,6 +49,8 @@ export default async function NotasPage({
       <KnowledgeHomeClient
         initialData={initialData}
         initialTickets={initialTickets}
+        initialHealthReport={initialHealthReport}
+        initialSlaConfig={initialSlaConfig}
         todayIso={todayIso}
         initialView={viewParam}
         initialFolder={params.folder ?? ""}

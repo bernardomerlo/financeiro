@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  BarChart3,
   BookOpen,
   BookOpenCheck,
   CheckCircle2,
@@ -10,11 +11,13 @@ import {
   Loader2,
   Plus,
   Search,
+  SlidersHorizontal,
   Sparkles,
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import type { LibraryGoals } from "@/core/bi/config";
 import { TopNavbar } from "@/core/components/top-navbar";
 import { NavLink } from "@/core/components/nav-link";
 import {
@@ -33,7 +36,13 @@ import { formatShortDate } from "@/lib/format";
 import {
   createBookAction,
   logReadingSessionAction,
+  saveLibraryGoalsAction,
 } from "@/modules/library/actions";
+import {
+  BookEtaBadge,
+  LibraryBiPanel,
+  LibraryGoalsModal,
+} from "./library-bi-panel";
 import { BOOK_STATUS_META } from "@/modules/library/library-utils";
 import type {
   BookDTO,
@@ -90,6 +99,10 @@ export function LibraryDashboardClient({
 }: LibraryDashboardClientProps) {
   const router = useRouter();
   const [books, setBooks] = useState<BookDTO[]>(initialData.books);
+  const [libraryView, setLibraryView] = useState<"shelf" | "bi">("shelf");
+  const [goals, setGoals] = useState<LibraryGoals>(initialData.goals);
+  const [isGoalsModalOpen, setIsGoalsModalOpen] = useState(false);
+  const [isSavingGoals, setIsSavingGoals] = useState(false);
   const [statusFilter, setStatusFilter] = useState<"all" | BookStatus>("all");
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -150,6 +163,23 @@ export function LibraryDashboardClient({
       abandoned: books.filter((b) => b.status === "abandoned").length,
     };
   }, [books]);
+
+  async function handleSaveGoals(next: LibraryGoals) {
+    setIsSavingGoals(true);
+    try {
+      const res = await saveLibraryGoalsAction(next);
+      if (res?.ok) {
+        setGoals(res.goals);
+        setIsGoalsModalOpen(false);
+        toast.success("Metas de leitura salvas!");
+        router.refresh();
+      }
+    } catch {
+      toast.error("Erro ao salvar metas de leitura.");
+    } finally {
+      setIsSavingGoals(false);
+    }
+  }
 
   function openQuickLog(book: BookDTO) {
     setLogBook(book);
@@ -310,16 +340,54 @@ export function LibraryDashboardClient({
             </div>
           </div>
 
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.96 }}
-            transition={SPRING_SNAPPY}
-            onClick={() => setIsNewBookOpen(true)}
-            className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Novo Livro</span>
-          </motion.button>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] text-xs font-bold">
+              <button
+                type="button"
+                onClick={() => setLibraryView("shelf")}
+                className={`px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
+                  libraryView === "shelf"
+                    ? "bg-white text-[#141f17] shadow-2xs"
+                    : "text-[#4e6153] hover:text-[#141f17]"
+                }`}
+              >
+                Estante
+              </button>
+              <button
+                type="button"
+                onClick={() => setLibraryView("bi")}
+                className={`px-2.5 py-1 rounded-md flex items-center gap-1 cursor-pointer transition-colors ${
+                  libraryView === "bi"
+                    ? "bg-white text-[#141f17] shadow-2xs"
+                    : "text-[#4e6153] hover:text-[#141f17]"
+                }`}
+              >
+                <BarChart3 className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                <span>BI & Métricas</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsGoalsModalOpen(true)}
+              className="h-8 px-2.5 rounded-lg border border-[#2d6a3e]/40 bg-[#e8f5e9] hover:bg-[#dcedde] text-[#1b5e20] text-xs font-bold flex items-center gap-1 cursor-pointer"
+              title="Editar metas de livros/ano e páginas/dia (RN-30)"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Metas</span>
+            </button>
+
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.96 }}
+              transition={SPRING_SNAPPY}
+              onClick={() => setIsNewBookOpen(true)}
+              className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Novo Livro</span>
+            </motion.button>
+          </div>
         </FadeSection>
 
         {/* KPI Cards */}
@@ -373,7 +441,16 @@ export function LibraryDashboardClient({
           </StaggerItem>
         </StaggerGrid>
 
+        {/* BI & Reading Analytics Panel (RN-30) */}
+        {libraryView === "bi" && (
+          <LibraryBiPanel
+            analytics={{ ...initialData.analytics, goals }}
+            onOpenGoals={() => setIsGoalsModalOpen(true)}
+          />
+        )}
+
         {/* Filters & Search */}
+        {libraryView === "shelf" && (
         <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs space-y-2.5 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
             <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] max-w-full min-w-0 overflow-x-auto no-scrollbar">
@@ -451,9 +528,10 @@ export function LibraryDashboardClient({
             </div>
           )}
         </div>
+        )}
 
         {/* Books Grid */}
-        {filteredBooks.length === 0 ? (
+        {libraryView === "shelf" && (filteredBooks.length === 0 ? (
           <div className="bg-white rounded-xl border border-[#cfd8d2] p-8 text-center text-xs text-[#526657]">
             Nenhum livro encontrado com os filtros atuais.
           </div>
@@ -502,6 +580,9 @@ export function LibraryDashboardClient({
                         >
                           {statusMeta.label}
                         </span>
+                        {book.status === "reading" && (
+                          <BookEtaBadge eta={initialData.analytics.etas[book.id]} />
+                        )}
                         {book.tags.slice(0, 2).map((tag) => (
                           <span
                             key={tag}
@@ -567,7 +648,7 @@ export function LibraryDashboardClient({
               );
             })}
           </StaggerGrid>
-        )}
+        ))}
 
         {/* Recent Reading Logs Across Library */}
         {initialData.recentLogs.length > 0 && (
@@ -873,6 +954,15 @@ export function LibraryDashboardClient({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {isGoalsModalOpen && (
+        <LibraryGoalsModal
+          goals={goals}
+          isSaving={isSavingGoals}
+          onClose={() => setIsGoalsModalOpen(false)}
+          onSave={handleSaveGoals}
+        />
+      )}
     </div>
   );
 }

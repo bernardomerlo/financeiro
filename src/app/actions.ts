@@ -122,6 +122,8 @@ export async function fetchInitialCashflowData(): Promise<{
       dayOfMonth: r.dayOfMonth,
       paymentMethod: (r.paymentMethod as RecurringRuleRecord["paymentMethod"]) || "cash",
       isActive: Boolean(r.isActive),
+      essentiality:
+        (r.essentiality as RecurringRuleRecord["essentiality"]) || "essential",
     })),
     recurringOccurrences: rawOccurrences.map((occ) => ({
       id: occ.id,
@@ -717,12 +719,14 @@ export async function upsertRecurringRuleAction(rule: {
   type: "income" | "expense_fixed";
   category?: string;
   dayOfMonth: number;
+  essentiality?: "essential" | "subscription" | "discretionary";
 }) {
   const id = rule.id || `rec_${crypto.randomUUID()}`;
+  const essentiality = rule.essentiality || "essential";
   await client.execute({
-    sql: `INSERT OR REPLACE INTO recurring_rules (id, title, amount, type, category, day_of_month, payment_method, is_active)
-          VALUES (?, ?, ?, ?, ?, ?, 'cash', 1)`,
-    args: [id, rule.title, rule.amount, rule.type, rule.category ?? "Outros", rule.dayOfMonth],
+    sql: `INSERT OR REPLACE INTO recurring_rules (id, title, amount, type, category, day_of_month, payment_method, is_active, essentiality)
+          VALUES (?, ?, ?, ?, ?, ?, 'cash', 1, ?)`,
+    args: [id, rule.title, rule.amount, rule.type, rule.category ?? "Outros", rule.dayOfMonth, essentiality],
   });
   revalidateFinancePaths();
   return id;
@@ -811,15 +815,16 @@ export interface ApproveNotificationInput {
   installments?: number;
 }
 
-export async function fetchMobileNotificationsAction(): Promise<
-  MobileNotificationRecord[]
-> {
+export async function fetchMobileNotificationsAction(
+  limit = 120
+): Promise<MobileNotificationRecord[]> {
   await ensureSchema();
+  const safeLimit = Math.max(1, Math.min(1000, Math.round(limit)));
   const rows = await db
     .select()
     .from(mobileNotifications)
     .orderBy(desc(mobileNotifications.originalTimestamp))
-    .limit(120);
+    .limit(safeLimit);
 
   const validRecords: MobileNotificationRecord[] = [];
   const staleIgnoredIds: string[] = [];

@@ -16,6 +16,7 @@ import {
   LayoutGrid,
   Library,
   Search,
+  Sparkles,
   Wallet,
   BookOpenCheck,
 } from "lucide-react";
@@ -76,10 +77,9 @@ export function TopNavbar({
   const isLibraryModule = pathname.startsWith("/biblioteca");
   const isNotesModule =
     pathname.startsWith("/notas") || pathname.startsWith("/conhecimento");
+  const isInsightsModule = pathname.startsWith("/insights");
   const isFinanceModule =
-    pathname.startsWith("/financeiro") ||
-    pathname.startsWith("/insights") ||
-    pathname.startsWith("/notificacoes");
+    pathname.startsWith("/financeiro") || pathname.startsWith("/notificacoes");
   const isHubHome = pathname === "/" || pathname.startsWith("/hub");
 
   const {
@@ -347,6 +347,23 @@ export function TopNavbar({
               )}
               <span className="relative z-10">Saúde</span>
             </NavLink>
+            <NavLink
+              href="/insights"
+              data-active={isInsightsModule ? "true" : undefined}
+              icon={<Sparkles className="w-3 h-3 text-[#2d6a3e] shrink-0 relative z-10" />}
+              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0 relative z-10"
+              className={`relative px-2 py-1 rounded-md text-[11px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${
+                isInsightsModule ? "text-[#141f17]" : "text-[#4e6153]"
+              }`}
+            >
+              {isInsightsModule && (
+                <TabPill
+                  layoutId="mobile-hub-nav-pill"
+                  className="absolute inset-0 rounded-md bg-white shadow-2xs"
+                />
+              )}
+              <span className="relative z-10">BI 360°</span>
+            </NavLink>
           </div>
         </div>
 
@@ -530,6 +547,24 @@ export function TopNavbar({
               )}
               <span className="relative z-10">Saúde</span>
             </NavLink>
+
+            <NavLink
+              href="/insights"
+              icon={<Sparkles className="w-3.5 h-3.5 shrink-0 relative z-10" />}
+              spinnerClassName="w-3.5 h-3.5 animate-spin shrink-0 relative z-10"
+              className={`relative px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                isInsightsModule ? "text-white" : "text-[#c5d1c8] hover:text-white"
+              }`}
+              title="Central Personal BI 360°"
+            >
+              {isInsightsModule && (
+                <TabPill
+                  layoutId="desktop-hub-nav-pill"
+                  className="absolute inset-0 rounded-md bg-[#2d6a3e]"
+                />
+              )}
+              <span className="relative z-10">BI 360°</span>
+            </NavLink>
           </div>
 
           <button
@@ -564,8 +599,6 @@ export function TopNavbar({
                 ].map((tab) => {
                   const isActive =
                     pathname === tab.href ||
-                    (tab.href === "/financeiro/insights" &&
-                      pathname === "/insights") ||
                     (tab.href === "/financeiro/notificacoes" &&
                       pathname === "/notificacoes");
                   const Icon = tab.icon;

@@ -3,7 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { desc, eq } from "drizzle-orm";
 import { client, db, ensureSchema } from "@/db";
+import { bujoDays, settings } from "@/db/schema";
+import {
+  BI_SETTING_KEYS,
+  parseHealthGoals,
+  type HealthGoals,
+} from "@/core/bi/config";
+import { getTodayIsoDate } from "@/lib/cashflow-engine";
 import { healthExercises, healthSleeps, healthSyncLogs } from "./schema";
+import type { HealthAnalyticsBujoDayRow } from "./analytics";
 
 export interface HealthSleepRecord {
   uid: string;
@@ -47,33 +55,65 @@ export interface HealthSyncLogRecord {
 }
 
 export interface HealthDashboardData {
+  todayIso: string;
+  nowIso: string;
+  goals: HealthGoals;
   sleeps: HealthSleepRecord[];
   exercises: HealthExerciseRecord[];
   syncLogs: HealthSyncLogRecord[];
+  bujoDays: HealthAnalyticsBujoDayRow[];
 }
 
 export async function fetchHealthDashboardDataAction(): Promise<HealthDashboardData> {
   await ensureSchema();
+  const nowIso = new Date().toISOString();
+  const todayIso = getTodayIsoDate(
+    new Date(),
+    process.env.APP_TIMEZONE || undefined
+  );
 
-  const [rawSleeps, rawExercises, rawLogs] = await Promise.all([
-    db
-      .select()
-      .from(healthSleeps)
-      .orderBy(desc(healthSleeps.endTime))
-      .limit(120),
-    db
-      .select()
-      .from(healthExercises)
-      .orderBy(desc(healthExercises.startTime))
-      .limit(120),
-    db
-      .select()
-      .from(healthSyncLogs)
-      .orderBy(desc(healthSyncLogs.createdAt))
-      .limit(25),
-  ]);
+  const [rawSleeps, rawExercises, rawLogs, rawBujoDays, rawGoalSetting] =
+    await Promise.all([
+      db
+        .select()
+        .from(healthSleeps)
+        .orderBy(desc(healthSleeps.endTime))
+        .limit(400),
+      db
+        .select()
+        .from(healthExercises)
+        .orderBy(desc(healthExercises.startTime))
+        .limit(400),
+      db
+        .select()
+        .from(healthSyncLogs)
+        .orderBy(desc(healthSyncLogs.createdAt))
+        .limit(30),
+      db
+        .select({
+          date: bujoDays.date,
+          gymOverride: bujoDays.gymOverride,
+          cardioOverride: bujoDays.cardioOverride,
+          vitamin: bujoDays.vitamin,
+          sleepMinutesOverride: bujoDays.sleepMinutesOverride,
+          sleepScoreOverride: bujoDays.sleepScoreOverride,
+        })
+        .from(bujoDays)
+        .orderBy(desc(bujoDays.date))
+        .limit(400),
+      db
+        .select()
+        .from(settings)
+        .where(eq(settings.key, BI_SETTING_KEYS.healthGoals))
+        .limit(1),
+    ]);
+
+  const goals = parseHealthGoals(rawGoalSetting[0]?.value);
 
   return {
+    todayIso,
+    nowIso,
+    goals,
     sleeps: rawSleeps.map((s) => ({
       uid: s.uid,
       date: s.date,
@@ -112,7 +152,32 @@ export async function fetchHealthDashboardDataAction(): Promise<HealthDashboardD
       exercisesUpserted: l.exercisesUpserted,
       createdAt: l.createdAt,
     })),
+    bujoDays: rawBujoDays.map((b) => ({
+      date: b.date,
+      gymOverride: b.gymOverride,
+      cardioOverride: b.cardioOverride,
+      vitamin: b.vitamin,
+      sleepMinutesOverride: b.sleepMinutesOverride,
+      sleepScoreOverride: b.sleepScoreOverride,
+    })),
   };
+}
+
+export async function saveHealthGoalsAction(
+  input: Partial<HealthGoals>
+): Promise<{ ok: boolean; goals: HealthGoals }> {
+  await ensureSchema();
+  const sanitized = parseHealthGoals(JSON.stringify(input));
+  await client.execute({
+    sql: `INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)`,
+    args: [BI_SETTING_KEYS.healthGoals, JSON.stringify(sanitized)],
+  });
+  revalidatePath("/");
+  revalidatePath("/saude");
+  revalidatePath("/bujo");
+  revalidatePath("/bujo/semana");
+  revalidatePath("/insights");
+  return { ok: true, goals: sanitized };
 }
 
 export async function updateHealthSleepManualAction(input: {

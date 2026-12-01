@@ -27,8 +27,11 @@ import {
   Target,
   ShieldAlert,
   Clock,
+  CreditCard,
   Filter,
+  History,
   RotateCcw,
+  Smartphone,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useCashflowStore } from "@/store/use-cashflow-store";
@@ -45,14 +48,12 @@ import {
 import { formatBRL, formatFullDate, formatShortDate } from "@/lib/format";
 import { TopNavbar } from "@/core/components/top-navbar";
 import { NavLink } from "@/core/components/nav-link";
+import type { FinanceNotificationRecord } from "../analytics";
 import {
-  computeCrossInsightsReport,
-  type CrossInsightsPayload,
-} from "@/core/hub/cross-insights";
-import {
-  CrossModuleDashboardTab,
-  HubRadarStrip,
-} from "./cross-insights-panel";
+  BehaviorMacroDroidTab,
+  CreditCardCascadeTab,
+  HistoricalSeriesTab,
+} from "./finance-bi-panels";
 import { LaunchModal } from "./launch-modal";
 import { DayDetailDrawer } from "./day-detail-drawer";
 import { DayTransactionsHoverPreview } from "./day-transactions-hover-preview";
@@ -73,12 +74,14 @@ interface InsightsClientProps {
     recurringRules: RecurringRuleRecord[];
     recurringOccurrences: RecurringOccurrenceRecord[];
   };
-  initialCrossData?: CrossInsightsPayload;
+  initialNotifications?: FinanceNotificationRecord[];
 }
 
 type DashboardViewTab =
   | "overview"
-  | "cross"
+  | "card_cascade"
+  | "behavior"
+  | "history"
   | "categories"
   | "heatmap"
   | "quarterly"
@@ -100,7 +103,7 @@ const WEEKDAY_LABELS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 export function InsightsClient({
   initialData,
-  initialCrossData,
+  initialNotifications = [],
 }: InsightsClientProps) {
   const {
     isHydrated,
@@ -248,33 +251,12 @@ export function InsightsClient({
     [projection.months]
   );
 
-  const crossReport = useMemo(
-    () =>
-      computeCrossInsightsReport({
-        referenceToday: activeSettings.referenceToday,
-        dailySpendingTarget: activeSettings.dailySpendingTarget,
-        transactions: mergedTransactions,
-        recurringRules: isHydrated
-          ? recurringRules
-          : initialData.recurringRules,
-        payload: initialCrossData ?? {
-          sleeps: [],
-          exercises: [],
-          bujoDays: [],
-          bujoTasks: [],
-          notifications: [],
-        },
-      }),
-    [
-      activeSettings.referenceToday,
-      activeSettings.dailySpendingTarget,
-      mergedTransactions,
-      isHydrated,
-      recurringRules,
-      initialData.recurringRules,
-      initialCrossData,
-    ]
-  );
+  const activeRecurringRules = isHydrated
+    ? recurringRules
+    : initialData.recurringRules;
+  const activeRecurringOccurrences = isHydrated
+    ? recurringOccurrences
+    : initialData.recurringOccurrences;
 
   const selectedDayRow = selectedDayForDetail
     ? projection.allDaysMap[selectedDayForDetail] || null
@@ -984,6 +966,14 @@ export function InsightsClient({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <NavLink
+                href="/insights"
+                className="h-8 px-3 rounded-lg bg-[#e8f5e9] hover:bg-[#dcedde] border border-[#a5d6a7] text-[#1b5e20] text-xs font-bold flex items-center gap-1.5 transition-colors"
+                title="Abrir Central Personal BI 360° (Correlações, Vitality Score e Data Health)"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>BI 360°</span>
+              </NavLink>
               <button
                 type="button"
                 onClick={handleSimulateSuggestedTarget}
@@ -1006,7 +996,7 @@ export function InsightsClient({
             </div>
           </div>
 
-          {/* 6 Dashboard View Switcher Pills */}
+          {/* 8 Specialist Financial BI View Switcher Pills */}
           <div className="flex items-center gap-1 max-w-full min-w-0 overflow-x-auto no-scrollbar bg-[#eff3f0] p-1 rounded-xl border border-[#d5ded8]">
             {(
               [
@@ -1016,9 +1006,19 @@ export function InsightsClient({
                   icon: Layers,
                 },
                 {
-                  id: "cross",
-                  label: `Hub 360° & Insights Cruzados (${crossReport.insights.length})`,
-                  icon: Sparkles,
+                  id: "card_cascade",
+                  label: "Cartão, Parcelas & Rigidez",
+                  icon: CreditCard,
+                },
+                {
+                  id: "behavior",
+                  label: "Merchants & MacroDroid",
+                  icon: Smartphone,
+                },
+                {
+                  id: "history",
+                  label: "Série 6–12M & Competência",
+                  icon: History,
                 },
                 {
                   id: "categories",
@@ -1027,17 +1027,17 @@ export function InsightsClient({
                 },
                 {
                   id: "heatmap",
-                  label: "Mapa de Calor & Ritmo Semanal",
+                  label: "Mapa de Calor & Ritmo",
                   icon: Flame,
                 },
                 {
                   id: "quarterly",
-                  label: "Comparativo 3 Meses & 50/30/20",
+                  label: "3 Meses & 50/30/20",
                   icon: BarChart3,
                 },
                 {
                   id: "audit",
-                  label: "Simulador What-If & Auditoria",
+                  label: "What-If & Auditoria",
                   icon: Activity,
                 },
               ] as const
@@ -1938,24 +1938,67 @@ export function InsightsClient({
               </div>
             </div>
 
-            {/* Row D in Overview: Hub Radar uniting Finance + Samsung Health + BuJo + Notifications */}
-            <HubRadarStrip
-              report={crossReport}
-              onOpenHubTab={() => setActiveTab("cross")}
-            />
+            {/* Compact Shortcut to Central BI 360° (RN-22: cross-module analytics migrated to /insights) */}
+            <div className="bg-gradient-to-r from-[#f6fbf7] to-[#eef6f0] rounded-2xl border border-[#b7dfc2] p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#2d6a3e] text-white flex items-center justify-center shrink-0">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-extrabold text-[#141f17]">
+                    Análises Cruzadas (Sono × Gastos, Vitality Score & Data Health) agora vivem na Central BI 360°
+                  </div>
+                  <p className="text-[11px] text-[#4e6153]">
+                    Explore correlações com defasagem temporal (Spearman ρ), alertas compostos e auditoria de dados em todos os módulos do Hub.
+                  </p>
+                </div>
+              </div>
+              <NavLink
+                href="/insights"
+                className="h-9 px-4 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors"
+              >
+                <span>Abrir Central BI 360°</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </NavLink>
+            </div>
           </div>
         )}
 
         {/* ===================================================================== */}
-        {/* DASHBOARD SECTION 1B: HUB 360° & CORRELAÇÕES ENTRE MÓDULOS */}
+        {/* DASHBOARD SECTION 1B: CARTÃO, PARCELAS & RIGIDEZ FINANCEIRA (RN-09, RN-31) */}
         {/* ===================================================================== */}
-        {activeTab === "cross" && (
-          <CrossModuleDashboardTab
-            report={crossReport}
-            dailyTarget={metrics.targetPerDay}
-            onSelectFinanceDate={(date) =>
-              setSelectedDayForDetail(date, "expense_daily")
-            }
+        {activeTab === "card_cascade" && (
+          <CreditCardCascadeTab
+            settings={activeSettings}
+            transactions={mergedTransactions}
+            recurringRules={activeRecurringRules}
+            recurringOccurrences={activeRecurringOccurrences}
+            includeSimulations={includeSimulations}
+          />
+        )}
+
+        {/* ===================================================================== */}
+        {/* DASHBOARD SECTION 1C: COMPORTAMENTO, MERCHANTS & MACRODROID (RN-24)   */}
+        {/* ===================================================================== */}
+        {activeTab === "behavior" && (
+          <BehaviorMacroDroidTab
+            referenceToday={activeSettings.referenceToday}
+            transactions={mergedTransactions}
+            notifications={initialNotifications}
+            includeSimulations={includeSimulations}
+          />
+        )}
+
+        {/* ===================================================================== */}
+        {/* DASHBOARD SECTION 1D: SÉRIE HISTÓRICA 6-12M & COMPETÊNCIA (RN-23)     */}
+        {/* ===================================================================== */}
+        {activeTab === "history" && (
+          <HistoricalSeriesTab
+            settings={activeSettings}
+            transactions={mergedTransactions}
+            recurringRules={activeRecurringRules}
+            recurringOccurrences={activeRecurringOccurrences}
+            includeSimulations={includeSimulations}
           />
         )}
 

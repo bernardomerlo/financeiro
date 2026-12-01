@@ -12,6 +12,7 @@ import {
   FolderOpen,
   GitBranch,
   GraduationCap,
+  HeartPulse,
   Home,
   Kanban,
   Layers,
@@ -422,7 +423,7 @@ export function KnowledgeWorkspaceShell({
       </div>
 
       {/* Workspace Quick Views */}
-      <div className="p-2 border-b border-[#e5ebe7] grid grid-cols-3 gap-1 text-[11px] font-bold">
+      <div className="p-2 border-b border-[#e5ebe7] grid grid-cols-4 gap-1 text-[10.5px] font-bold">
         <NavLink
           href="/notas"
           onClick={() => isMobile && setMobileSidebarOpen(false)}
@@ -441,7 +442,7 @@ export function KnowledgeWorkspaceShell({
           className="h-7 px-1 min-w-0 rounded-lg flex items-center justify-center gap-1 border bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0] hover:text-[#141f17]"
         >
           <Ticket className="w-3 h-3 text-[#d97706] shrink-0" />
-          <span className="truncate">Chamados</span>
+          <span className="truncate">Flow</span>
         </NavLink>
         <NavLink
           href="/notas?view=graph"
@@ -450,6 +451,15 @@ export function KnowledgeWorkspaceShell({
         >
           <Network className="w-3 h-3 text-[#2d6a3e] shrink-0" />
           <span className="truncate">Grafo</span>
+        </NavLink>
+        <NavLink
+          href="/notas?view=health"
+          onClick={() => isMobile && setMobileSidebarOpen(false)}
+          className="h-7 px-1 min-w-0 rounded-lg flex items-center justify-center gap-1 border bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0] hover:text-[#141f17]"
+          title="Saúde do Conhecimento & CRM"
+        >
+          <HeartPulse className="w-3 h-3 text-[#2d6a3e] shrink-0" />
+          <span className="truncate">Saúde</span>
         </NavLink>
       </div>
 

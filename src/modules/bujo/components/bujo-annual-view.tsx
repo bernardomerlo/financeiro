@@ -30,6 +30,11 @@ import {
   FadeSection,
   SPRING_SNAPPY,
 } from "@/core/components/motion-primitives";
+import {
+  ANNUAL_HEATMAP_LENSES,
+  evaluateHeatmapLens,
+  type AnnualHeatmapLens,
+} from "../analytics";
 import type {
   BujoAnnualHeatmapDay,
   BujoAnnualMonthSection,
@@ -104,6 +109,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
   const [hoveredDay, setHoveredDay] = useState<BujoAnnualHeatmapDay | null>(
     null
   );
+  const [activeLens, setActiveLens] = useState<AnnualHeatmapLens>("sleep");
 
   useEffect(() => {
     setGoals(data.goals);
@@ -383,59 +389,87 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
         </div>
       </FadeSection>
 
-      {/* Annual Heatmap */}
+      {/* Annual Heatmap (8 Lenses — RN-28) */}
       <FadeSection
         delay={0.04}
-        className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5"
+        className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
-              Rastreador de Hábitos e Sono — {data.year}
+              Rastreador Anual Multi-Lente — {data.year}
             </h2>
             <p className="text-[11px] text-[#526657]">
-              Verde = Nota Sono ≥ 75 • Vermelho = Nota Sono &lt; 75 • Clique em
-              qualquer dia para abrir
+              {ANNUAL_HEATMAP_LENSES.find((l) => l.id === activeLens)?.description} • Clique em qualquer dia para abrir
             </p>
           </div>
 
-          <div className="text-[11px] font-semibold text-[#141f17] min-h-[24px] flex items-center min-w-0 max-w-full">
-            <AnimatePresence mode="wait">
-              {hoveredDay ? (
-                <motion.span
-                  key={hoveredDay.date}
-                  initial={{ opacity: 0, y: 4, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -3, scale: 0.98 }}
-                  transition={{ duration: 0.14, ease: EASE_FLUID }}
-                  className="inline-block max-w-full break-words px-2 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8]"
-                >
-                  {hoveredDay.date} •{" "}
-                  {hoveredDay.sleepMinutes != null
-                    ? formatDurationHoursMinutes(hoveredDay.sleepMinutes)
-                    : "Sem sono"}{" "}
-                  {hoveredDay.sleepScore != null
-                    ? `(Score ${hoveredDay.sleepScore})`
-                    : ""}{" "}
-                  {hoveredDay.didGym ? "💪" : ""}
-                  {hoveredDay.didVitamin ? "💊" : ""}
-                  {hoveredDay.didCardio ? "🚴" : ""}
-                  {hoveredDay.didReading ? "📖" : ""}
-                </motion.span>
-              ) : (
-                <motion.span
-                  key="heatmap-hint"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.14, ease: EASE_FLUID }}
-                  className="text-[#526657]"
-                >
-                  Passe o mouse sobre um dia para ver os detalhes
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </div>
+          {data.annualAnalytics?.lensSummaries[activeLens] && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+              <span className="px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-bold">
+                {data.annualAnalytics.lensSummaries[activeLens].activeDays}d ativos (
+                {data.annualAnalytics.lensSummaries[activeLens].activePct ?? 0}%)
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-[#eff3f0] border border-[#d5ded8] text-[#37473b] font-bold">
+                Streak atual: {data.annualAnalytics.lensSummaries[activeLens].currentStreak}d • Recorde:{" "}
+                {data.annualAnalytics.lensSummaries[activeLens].bestStreak}d
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* 8-Lens Selector Pills */}
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar bg-[#eff3f0] p-1 rounded-lg border border-[#d5ded8]">
+          {ANNUAL_HEATMAP_LENSES.map((lens) => (
+            <button
+              key={lens.id}
+              type="button"
+              onClick={() => setActiveLens(lens.id)}
+              className={`px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                activeLens === lens.id
+                  ? "bg-white text-[#141f17] shadow-2xs"
+                  : "text-[#4e6153] hover:text-[#141f17]"
+              }`}
+            >
+              {lens.shortLabel}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#141f17] min-h-[24px]">
+          <AnimatePresence mode="wait">
+            {hoveredDay ? (
+              <motion.span
+                key={`${hoveredDay.date}_${activeLens}`}
+                initial={{ opacity: 0, y: 4, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -3, scale: 0.98 }}
+                transition={{ duration: 0.14, ease: EASE_FLUID }}
+                className="inline-block max-w-full break-words px-2 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8]"
+              >
+                {hoveredDay.date} •{" "}
+                {evaluateHeatmapLens(hoveredDay, activeLens).valueLabel} •{" "}
+                {hoveredDay.sleepMinutes != null
+                  ? formatDurationHoursMinutes(hoveredDay.sleepMinutes)
+                  : "Sem sono"}{" "}
+                {hoveredDay.didGym ? "💪" : ""}
+                {hoveredDay.didVitamin ? "💊" : ""}
+                {hoveredDay.didCardio ? "🚴" : ""}
+                {hoveredDay.didReading ? "📖" : ""}
+              </motion.span>
+            ) : (
+              <motion.span
+                key="heatmap-hint"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.14, ease: EASE_FLUID }}
+                className="text-[#526657]"
+              >
+                Passe o mouse sobre um dia para ver os detalhes
+              </motion.span>
+            )}
+          </AnimatePresence>
         </div>
 
         <div className="overflow-x-auto pb-1">
@@ -451,7 +485,8 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                       />
                     );
                   }
-                  const bg = getHeatmapSquareColor(day);
+                  const lensCell = evaluateHeatmapLens(day, activeLens);
+                  const bg = activeLens === "sleep" ? getHeatmapSquareColor(day) : lensCell.bg;
                   const isToday = day.date === todayIso;
                   return (
                     <Link
@@ -462,11 +497,9 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                       className={`w-3.5 h-3.5 rounded-[3px] flex items-center justify-center text-[7px] leading-none transition-transform hover:scale-125 ${
                         isToday ? "ring-2 ring-[#141f17]" : ""
                       }`}
-                      title={`${day.date}${
-                        day.sleepScore != null ? ` • Score ${day.sleepScore}` : ""
-                      }`}
+                      title={`${day.date} • ${lensCell.valueLabel}`}
                     >
-                      {day.didGym ? "•" : ""}
+                      {activeLens === "sleep" && day.didGym ? "•" : ""}
                     </Link>
                   );
                 })}
@@ -474,6 +507,66 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
             ))}
           </div>
         </div>
+
+        {/* Goals Q1-Q4 Rhythm + Annual Log Punctuality */}
+        {data.annualAnalytics && (
+          <div className="pt-3 border-t border-[#e4ebe6] grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
+            <div className="md:col-span-7 space-y-1.5">
+              <div className="flex items-center justify-between font-bold text-[#141f17]">
+                <span>Ritmo de Objetivos Anuais por Trimestre (Q1–Q4)</span>
+                <span className="text-[#2d6a3e] tabular-nums">
+                  {data.annualAnalytics.goalsRhythm.done}/
+                  {data.annualAnalytics.goalsRhythm.done + data.annualAnalytics.goalsRhythm.open} concluídos
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-2">
+                {data.annualAnalytics.goalsRhythm.byQuarter.map((q) => (
+                  <div
+                    key={q.quarter}
+                    className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-center"
+                    title={q.titles.join(", ") || "Nenhum objetivo concluído"}
+                  >
+                    <div className="text-[10px] font-bold text-[#526657]">
+                      {q.quarter} ({q.label})
+                    </div>
+                    <div className="text-base font-black text-[#141f17] tabular-nums">
+                      {q.completedCount}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="md:col-span-5 p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] flex flex-col justify-center gap-1">
+              <div className="font-bold text-[#141f17]">
+                Cumprimento do Log Anual {data.year}
+              </div>
+              <div className="text-[11px] text-[#4e6153] tabular-nums">
+                Concluídos:{" "}
+                <strong>
+                  {data.annualAnalytics.annualLogPunctuality.fulfillmentPct ?? "--"}%
+                </strong>{" "}
+                ({data.annualAnalytics.annualLogPunctuality.done}/
+                {data.annualAnalytics.annualLogPunctuality.done +
+                  data.annualAnalytics.annualLogPunctuality.open}) • Pontualidade:{" "}
+                <strong>
+                  {data.annualAnalytics.annualLogPunctuality.punctualityPct ?? "--"}%
+                </strong>
+              </div>
+              {data.annualAnalytics.goalsRhythm.daysSinceLastCompleted != null && (
+                <div className="text-[10.5px] text-[#526657]">
+                  Último objetivo concluído há{" "}
+                  <strong>
+                    {data.annualAnalytics.goalsRhythm.daysSinceLastCompleted}d
+                  </strong>
+                  {data.annualAnalytics.goalsRhythm.lastCompletedTitle
+                    ? ` (${data.annualAnalytics.goalsRhythm.lastCompletedTitle})`
+                    : ""}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </FadeSection>
 
       {/* Objetivos Anuais + Log Mensal */}

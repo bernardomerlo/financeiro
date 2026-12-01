@@ -8,6 +8,7 @@ import { fetchHealthDashboardDataAction } from "@/modules/health/actions";
 import { getBujoDayViewData } from "@/modules/bujo/queries";
 import { getLibraryDashboardData } from "@/modules/library/queries";
 import { getKnowledgeDashboardData } from "@/modules/knowledge/queries";
+import { getCockpitBiSummary } from "@/core/bi/server";
 import {
   getNoteContextLabel,
   isTicketOpenStatus,
@@ -29,6 +30,7 @@ export default async function HubHomePage() {
     todayBujo,
     libraryData,
     knowledgeData,
+    biSummary,
   ] = await Promise.all([
     fetchInitialCashflowData(),
     fetchMobileNotificationsAction(),
@@ -36,6 +38,7 @@ export default async function HubHomePage() {
     getBujoDayViewData(todayIso),
     getLibraryDashboardData(),
     getKnowledgeDashboardData(),
+    getCockpitBiSummary(todayIso),
   ]);
 
   const openTicketsPreview = knowledgeData.notes
@@ -78,6 +81,7 @@ export default async function HubHomePage() {
         }))}
       initialKnowledgeStats={knowledgeData.stats}
       initialOpenTickets={openTicketsPreview}
+      initialBiSummary={biSummary}
     />
   );
 }

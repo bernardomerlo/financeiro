@@ -1,8 +1,18 @@
 import { asc, desc, eq, or } from "drizzle-orm";
 import { client, db, ensureSchema } from "@/db";
+import { settings } from "@/db/schema";
+import {
+  BI_SETTING_KEYS,
+  parseTicketSla,
+  type TicketSlaConfig,
+} from "@/core/bi/config";
 import { bujoDays, bujoEntityLinks } from "@/modules/bujo/schema";
 import { books } from "@/modules/library/schema";
-import { notes } from "./schema";
+import { knowledgeAssets, notes } from "./schema";
+import {
+  computeKnowledgeHealthReport,
+  type KnowledgeHealthReport,
+} from "./health-analytics";
 import {
   buildExcerpt,
   buildKnowledgeFolderTree,
@@ -557,4 +567,75 @@ export async function searchHubEntities(
   }
 
   return results.slice(0, limit);
+}
+
+export async function getTicketSlaConfig(): Promise<TicketSlaConfig> {
+  await ensureSchema();
+  const rows = await db
+    .select()
+    .from(settings)
+    .where(eq(settings.key, BI_SETTING_KEYS.ticketSla))
+    .limit(1);
+  return parseTicketSla(rows[0]?.value);
+}
+
+export async function getKnowledgeHealthData(
+  explicitTodayIso?: string
+): Promise<KnowledgeHealthReport> {
+  await ensureSchema();
+  const todayIso =
+    explicitTodayIso ??
+    getTodayIsoDate(new Date(), process.env.APP_TIMEZONE || undefined);
+
+  const [noteRows, linkRows, assetRows] = await Promise.all([
+    db
+      .select({
+        id: notes.id,
+        slug: notes.slug,
+        title: notes.title,
+        category: notes.category,
+        folderPath: notes.folderPath,
+        noteType: notes.noteType,
+        propertiesJson: notes.propertiesJson,
+        contentMarkdown: notes.contentMarkdown,
+        isArchived: notes.isArchived,
+        createdAt: notes.createdAt,
+        updatedAt: notes.updatedAt,
+      })
+      .from(notes)
+      .where(eq(notes.isArchived, 0)),
+    db
+      .select({
+        sourceType: bujoEntityLinks.sourceType,
+        sourceId: bujoEntityLinks.sourceId,
+        targetSlug: bujoEntityLinks.targetSlug,
+      })
+      .from(bujoEntityLinks),
+    db
+      .select({
+        id: knowledgeAssets.id,
+        filename: knowledgeAssets.filename,
+        sizeBytes: knowledgeAssets.sizeBytes,
+      })
+      .from(knowledgeAssets),
+  ]);
+
+  return computeKnowledgeHealthReport({
+    todayIso,
+    notes: noteRows.map((r) => ({
+      id: r.id,
+      slug: r.slug,
+      title: r.title,
+      category: r.category,
+      folderPath: r.folderPath,
+      noteType: ((r.noteType as NoteType) || "general"),
+      properties: parsePropertiesJson(r.propertiesJson),
+      contentMarkdown: r.contentMarkdown ?? "",
+      isArchived: Boolean(r.isArchived),
+      createdAt: r.createdAt,
+      updatedAt: r.updatedAt,
+    })),
+    entityLinks: linkRows,
+    assets: assetRows,
+  });
 }

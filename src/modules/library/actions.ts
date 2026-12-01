@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { asc, eq } from "drizzle-orm";
-import { db, ensureSchema } from "@/db";
+import { client, db, ensureSchema } from "@/db";
+import {
+  BI_SETTING_KEYS,
+  parseLibraryGoals,
+  type LibraryGoals,
+} from "@/core/bi/config";
 import { isValidIsoDate } from "@/modules/bujo/bujo-utils";
 import { normalizeBookCoverUrl } from "./library-utils";
 import { books, readingLogs } from "./schema";
@@ -302,4 +307,19 @@ export async function deleteReadingLogAction(
 
   revalidateLibraryPaths(bookId, removedDate);
   return { ok: true };
+}
+
+export async function saveLibraryGoalsAction(
+  input: Partial<LibraryGoals>
+): Promise<{ ok: boolean; goals: LibraryGoals }> {
+  await ensureSchema();
+  const sanitized = parseLibraryGoals(JSON.stringify(input));
+  await client.execute({
+    sql: `INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)`,
+    args: [BI_SETTING_KEYS.libraryGoals, JSON.stringify(sanitized)],
+  });
+  revalidatePath("/");
+  revalidatePath("/biblioteca");
+  revalidatePath("/insights");
+  return { ok: true, goals: sanitized };
 }

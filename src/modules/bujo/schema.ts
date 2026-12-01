@@ -32,6 +32,8 @@ export const bujoTasks = sqliteTable("bujo_tasks", {
   source: text("source").default("daily").notNull(), // 'daily' | 'annual_log' | 'goal'
   sortOrder: integer("sort_order").default(0).notNull(),
   completedAt: text("completed_at"),
+  originalDate: text("original_date"), // first planned date (preserved across migrations)
+  migrationCount: integer("migration_count").default(0).notNull(),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });

@@ -39,6 +39,7 @@ export const recurringRules = sqliteTable("recurring_rules", {
   dayOfMonth: integer("day_of_month").notNull(),
   paymentMethod: text("payment_method").default("cash").notNull(), // 'cash' | 'credit_card'
   isActive: integer("is_active").default(1).notNull(),
+  essentiality: text("essentiality").default("essential").notNull(), // 'essential' | 'subscription' | 'discretionary'
 });
 
 export const recurringOccurrences = sqliteTable("recurring_occurrences", {

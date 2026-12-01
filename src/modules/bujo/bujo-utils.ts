@@ -245,6 +245,8 @@ export interface FlatBujoTaskRow {
   source: string;
   sortOrder: number;
   completedAt: string | null;
+  originalDate?: string | null;
+  migrationCount?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -265,6 +267,8 @@ export function nestTasksWithSubtasks(rows: FlatBujoTaskRow[]): BujoTaskDTO[] {
     source: (r.source as BujoTaskSource) || "daily",
     sortOrder: r.sortOrder,
     completedAt: r.completedAt,
+    originalDate: r.originalDate ?? null,
+    migrationCount: r.migrationCount ?? 0,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
     subtasks: [],

@@ -1,10 +1,33 @@
 import { and, asc, desc, eq, gte, inArray, lt, lte, or } from "drizzle-orm";
 import { db, ensureSchema } from "@/db";
+import { settings } from "@/db/schema";
+import {
+  BI_SETTING_KEYS,
+  parseHealthGoals,
+  type HealthGoals,
+} from "@/core/bi/config";
+import {
+  addDays,
+  endOfIsoWeek,
+  enumerateDates,
+  startOfIsoWeek,
+} from "@/core/bi/period";
+import { getTodayIsoDate } from "@/lib/cashflow-engine";
 import { healthExercises, healthSleeps } from "@/modules/health/schema";
 import { getHealthDailySummaryMap } from "@/modules/health/summary";
 import { getFinanceDailySummaryMap } from "@/modules/finance/summary";
 import { getLibraryDailySummaryMap } from "@/modules/library/summary";
 import { notes } from "@/modules/knowledge/schema";
+import {
+  computeAnnualAnalytics,
+  computeMonthlyExecutiveSummary,
+  computeWeeklyReview,
+  countMarkdownWords,
+  type BujoAnalyticsDay,
+  type BujoAnalyticsTask,
+  type BujoEntityLinkInput,
+  type WeeklyReviewAnalytics,
+} from "./analytics";
 import { bujoDays, bujoEntityLinks, bujoMonths, bujoTasks } from "./schema";
 import {
   buildMonthCalendarGrid,
@@ -309,15 +332,160 @@ export async function getBujoDayViewData(
   };
 }
 
+async function getConfiguredHealthGoals(): Promise<HealthGoals> {
+  const rows = await db
+    .select()
+    .from(settings)
+    .where(eq(settings.key, BI_SETTING_KEYS.healthGoals))
+    .limit(1);
+  return parseHealthGoals(rows[0]?.value);
+}
+
+function mapTaskToAnalytics(
+  t: typeof bujoTasks.$inferSelect
+): BujoAnalyticsTask {
+  return {
+    id: t.id,
+    date: t.date,
+    year: t.year,
+    month: t.month,
+    parentId: t.parentId,
+    title: t.title,
+    url: t.url,
+    status: (t.status as BujoAnalyticsTask["status"]) || "todo",
+    source: (t.source as BujoAnalyticsTask["source"]) || "daily",
+    completedAt: t.completedAt,
+    originalDate: t.originalDate ?? null,
+    migrationCount: t.migrationCount ?? 0,
+    createdAt: t.createdAt,
+  };
+}
+
+export async function getBujoWeekViewData(
+  weekRefDate: string,
+  explicitTodayIso?: string
+): Promise<WeeklyReviewAnalytics> {
+  await ensureSchema();
+  const todayIso =
+    explicitTodayIso ??
+    getTodayIsoDate(new Date(), process.env.APP_TIMEZONE || undefined);
+
+  const weekStart = startOfIsoWeek(weekRefDate);
+  const weekEnd = endOfIsoWeek(weekStart);
+  const prevWeekStart = addDays(weekStart, -7);
+  const prevWeekEnd = addDays(weekStart, -1);
+  const nextWeekStart = addDays(weekStart, 7);
+  const nextWeekEnd = addDays(weekStart, 13);
+
+  const [
+    dayRows,
+    periodTasks,
+    openCandidateTasks,
+    nextWeekCommitmentsRows,
+    healthMap,
+    libraryMap,
+    healthGoals,
+  ] = await Promise.all([
+    db
+      .select()
+      .from(bujoDays)
+      .where(and(gte(bujoDays.date, prevWeekStart), lte(bujoDays.date, weekEnd))),
+    db
+      .select()
+      .from(bujoTasks)
+      .where(
+        and(gte(bujoTasks.date, prevWeekStart), lte(bujoTasks.date, weekEnd))
+      )
+      .orderBy(asc(bujoTasks.date), asc(bujoTasks.sortOrder)),
+    db
+      .select()
+      .from(bujoTasks)
+      .where(eq(bujoTasks.status, "todo"))
+      .orderBy(asc(bujoTasks.date), asc(bujoTasks.createdAt)),
+    db
+      .select()
+      .from(bujoTasks)
+      .where(
+        and(
+          eq(bujoTasks.source, "annual_log"),
+          gte(bujoTasks.date, nextWeekStart),
+          lte(bujoTasks.date, nextWeekEnd)
+        )
+      )
+      .orderBy(asc(bujoTasks.date), asc(bujoTasks.sortOrder)),
+    getHealthDailySummaryMap(prevWeekStart, weekEnd),
+    getLibraryDailySummaryMap(prevWeekStart, weekEnd),
+    getConfiguredHealthGoals(),
+  ]);
+
+  const dayMap = new Map(dayRows.map((d) => [d.date, d]));
+  const buildAnalyticsDays = (from: string, to: string): BujoAnalyticsDay[] =>
+    enumerateDates(from, to).map((date) => {
+      const bujoDay = dayMap.get(date);
+      const health = healthMap.get(date);
+      const lib = libraryMap.get(date);
+      const resolvedSleep = resolveSleepState(bujoDay, health);
+      return {
+        date,
+        sleepMinutes: resolvedSleep.minutes,
+        sleepScore: resolvedSleep.score,
+        didGym: resolveHabitBoolean(bujoDay?.gymOverride, health?.didGym ?? false).value,
+        didCardio: resolveHabitBoolean(
+          bujoDay?.cardioOverride,
+          health?.didCardio ?? false
+        ).value,
+        didVitamin: Boolean(bujoDay?.vitamin),
+        didReading: resolveHabitBoolean(
+          bujoDay?.readingOverride,
+          lib?.didRead ?? false
+        ).value,
+        hasNote: Boolean(bujoDay?.todayNote && bujoDay.todayNote.trim().length > 0),
+        noteWordCount: countMarkdownWords(bujoDay?.todayNote),
+      };
+    });
+
+  const currentWeekDays = buildAnalyticsDays(weekStart, weekEnd);
+  const prevWeekDays = buildAnalyticsDays(prevWeekStart, prevWeekEnd);
+
+  const currentWeekTasks = periodTasks
+    .filter((t) => t.date != null && t.date >= weekStart && t.date <= weekEnd)
+    .map(mapTaskToAnalytics);
+  const prevWeekTasks = periodTasks
+    .filter((t) => t.date != null && t.date >= prevWeekStart && t.date <= prevWeekEnd)
+    .map(mapTaskToAnalytics);
+
+  return computeWeeklyReview({
+    weekStart,
+    todayIso,
+    currentWeekDays,
+    prevWeekDays,
+    currentWeekTasks,
+    prevWeekTasks,
+    allOpenCandidateTasks: openCandidateTasks.map(mapTaskToAnalytics),
+    nextWeekCommitments: nextWeekCommitmentsRows.map(mapTaskToAnalytics),
+    healthGoals,
+  });
+}
+
 export async function getBujoMonthViewData(
   yearMonth: string
 ): Promise<BujoMonthViewData> {
   await ensureSchema();
 
+  const todayIso = getTodayIsoDate(
+    new Date(),
+    process.env.APP_TIMEZONE || undefined
+  );
   const [year, monthNumber] = yearMonth.split("-").map(Number);
   const totalDays = getDaysCountInMonth(year, monthNumber);
   const startDate = `${yearMonth}-01`;
   const endDate = `${yearMonth}-${String(totalDays).padStart(2, "0")}`;
+
+  const prevYearMonth = shiftYearMonth(yearMonth, -1);
+  const [prevY, prevM] = prevYearMonth.split("-").map(Number);
+  const prevTotalDays = getDaysCountInMonth(prevY, prevM);
+  const prevStartDate = `${prevYearMonth}-01`;
+  const prevEndDate = `${prevYearMonth}-${String(prevTotalDays).padStart(2, "0")}`;
 
   const [
     dayRows,
@@ -326,11 +494,14 @@ export async function getBujoMonthViewData(
     healthSummaryMap,
     financeSummaryMap,
     librarySummaryMap,
+    monthLinkRows,
+    allNotesMeta,
+    healthGoals,
   ] = await Promise.all([
     db
       .select()
       .from(bujoDays)
-      .where(and(gte(bujoDays.date, startDate), lte(bujoDays.date, endDate))),
+      .where(and(gte(bujoDays.date, prevStartDate), lte(bujoDays.date, endDate))),
     db
       .select()
       .from(bujoMonths)
@@ -349,9 +520,24 @@ export async function getBujoMonthViewData(
         )
       )
       .orderBy(asc(bujoTasks.date), asc(bujoTasks.sortOrder), asc(bujoTasks.createdAt)),
-    getHealthDailySummaryMap(startDate, endDate),
+    getHealthDailySummaryMap(prevStartDate, endDate),
     getFinanceDailySummaryMap(startDate, endDate),
-    getLibraryDailySummaryMap(startDate, endDate),
+    getLibraryDailySummaryMap(prevStartDate, endDate),
+    db
+      .select()
+      .from(bujoEntityLinks)
+      .where(
+        and(
+          eq(bujoEntityLinks.sourceType, "bujo_day"),
+          gte(bujoEntityLinks.sourceId, startDate),
+          lte(bujoEntityLinks.sourceId, endDate)
+        )
+      ),
+    db
+      .select({ slug: notes.slug, title: notes.title })
+      .from(notes)
+      .where(eq(notes.isArchived, 0)),
+    getConfiguredHealthGoals(),
   ]);
 
   const dayMap = new Map(dayRows.map((d) => [d.date, d]));
@@ -443,12 +629,64 @@ export async function getBujoMonthViewData(
     });
   }
 
+  // Build previous month analytics days for MoM deltas
+  const prevMonthDays: BujoAnalyticsDay[] = [];
+  for (let d = 1; d <= prevTotalDays; d++) {
+    const date = `${prevYearMonth}-${String(d).padStart(2, "0")}`;
+    const bujoDay = dayMap.get(date);
+    const health = healthSummaryMap.get(date);
+    const library = librarySummaryMap.get(date);
+    const resolvedSleep = resolveSleepState(bujoDay, health);
+    prevMonthDays.push({
+      date,
+      sleepMinutes: resolvedSleep.minutes,
+      sleepScore: resolvedSleep.score,
+      didGym: resolveHabitBoolean(bujoDay?.gymOverride, health?.didGym ?? false).value,
+      didCardio: resolveHabitBoolean(bujoDay?.cardioOverride, health?.didCardio ?? false).value,
+      didVitamin: Boolean(bujoDay?.vitamin),
+      didReading: resolveHabitBoolean(bujoDay?.readingOverride, library?.didRead ?? false).value,
+      hasNote: Boolean(bujoDay?.todayNote && bujoDay.todayNote.trim().length > 0),
+    });
+  }
+
+  const noteBySlug = new Map(allNotesMeta.map((n) => [n.slug.toLowerCase(), n]));
+  const entityLinks: BujoEntityLinkInput[] = monthLinkRows.map((l) => {
+    const match = noteBySlug.get(l.targetSlug.toLowerCase());
+    return {
+      sourceType: l.sourceType,
+      sourceId: l.sourceId,
+      targetRaw: l.targetRaw,
+      targetSlug: l.targetSlug,
+      resolvedLabel: match?.title,
+      href: match ? `/notas/${match.slug}` : undefined,
+    };
+  });
+
+  const executiveSummary = computeMonthlyExecutiveSummary({
+    yearMonth,
+    todayIso,
+    days: days.map((d) => ({
+      date: d.date,
+      sleepMinutes: d.sleepMinutes,
+      sleepScore: d.sleepScore,
+      didGym: d.didGym,
+      didCardio: d.didCardio,
+      didVitamin: d.didVitamin,
+      didReading: d.didReading,
+      hasNote: d.hasNote,
+    })),
+    prevMonthDays,
+    tasks: taskRows.map(mapTaskToAnalytics),
+    entityLinks,
+    healthGoals,
+  });
+
   return {
     yearMonth,
     year,
     monthNumber,
     monthName: getMonthNamePt(monthNumber),
-    prevYearMonth: shiftYearMonth(yearMonth, -1),
+    prevYearMonth,
     nextYearMonth: shiftYearMonth(yearMonth, 1),
     considerationsMarkdown: monthMetaRows[0]?.considerationsMarkdown ?? "",
     calendarWeeks: buildMonthCalendarGrid(yearMonth),
@@ -467,6 +705,7 @@ export async function getBujoMonthViewData(
       readingDays,
       totalDailySpent,
     },
+    executiveSummary,
   };
 }
 
@@ -475,6 +714,10 @@ export async function getBujoAnnualViewData(
 ): Promise<BujoAnnualViewData> {
   await ensureSchema();
 
+  const todayIso = getTodayIsoDate(
+    new Date(),
+    process.env.APP_TIMEZONE || undefined
+  );
   const startDate = `${year}-01-01`;
   const endDate = `${year}-12-31`;
 
@@ -501,6 +744,17 @@ export async function getBujoAnnualViewData(
   const annualCommitments = nestedTasks.filter(
     (t) => t.source === "annual_log"
   );
+
+  // Completed root tasks count per date (for the `tasks_done` annual heatmap lens)
+  const completedTasksByDate = new Map<string, number>();
+  for (const t of taskRows) {
+    if (t.status === "done" && t.parentId === null && t.source !== "goal") {
+      const d = t.date ?? (t.completedAt ? t.completedAt.slice(0, 10) : null);
+      if (d) {
+        completedTasksByDate.set(d, (completedTasksByDate.get(d) ?? 0) + 1);
+      }
+    }
+  }
 
   const heatmapDays: BujoAnnualHeatmapDay[] = [];
   let daysWithSleep = 0;
@@ -566,6 +820,8 @@ export async function getBujoAnnualViewData(
         hasNote: Boolean(
           bujoDay?.todayNote && bujoDay.todayNote.trim().length > 0
         ),
+        noteWordCount: countMarkdownWords(bujoDay?.todayNote),
+        completedTasksCount: completedTasksByDate.get(date) ?? 0,
         color,
         intensity,
       });
@@ -588,6 +844,26 @@ export async function getBujoAnnualViewData(
     });
   }
 
+  const flatAnalyticsTasks = taskRows.map(mapTaskToAnalytics);
+  const annualAnalytics = computeAnnualAnalytics({
+    year,
+    todayIso,
+    days: heatmapDays.map((d) => ({
+      date: d.date,
+      sleepMinutes: d.sleepMinutes,
+      sleepScore: d.sleepScore,
+      didGym: d.didGym,
+      didCardio: d.didCardio,
+      didVitamin: d.didVitamin,
+      didReading: d.didReading,
+      hasNote: d.hasNote,
+      noteWordCount: d.noteWordCount ?? 0,
+      completedTasksCount: d.completedTasksCount ?? 0,
+    })),
+    goals: flatAnalyticsTasks.filter((t) => t.source === "goal"),
+    annualCommitments: flatAnalyticsTasks.filter((t) => t.source === "annual_log"),
+  });
+
   return {
     year,
     goals,
@@ -601,5 +877,6 @@ export async function getBujoAnnualViewData(
       vitaminDays,
       readingDays,
     },
+    annualAnalytics,
   };
 }

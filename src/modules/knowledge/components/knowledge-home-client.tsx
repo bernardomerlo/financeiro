@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Folder,
   FolderOpen,
+  HeartPulse,
   Layers,
   LayoutGrid,
   List,
@@ -59,11 +60,14 @@ import type {
   NoteSummaryDTO,
   NoteType,
 } from "@/modules/knowledge/types";
+import type { TicketSlaConfig } from "@/core/bi/config";
+import type { KnowledgeHealthReport } from "@/modules/knowledge/health-analytics";
 import { KnowledgeGraphView } from "./knowledge-graph-view";
+import { KnowledgeHealthView } from "./knowledge-health-view";
 import { useKnowledgeWorkspace } from "./knowledge-workspace-shell";
 import { TicketManagerView } from "./ticket-manager-view";
 
-export type KnowledgeMainView = "home" | "tickets" | "graph";
+export type KnowledgeMainView = "home" | "tickets" | "graph" | "health";
 
 function SnippetHighlighter({
   snippet,
@@ -122,6 +126,8 @@ function collectFolderNotes(folder: KnowledgeTreeFolder): NoteSummaryDTO[] {
 export function KnowledgeHomeClient({
   initialData,
   initialTickets,
+  initialHealthReport,
+  initialSlaConfig,
   todayIso,
   initialView = "home",
   initialFolder = "",
@@ -130,6 +136,8 @@ export function KnowledgeHomeClient({
 }: {
   initialData: KnowledgeDashboardData;
   initialTickets: EnrichedTicket[];
+  initialHealthReport?: KnowledgeHealthReport;
+  initialSlaConfig?: TicketSlaConfig;
   todayIso: string;
   initialView?: KnowledgeMainView;
   initialFolder?: string;
@@ -158,7 +166,7 @@ export function KnowledgeHomeClient({
   useEffect(() => {
     const v = searchParams.get("view");
     const f = searchParams.get("folder") ?? "";
-    if (v === "tickets" || v === "graph") setMainView(v);
+    if (v === "tickets" || v === "graph" || v === "health") setMainView(v);
     else if (v === null) setMainView("home");
     setSelectedFolder(f);
   }, [searchParams]);
@@ -454,6 +462,13 @@ export function KnowledgeHomeClient({
                   icon: Ticket,
                 },
                 { id: "graph", label: "Grafo do Hub", icon: Network },
+                {
+                  id: "health",
+                  label: initialHealthReport
+                    ? `Saúde (${initialHealthReport.healthScore}%)`
+                    : "Saúde",
+                  icon: HeartPulse,
+                },
               ].map((m) => {
                 const Icon = m.icon;
                 const active = mainView === m.id && !selectedFolder;
@@ -639,6 +654,7 @@ export function KnowledgeHomeClient({
         <TicketManagerView
           tickets={tickets}
           todayIso={todayIso}
+          initialSlaConfig={initialSlaConfig}
           onTransitionStatus={handleTransitionTicket}
           onOpenNewTicket={(stage) =>
             workspace?.openNewNote({
@@ -653,6 +669,9 @@ export function KnowledgeHomeClient({
           mode="global"
           initialFocusSlug={initialFocusSlug || undefined}
         />
+      ) : mainView === "health" && initialHealthReport ? (
+        /* KNOWLEDGE BASE HEALTH & PERSONAL CRM (RN-32) */
+        <KnowledgeHealthView report={initialHealthReport} />
       ) : activeFolderNode ? (
         /* FOLDER DRILL-DOWN VIEW */
         <section className="space-y-3.5">

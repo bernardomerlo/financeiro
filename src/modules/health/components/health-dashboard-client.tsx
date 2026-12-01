@@ -18,12 +18,14 @@ import {
   RefreshCw,
   Send,
   ShieldCheck,
+  SlidersHorizontal,
   Smartphone,
   Sparkles,
   Trash2,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import type { HealthGoals } from "@/core/bi/config";
 import { formatShortDate } from "@/lib/format";
 import {
   formatDurationHoursMinutes,
@@ -33,12 +35,24 @@ import {
   deleteHealthExerciseAction,
   deleteHealthSleepAction,
   fetchHealthDashboardDataAction,
+  saveHealthGoalsAction,
   updateHealthExerciseManualAction,
   updateHealthSleepManualAction,
   type HealthDashboardData,
   type HealthExerciseRecord,
   type HealthSleepRecord,
 } from "@/modules/health/actions";
+import {
+  computeHealthAnalytics,
+  HEALTH_PERIOD_OPTIONS,
+  type HealthPeriodPreset,
+} from "@/modules/health/analytics";
+import {
+  HealthCircadianTab,
+  HealthConsistencyTab,
+  HealthGoalsModal,
+  HealthOverviewBiStrip,
+} from "./health-bi-panels";
 import { TopNavbar } from "@/core/components/top-navbar";
 import {
   EASE_FLUID,
@@ -53,7 +67,13 @@ interface HealthDashboardClientProps {
   initialHealthData: HealthDashboardData;
 }
 
-type HealthTab = "overview" | "sleeps" | "exercises" | "setup";
+type HealthTab =
+  | "overview"
+  | "circadian"
+  | "consistency"
+  | "sleeps"
+  | "exercises"
+  | "setup";
 
 function formatLocalTime(isoStr: string): string {
   const d = new Date(isoStr);
@@ -132,6 +152,9 @@ export function HealthDashboardClient({
   const [healthData, setHealthData] =
     useState<HealthDashboardData>(initialHealthData);
   const [activeTab, setActiveTab] = useState<HealthTab>("overview");
+  const [periodPreset, setPeriodPreset] = useState<HealthPeriodPreset>("30D");
+  const [isGoalsModalOpen, setIsGoalsModalOpen] = useState(false);
+  const [isSavingGoals, setIsSavingGoals] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isSendingTest, setIsSendingTest] = useState(false);
   const [originUrl, setOriginUrl] = useState("");
@@ -177,6 +200,37 @@ export function HealthDashboardClient({
       setIsRefreshing(false);
     }
   }, []);
+
+  const biReport = useMemo(
+    () =>
+      computeHealthAnalytics({
+        preset: periodPreset,
+        todayIso: healthData.todayIso,
+        nowIso: healthData.nowIso,
+        goals: healthData.goals,
+        sleeps: healthData.sleeps,
+        exercises: healthData.exercises,
+        bujoDays: healthData.bujoDays,
+        syncLogs: healthData.syncLogs,
+      }),
+    [healthData, periodPreset]
+  );
+
+  async function handleSaveGoals(nextGoals: HealthGoals) {
+    setIsSavingGoals(true);
+    try {
+      const res = await saveHealthGoalsAction(nextGoals);
+      if (res?.ok) {
+        setHealthData((prev) => ({ ...prev, goals: res.goals }));
+        setIsGoalsModalOpen(false);
+        toast.success("Metas de Saúde atualizadas!");
+      }
+    } catch {
+      toast.error("Erro ao salvar metas de saúde.");
+    } finally {
+      setIsSavingGoals(false);
+    }
+  }
 
   const metrics = useMemo(() => {
     const sleeps = healthData.sleeps;
@@ -476,7 +530,9 @@ export function HealthDashboardClient({
             <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] max-w-full min-w-0 overflow-x-auto no-scrollbar">
               {(
                 [
-                  { id: "overview", label: "Visão Geral" },
+                  { id: "overview", label: "Visão & Metas" },
+                  { id: "circadian", label: "Sono & Circadiano" },
+                  { id: "consistency", label: "Consistência & Sync" },
                   {
                     id: "sleeps",
                     label: `Sono (${healthData.sleeps.length})`,
@@ -485,7 +541,7 @@ export function HealthDashboardClient({
                     id: "exercises",
                     label: `Exercícios (${healthData.exercises.length})`,
                   },
-                  { id: "setup", label: "Instalar no Celular" },
+                  { id: "setup", label: "Celular" },
                 ] as const
               ).map((tab) => (
                 <button
@@ -509,6 +565,16 @@ export function HealthDashboardClient({
               ))}
             </div>
 
+            <button
+              type="button"
+              onClick={() => setIsGoalsModalOpen(true)}
+              className="h-8 px-2.5 rounded-lg border border-[#2d6a3e]/40 bg-[#e8f5e9] hover:bg-[#dcedde] text-xs font-bold text-[#1b5e20] flex items-center gap-1 cursor-pointer shrink-0"
+              title="Configurar metas de sono e treinos"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Metas</span>
+            </button>
+
             <motion.button
               type="button"
               whileTap={{ scale: 0.95 }}
@@ -527,6 +593,42 @@ export function HealthDashboardClient({
             </motion.button>
           </div>
         </FadeSection>
+
+        {/* BI Period Preset Strip */}
+        {(activeTab === "overview" ||
+          activeTab === "circadian" ||
+          activeTab === "consistency") && (
+          <div className="bg-white rounded-xl border border-[#cfd8d2] px-3 py-2 shadow-2xs flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="font-bold text-[#526657]">Janela BI:</span>
+              <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8]">
+                {HEALTH_PERIOD_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.preset}
+                    type="button"
+                    onClick={() => setPeriodPreset(opt.preset)}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer transition-colors ${
+                      periodPreset === opt.preset
+                        ? "bg-white text-[#141f17] shadow-2xs"
+                        : "text-[#526657] hover:text-[#141f17]"
+                    }`}
+                  >
+                    {opt.shortLabel}
+                  </button>
+                ))}
+              </div>
+              <span className="text-[11px] text-[#526657]">
+                {formatShortDate(biReport.range.from)} →{" "}
+                {formatShortDate(biReport.range.to)}
+              </span>
+            </div>
+            <div className="text-[11px] text-[#526657]">
+              Meta sono: <strong>{formatDurationHoursMinutes(healthData.goals.sleepMinutes)}</strong> •
+              Musc. <strong>{healthData.goals.gymPerWeek}x</strong> • Cardio{" "}
+              <strong>{healthData.goals.cardioPerWeek}x</strong>/sem
+            </div>
+          </div>
+        )}
 
         {/* KPI Cards Row */}
         <StaggerGrid className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -618,8 +720,11 @@ export function HealthDashboardClient({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.18, ease: EASE_FLUID }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-3"
+              className="space-y-3"
             >
+              <HealthOverviewBiStrip report={biReport} />
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
             <div className="lg:col-span-7 bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
@@ -826,8 +931,35 @@ export function HealthDashboardClient({
                 )}
               </div>
             </div>
-          </motion.div>
-        )}
+            </div>
+            </motion.div>
+          )}
+
+          {/* TAB 1B: CIRCADIAN & SLEEP BI (RN-25, RN-31) */}
+          {activeTab === "circadian" && (
+            <motion.div
+              key="health-tab-circadian"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: EASE_FLUID }}
+            >
+              <HealthCircadianTab report={biReport} />
+            </motion.div>
+          )}
+
+          {/* TAB 1C: CONSISTENCY, STREAKS & SYNC RELIABILITY */}
+          {activeTab === "consistency" && (
+            <motion.div
+              key="health-tab-consistency"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: EASE_FLUID }}
+            >
+              <HealthConsistencyTab report={biReport} />
+            </motion.div>
+          )}
 
         {/* TAB 2: SLEEPS LIST (with inline manual override & notes) */}
         {activeTab === "sleeps" && (
@@ -1332,6 +1464,15 @@ export function HealthDashboardClient({
         )}
         </AnimatePresence>
       </main>
+
+      {isGoalsModalOpen && (
+        <HealthGoalsModal
+          goals={healthData.goals}
+          isSaving={isSavingGoals}
+          onClose={() => setIsGoalsModalOpen(false)}
+          onSave={handleSaveGoals}
+        />
+      )}
     </div>
   );
 }

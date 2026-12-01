@@ -92,6 +92,9 @@ export function SettingsAndRecurringModals() {
   const [recType, setRecType] = useState<"income" | "expense_fixed">("expense_fixed");
   const [recCategory, setRecCategory] = useState("Moradia");
   const [recDay, setRecDay] = useState("5");
+  const [recEssentiality, setRecEssentiality] = useState<
+    "essential" | "subscription" | "discretionary"
+  >("essential");
   const [isSavingRec, setIsSavingRec] = useState(false);
 
   useEffect(() => {
@@ -140,6 +143,7 @@ export function SettingsAndRecurringModals() {
         type: recType,
         category: recCategory,
         dayOfMonth: Math.min(31, Math.max(1, parseInt(recDay) || 1)),
+        essentiality: recEssentiality,
       });
       const fresh = await fetchInitialCashflowData();
       hydrateFromServer(fresh);
@@ -492,6 +496,30 @@ export function SettingsAndRecurringModals() {
                     </select>
                   </div>
 
+                  {recType === "expense_fixed" && (
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="font-semibold text-[#526657] shrink-0">
+                        Classificação BI:
+                      </span>
+                      <select
+                        value={recEssentiality}
+                        onChange={(e) =>
+                          setRecEssentiality(
+                            e.target.value as
+                              | "essential"
+                              | "subscription"
+                              | "discretionary"
+                          )
+                        }
+                        className="h-9 lg:h-8 px-2 rounded-lg lg:rounded border border-[#c5d1c8] bg-white text-xs"
+                      >
+                        <option value="essential">Essencial</option>
+                        <option value="subscription">Assinatura</option>
+                        <option value="discretionary">Cortável</option>
+                      </select>
+                    </div>
+                  )}
+
                   <div className="flex justify-end">
                     <button
                       type="submit"
@@ -515,6 +543,15 @@ export function SettingsAndRecurringModals() {
                         <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] shrink-0">
                           Dia {String(rule.dayOfMonth).padStart(2, "0")}
                         </span>
+                        {rule.type === "expense_fixed" && rule.essentiality && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#f8faf8] border border-[#d5ded8] text-[#526657] shrink-0">
+                            {rule.essentiality === "subscription"
+                              ? "Assinatura"
+                              : rule.essentiality === "discretionary"
+                              ? "Cortável"
+                              : "Essencial"}
+                          </span>
+                        )}
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <span

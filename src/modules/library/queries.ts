@@ -1,6 +1,9 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { db, ensureSchema } from "@/db";
+import { settings } from "@/db/schema";
+import { BI_SETTING_KEYS, parseLibraryGoals } from "@/core/bi/config";
 import { getTodayIsoDate } from "@/lib/cashflow-engine";
+import { buildLibraryAnalytics } from "./analytics";
 import { books, readingLogs } from "./schema";
 import {
   computeBookProgressPct,
@@ -74,13 +77,20 @@ export async function getLibraryDashboardData(): Promise<LibraryDashboardData> {
   const currentYear = Number(todayIso.slice(0, 4));
   const yearPrefix = `${currentYear}-`;
 
-  const [bookRows, logRows] = await Promise.all([
+  const [bookRows, logRows, goalSettingRows] = await Promise.all([
     db.select().from(books).orderBy(asc(books.title)),
     db
       .select()
       .from(readingLogs)
       .orderBy(desc(readingLogs.date), desc(readingLogs.createdAt)),
+    db
+      .select()
+      .from(settings)
+      .where(eq(settings.key, BI_SETTING_KEYS.libraryGoals))
+      .limit(1),
   ]);
+
+  const goals = parseLibraryGoals(goalSettingRows[0]?.value);
 
   const bookTitleMap = new Map(bookRows.map((b) => [b.id, b.title]));
   const statsByBook = new Map<
@@ -148,6 +158,26 @@ export async function getLibraryDashboardData(): Promise<LibraryDashboardData> {
         (b.lastReadDate && b.lastReadDate.startsWith(yearPrefix)))
   ).length;
 
+  const analytics = buildLibraryAnalytics({
+    books: mappedBooks.map((b) => ({
+      id: b.id,
+      title: b.title,
+      status: b.status,
+      tags: b.tags,
+      totalPages: b.totalPages,
+      currentPage: b.currentPage,
+      startedAt: b.startedAt,
+      finishedDate: b.finishedAt ?? b.lastReadDate,
+    })),
+    logs: logRows.map((l) => ({
+      bookId: l.bookId,
+      date: l.date,
+      pagesReadDelta: l.pagesReadDelta ?? 0,
+    })),
+    goals,
+    today: todayIso,
+  });
+
   return {
     books: mappedBooks,
     recentLogs: logRows
@@ -165,6 +195,9 @@ export async function getLibraryDashboardData(): Promise<LibraryDashboardData> {
       totalPagesReadAllTime,
     },
     currentYear,
+    todayIso,
+    goals,
+    analytics,
   };
 }
 

@@ -11,6 +11,8 @@ import {
   BookOpenCheck,
   CalendarCheck,
   CalendarRange,
+  CheckCircle2,
+  Database,
   Dumbbell,
   Footprints,
   HeartPulse,
@@ -20,6 +22,7 @@ import {
   Moon,
   Network,
   Pill,
+  ShieldAlert,
   Sparkles,
   Table2,
   Ticket,
@@ -42,6 +45,7 @@ import type { HealthDashboardData } from "@/modules/health/actions";
 import type { BujoDayViewData } from "@/modules/bujo/types";
 import type { LibraryDashboardData } from "@/modules/library/types";
 import type { KnowledgeDashboardData } from "@/modules/knowledge/types";
+import type { CockpitBiSummary } from "@/core/bi/server";
 import { TopNavbar } from "@/core/components/top-navbar";
 import {
   FADE_UP_VARIANTS,
@@ -83,6 +87,65 @@ interface HubOverviewClientProps {
   initialReadingBooks?: HubReadingBookPreview[];
   initialKnowledgeStats?: KnowledgeDashboardData["stats"];
   initialOpenTickets?: HubOpenTicketPreview[];
+  initialBiSummary?: CockpitBiSummary;
+}
+
+function CockpitMiniSparkline({
+  points,
+}: {
+  points: Array<{ date: string; score: number | null }>;
+}) {
+  const valid = points
+    .map((p, idx) => ({ ...p, idx }))
+    .filter((p): p is { date: string; score: number; idx: number } => p.score != null);
+  if (valid.length < 2) {
+    return (
+      <div className="h-9 flex items-center text-[10px] text-[#526657]">
+        Coletando tendência 14d
+      </div>
+    );
+  }
+  const w = 132;
+  const h = 36;
+  const pad = 4;
+  const xStep = (w - pad * 2) / Math.max(points.length - 1, 1);
+  const yFor = (s: number) => h - pad - (s / 100) * (h - pad * 2);
+  const d = valid
+    .map(
+      (p, i) =>
+        `${i === 0 ? "M" : "L"} ${(pad + p.idx * xStep).toFixed(1)} ${yFor(p.score).toFixed(1)}`
+    )
+    .join(" ");
+  const last = valid[valid.length - 1];
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="w-[132px] h-9 overflow-visible shrink-0">
+      <line
+        x1={pad}
+        y1={yFor(75)}
+        x2={w - pad}
+        y2={yFor(75)}
+        stroke="#d5ded8"
+        strokeDasharray="2 2"
+        strokeWidth="1"
+      />
+      <path
+        d={d}
+        fill="none"
+        stroke="#2d6a3e"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle
+        cx={pad + last.idx * xStep}
+        cy={yFor(last.score)}
+        r="3"
+        fill="#2d6a3e"
+        stroke="white"
+        strokeWidth="1.2"
+      />
+    </svg>
+  );
 }
 
 export function HubOverviewClient({
@@ -94,6 +157,7 @@ export function HubOverviewClient({
   initialReadingBooks = [],
   initialKnowledgeStats,
   initialOpenTickets = [],
+  initialBiSummary,
 }: HubOverviewClientProps) {
   const {
     isHydrated,
@@ -278,6 +342,13 @@ export function HubOverviewClient({
                 <span>Grafo Hub</span>
               </Link>
               <Link
+                href="/insights"
+                className="h-10 px-4 rounded-xl border border-[#2d6a3e]/40 bg-[#e8f5e9] hover:bg-[#dcedde] text-xs sm:text-sm font-bold text-[#1b5e20] flex items-center gap-2 transition-colors"
+              >
+                <Sparkles className="w-4 h-4 text-[#2d6a3e]" />
+                <span>BI 360°</span>
+              </Link>
+              <Link
                 href="/financeiro"
                 className="h-10 px-4 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-xs sm:text-sm font-semibold text-[#141f17] flex items-center gap-2 transition-colors"
               >
@@ -398,6 +469,136 @@ export function HubOverviewClient({
               </Link>
             </StaggerItem>
           </StaggerGrid>
+
+          {/* Compact Personal BI 360° Executive Strip (RN-22, RN-27) */}
+          {initialBiSummary && (
+            <div className="pt-4 border-t border-[#e4ebe6] grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+              {/* Vitality Score + 14d sparkline */}
+              <Link
+                href="/insights"
+                className="lg:col-span-4 p-3.5 rounded-xl bg-gradient-to-br from-[#f6fbf7] to-[#eef6f0] border border-[#b7dfc2] hover:border-[#2d6a3e] transition-colors flex items-center justify-between gap-3"
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#2d6a3e] flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Vitality Score (7d)</span>
+                  </div>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-2xl font-black text-[#141f17] tabular-nums">
+                      {initialBiSummary.vitality.score ?? "--"}
+                    </span>
+                    <span className="text-xs font-bold text-[#526657]">/ 100</span>
+                    <span className="ml-1 px-1.5 py-0.5 rounded-full bg-white border border-[#b7dfc2] text-[10px] font-bold text-[#1b5e20] tabular-nums">
+                      Conf. {initialBiSummary.vitality.confidencePct}%
+                    </span>
+                  </div>
+                  <div className="text-[10.5px] text-[#4e6153] truncate">
+                    {initialBiSummary.vitality.pillars
+                      .filter((p) => p.score != null)
+                      .map((p) => `${p.label.split(" ")[0]} ${p.score}`)
+                      .join(" • ") || "Sem pilares no período"}
+                  </div>
+                </div>
+                <CockpitMiniSparkline points={initialBiSummary.trend14d} />
+              </Link>
+
+              {/* Top 3 Proactive Alerts */}
+              <div className="lg:col-span-5 p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-2 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#37473b] flex items-center gap-1.5">
+                    <ShieldAlert className="w-3.5 h-3.5 text-[#d97706]" />
+                    <span>Top Alertas Proativos</span>
+                  </span>
+                  <Link
+                    href="/insights"
+                    className="text-[11px] font-bold text-[#2d6a3e] hover:underline"
+                  >
+                    Ver todos →
+                  </Link>
+                </div>
+                {initialBiSummary.topAlerts.length === 0 ? (
+                  <div className="flex items-center gap-2 text-xs text-[#1b5e20] font-semibold py-1">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>Nenhum alerta crítico ou composto ativo hoje.</span>
+                  </div>
+                ) : (
+                  <div className="space-y-1.5">
+                    {initialBiSummary.topAlerts.slice(0, 3).map((alert) => (
+                      <Link
+                        key={alert.id}
+                        href={alert.actionHref}
+                        className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-[#e4ebe6] hover:border-[#2d6a3e] transition-colors text-xs"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={`w-2 h-2 rounded-full shrink-0 ${
+                              alert.severity === "critical"
+                                ? "bg-[#dc2626]"
+                                : alert.severity === "warning"
+                                ? "bg-[#d97706]"
+                                : "bg-[#2563eb]"
+                            }`}
+                          />
+                          <span className="font-bold text-[#141f17] truncate">
+                            {alert.title}
+                          </span>
+                        </div>
+                        {alert.metricBadge && (
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#f4f7f5] border border-[#d5ded8] text-[#37473b] shrink-0 tabular-nums">
+                            {alert.metricBadge}
+                          </span>
+                        )}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Data Health Semaphore */}
+              <Link
+                href="/insights"
+                className="lg:col-span-3 p-3.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] transition-colors flex flex-col justify-between gap-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#37473b] flex items-center gap-1.5">
+                    <Database className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                    <span>Saúde dos Dados</span>
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border tabular-nums ${
+                      initialBiSummary.dataHealthSeverity === "critical"
+                        ? "bg-[#ffebee] text-[#9e1c1c] border-[#ef9a9a]"
+                        : initialBiSummary.dataHealthSeverity === "warning"
+                        ? "bg-[#fff8e1] text-[#8d5500] border-[#ffe082]"
+                        : "bg-[#e8f5e9] text-[#1b5e20] border-[#a5d6a7]"
+                    }`}
+                  >
+                    {initialBiSummary.dataHealthScore}%
+                  </span>
+                </div>
+                <div className="text-[11px] text-[#4e6153] space-y-0.5">
+                  <div>
+                    Samsung Health:{" "}
+                    <strong className="text-[#141f17]">
+                      {initialBiSummary.healthSyncHoursAgo != null
+                        ? `há ${initialBiSummary.healthSyncHoursAgo}h`
+                        : "sem sync"}
+                    </strong>
+                  </div>
+                  <div>
+                    MacroDroid pendentes:{" "}
+                    <strong className="text-[#141f17]">
+                      {initialBiSummary.pendingNotificationsCount}
+                    </strong>
+                  </div>
+                </div>
+                <div className="text-[11px] font-bold text-[#2d6a3e] flex items-center gap-1">
+                  <span>Abrir Central BI 360°</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </div>
+              </Link>
+            </div>
+          )}
         </FadeSection>
 
         {/* Spacious Bento Grid (3 cols top row, 2 wide cols bottom row on XL) */}
@@ -437,25 +638,31 @@ export function HubOverviewClient({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 pt-3 border-t border-[#e4ebe6]">
+            <div className="grid grid-cols-4 gap-1.5 pt-3 border-t border-[#e4ebe6]">
               <Link
                 href="/bujo"
-                className="h-9 px-1.5 sm:px-3 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-[11px] sm:text-sm font-bold flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 transition-colors"
+                className="h-9 px-1.5 sm:px-2.5 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 min-w-0 transition-colors"
               >
                 <span className="truncate">Diário</span>
               </Link>
               <Link
-                href="/bujo/mes"
-                className="h-9 px-1.5 sm:px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-[11px] sm:text-sm font-semibold flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 transition-colors"
+                href="/bujo/semana"
+                className="h-9 px-1.5 sm:px-2.5 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 min-w-0 transition-colors"
               >
-                <CalendarRange className="hidden min-[375px]:block w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#2d6a3e] shrink-0" />
+                <span className="truncate">Semana</span>
+              </Link>
+              <Link
+                href="/bujo/mes"
+                className="h-9 px-1.5 sm:px-2.5 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 min-w-0 transition-colors"
+              >
+                <CalendarRange className="hidden xl:block w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
                 <span className="truncate">Mês</span>
               </Link>
               <Link
                 href="/bujo/anual"
-                className="h-9 px-1.5 sm:px-3 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-[11px] sm:text-sm font-semibold flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 transition-colors"
+                className="h-9 px-1.5 sm:px-2.5 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 min-w-0 transition-colors"
               >
-                <Sparkles className="hidden min-[375px]:block w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#2d6a3e] shrink-0" />
+                <Sparkles className="hidden xl:block w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
                 <span className="truncate">Anual</span>
               </Link>
             </div>

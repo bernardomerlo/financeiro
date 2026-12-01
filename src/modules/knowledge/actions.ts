@@ -3,6 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { client, db, ensureSchema } from "@/db";
+import {
+  BI_SETTING_KEYS,
+  parseTicketSla,
+  type TicketSlaConfig,
+} from "@/core/bi/config";
 import { getTodayIsoDate } from "@/lib/cashflow-engine";
 import { bujoEntityLinks } from "@/modules/bujo/schema";
 import {
@@ -441,4 +446,19 @@ export async function createTicketAction(input: {
 
   revalidateKnowledgePaths(created.slug, todayIso);
   return created;
+}
+
+export async function saveTicketSlaAction(
+  input: Partial<TicketSlaConfig>
+): Promise<{ ok: boolean; sla: TicketSlaConfig }> {
+  await ensureSchema();
+  const sanitized = parseTicketSla(JSON.stringify(input));
+  await client.execute({
+    sql: `INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)`,
+    args: [BI_SETTING_KEYS.ticketSla, JSON.stringify(sanitized)],
+  });
+  revalidatePath("/");
+  revalidatePath("/notas");
+  revalidatePath("/insights");
+  return { ok: true, sla: sanitized };
 }

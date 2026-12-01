@@ -170,8 +170,9 @@ export async function createBujoTaskAction(input: {
     {
       sql: `INSERT INTO bujo_tasks (
               id, date, year, month, parent_id, title, url, status, source,
-              sort_order, completed_at, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'todo', ?, ?, NULL, ?, ?)`,
+              sort_order, completed_at, original_date, migration_count,
+              created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'todo', ?, ?, NULL, ?, 0, ?, ?)`,
       args: [
         id,
         dateStr,
@@ -182,6 +183,7 @@ export async function createBujoTaskAction(input: {
         input.url?.trim() || null,
         taskSource,
         sortOrder,
+        dateStr,
         now,
         now,
       ],
@@ -263,12 +265,21 @@ export async function updateBujoTaskAction(input: {
   const res = hasNewDate
     ? await client.execute({
         sql: `UPDATE bujo_tasks
-              SET title = ?, date = ?, month = ?, year = ?,
+              SET title = ?,
+                  original_date = COALESCE(original_date, date, ?),
+                  migration_count = migration_count + CASE
+                    WHEN date IS NOT NULL AND ? IS NOT NULL AND date != ? THEN 1
+                    ELSE 0
+                  END,
+                  date = ?, month = ?, year = ?,
                   url = COALESCE(?, url), updated_at = ?
               WHERE id = ?
               RETURNING date`,
         args: [
           cleanTitle,
+          nextDate ?? null,
+          nextDate ?? null,
+          nextDate ?? null,
           nextDate ?? null,
           nextMonth,
           nextYear,
@@ -326,10 +337,15 @@ export async function migrateBujoTaskToDateAction(input: {
 
   const res = await client.execute({
     sql: `UPDATE bujo_tasks
-          SET date = ?, year = ?, month = ?, updated_at = ?
+          SET original_date = COALESCE(original_date, date),
+              migration_count = migration_count + CASE
+                WHEN date IS NULL OR date != ? THEN 1 ELSE 0
+              END,
+              date = ?, year = ?, month = ?, updated_at = ?
           WHERE id = ? OR parent_id = ?
           RETURNING date`,
     args: [
+      input.targetDate,
       input.targetDate,
       targetYear,
       targetMonth,
