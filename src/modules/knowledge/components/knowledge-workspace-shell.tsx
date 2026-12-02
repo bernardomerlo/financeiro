@@ -1,7 +1,14 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import React, {
+  Suspense,
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronDown,
@@ -29,11 +36,11 @@ import {
 } from "lucide-react";
 import { TopNavbar } from "@/core/components/top-navbar";
 import { NavLink } from "@/core/components/nav-link";
+import { SegmentedTabs } from "@/core/components/segmented-tabs";
 import {
   EASE_FLUID,
   MODAL_BACKDROP_TRANSITION,
   SPRING_SHEET,
-  TabPill,
 } from "@/core/components/motion-primitives";
 import {
   isTicketOpenStatus,
@@ -252,6 +259,114 @@ function FolderTreeBranch({
   );
 }
 
+function WorkspaceQuickViewsInner({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  const searchParams = useSearchParams();
+  const viewParam = searchParams.get("view");
+  const folderParam = searchParams.get("folder");
+
+  const activeQuickView =
+    pathname === "/notas" && !folderParam
+      ? viewParam === "tickets" || viewParam === "graph" || viewParam === "health"
+        ? viewParam
+        : "home"
+      : null;
+
+  return (
+    <WorkspaceQuickViewsList
+      activeQuickView={activeQuickView}
+      onNavigate={onNavigate}
+    />
+  );
+}
+
+function WorkspaceQuickViewsList({
+  activeQuickView,
+  onNavigate,
+}: {
+  activeQuickView: "home" | "tickets" | "graph" | "health" | null;
+  onNavigate?: () => void;
+}) {
+  const items = [
+    {
+      id: "home" as const,
+      href: "/notas",
+      label: "Início",
+      title: "Visão Geral do Conhecimento",
+      icon: <Home className="w-3 h-3 shrink-0" aria-hidden="true" />,
+    },
+    {
+      id: "tickets" as const,
+      href: "/notas?view=tickets",
+      label: "Flow",
+      title: "Fluxo e Chamados",
+      icon: (
+        <Ticket
+          className="w-3 h-3 text-[#d97706] shrink-0"
+          aria-hidden="true"
+        />
+      ),
+    },
+    {
+      id: "graph" as const,
+      href: "/notas?view=graph",
+      label: "Grafo",
+      title: "Grafo Global do Hub",
+      icon: (
+        <Network
+          className="w-3 h-3 text-[#2d6a3e] shrink-0"
+          aria-hidden="true"
+        />
+      ),
+    },
+    {
+      id: "health" as const,
+      href: "/notas?view=health",
+      label: "Saúde CRM",
+      title: "Saúde do Conhecimento & CRM",
+      icon: (
+        <HeartPulse
+          className="w-3 h-3 text-[#2d6a3e] shrink-0"
+          aria-hidden="true"
+        />
+      ),
+    },
+  ];
+
+  return (
+    <nav
+      aria-label="Visões rápidas do Conhecimento"
+      className="p-2 border-b border-[#e5ebe7] grid grid-cols-2 gap-1 text-[11px] font-bold"
+    >
+      {items.map((item) => {
+        const isActive = activeQuickView === item.id;
+        return (
+          <NavLink
+            key={item.id}
+            href={item.href}
+            aria-current={isActive ? "page" : undefined}
+            title={item.title}
+            onClick={onNavigate}
+            className={`h-7 px-2 min-w-0 rounded-lg flex items-center justify-center gap-1.5 border transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] ${
+              isActive
+                ? "bg-[#e8f5e9] border-[#a5d6a7] text-[#1b5e20]"
+                : "bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0] hover:text-[#141f17]"
+            }`}
+          >
+            {item.icon}
+            <span className="truncate">{item.label}</span>
+          </NavLink>
+        );
+      })}
+    </nav>
+  );
+}
+
 export function KnowledgeWorkspaceShell({
   initialNotes,
   children,
@@ -397,7 +512,8 @@ export function KnowledgeWorkspaceShell({
             type="button"
             onClick={() => openNewNote({ mode: "ticket" })}
             title="Novo Chamado"
-            className="h-7 w-7 rounded-lg border border-[#cfd8d2] bg-white hover:bg-[#eff3f0] text-[#d97706] flex items-center justify-center shrink-0 cursor-pointer"
+            aria-label="Novo Chamado"
+            className="h-7 w-7 rounded-lg border border-[#cfd8d2] bg-white hover:bg-[#eff3f0] text-[#d97706] flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
           >
             <Ticket className="w-3.5 h-3.5" />
           </button>
@@ -405,7 +521,9 @@ export function KnowledgeWorkspaceShell({
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(false)}
-              className="h-7 w-7 rounded-lg hover:bg-[#e5ebe7] text-[#526657] flex items-center justify-center shrink-0 cursor-pointer"
+              aria-label="Fechar árvore de pastas"
+              title="Fechar árvore de pastas"
+              className="h-7 w-7 rounded-lg hover:bg-[#e5ebe7] text-[#526657] flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -413,8 +531,9 @@ export function KnowledgeWorkspaceShell({
             <button
               type="button"
               onClick={() => setSidebarCollapsed(true)}
+              aria-label="Recolher barra lateral"
               title="Recolher barra lateral"
-              className="h-7 w-7 rounded-lg hover:bg-[#e5ebe7] text-[#526657] flex items-center justify-center shrink-0 cursor-pointer"
+              className="h-7 w-7 rounded-lg hover:bg-[#e5ebe7] text-[#526657] flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
             >
               <PanelLeftClose className="w-3.5 h-3.5" />
             </button>
@@ -423,98 +542,63 @@ export function KnowledgeWorkspaceShell({
       </div>
 
       {/* Workspace Quick Views */}
-      <div className="p-2 border-b border-[#e5ebe7] grid grid-cols-4 gap-1 text-[10.5px] font-bold">
-        <NavLink
-          href="/notas"
-          onClick={() => isMobile && setMobileSidebarOpen(false)}
-          className={`h-7 px-1 min-w-0 rounded-lg flex items-center justify-center gap-1 border transition-colors ${
-            pathname === "/notas"
-              ? "bg-[#eff5f0] border-[#a5d6a7] text-[#1b5e20]"
-              : "bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0]"
-          }`}
-        >
-          <Home className="w-3 h-3 shrink-0" />
-          <span className="truncate">Início</span>
-        </NavLink>
-        <NavLink
-          href="/notas?view=tickets"
-          onClick={() => isMobile && setMobileSidebarOpen(false)}
-          className="h-7 px-1 min-w-0 rounded-lg flex items-center justify-center gap-1 border bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0] hover:text-[#141f17]"
-        >
-          <Ticket className="w-3 h-3 text-[#d97706] shrink-0" />
-          <span className="truncate">Flow</span>
-        </NavLink>
-        <NavLink
-          href="/notas?view=graph"
-          onClick={() => isMobile && setMobileSidebarOpen(false)}
-          className="h-7 px-1 min-w-0 rounded-lg flex items-center justify-center gap-1 border bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0] hover:text-[#141f17]"
-        >
-          <Network className="w-3 h-3 text-[#2d6a3e] shrink-0" />
-          <span className="truncate">Grafo</span>
-        </NavLink>
-        <NavLink
-          href="/notas?view=health"
-          onClick={() => isMobile && setMobileSidebarOpen(false)}
-          className="h-7 px-1 min-w-0 rounded-lg flex items-center justify-center gap-1 border bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0] hover:text-[#141f17]"
-          title="Saúde do Conhecimento & CRM"
-        >
-          <HeartPulse className="w-3 h-3 text-[#2d6a3e] shrink-0" />
-          <span className="truncate">Saúde</span>
-        </NavLink>
-      </div>
+      <Suspense
+        fallback={
+          <WorkspaceQuickViewsList
+            activeQuickView={null}
+            onNavigate={() => isMobile && setMobileSidebarOpen(false)}
+          />
+        }
+      >
+        <WorkspaceQuickViewsInner
+          pathname={pathname}
+          onNavigate={() => isMobile && setMobileSidebarOpen(false)}
+        />
+      </Suspense>
 
       {/* Tree Filter + Quick Mode */}
       <div className="p-2 border-b border-[#e5ebe7] space-y-1.5">
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-[#526657] absolute left-2.5 top-2" />
+          <Search className="w-3.5 h-3.5 text-[#526657] absolute left-2.5 top-2 pointer-events-none" />
           <input
             type="text"
             value={treeFilter}
             onChange={(e) => setTreeFilter(e.target.value)}
             placeholder="Filtrar pasta ou nota..."
-            className="w-full h-7 pl-8 pr-6 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] text-[11px] focus:outline-none focus:bg-white focus:border-[#2d6a3e]"
+            aria-label="Filtrar pasta ou nota"
+            className="w-full h-7 pl-8 pr-7 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] focus:bg-white focus:border-[#2d6a3e]"
           />
           {treeFilter && (
             <button
               type="button"
               onClick={() => setTreeFilter("")}
-              className="absolute right-1.5 top-1.5 text-[#526657] hover:text-[#141f17] cursor-pointer"
+              aria-label="Limpar filtro"
+              title="Limpar filtro"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded text-[#526657] hover:text-[#141f17] hover:bg-[#e5ebe7] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
 
-        <div className="flex items-center gap-1 text-[10px] font-bold">
-          {[
+        <SegmentedTabs<"all" | "open_tickets" | "pinned">
+          size="sm"
+          desktopWrap={false}
+          value={quickMode}
+          onChange={setQuickMode}
+          ariaLabel="Filtrar árvore de notas"
+          layoutId={
+            isMobile
+              ? "knowledge-mobile-sidebar-tab-pill"
+              : "knowledge-sidebar-tab-pill"
+          }
+          tabClassName="flex-1 justify-center px-2 text-[11px]"
+          tabs={[
             { id: "all", label: "Árvore" },
             { id: "open_tickets", label: "Abertos" },
             { id: "pinned", label: "Fixadas" },
-          ].map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => setQuickMode(m.id as typeof quickMode)}
-              className={`relative flex-1 py-1 rounded-md border cursor-pointer transition-colors ${
-                quickMode === m.id
-                  ? "text-white border-[#141f17]"
-                  : "bg-[#f8faf8] text-[#526657] border-[#e4ebe6] hover:bg-[#eff3f0]"
-              }`}
-            >
-              {quickMode === m.id && (
-                <TabPill
-                  layoutId={
-                    isMobile
-                      ? "knowledge-mobile-sidebar-tab-pill"
-                      : "knowledge-sidebar-tab-pill"
-                  }
-                  className="absolute inset-0 rounded-[5px] bg-[#141f17]"
-                />
-              )}
-              <span className="relative z-10">{m.label}</span>
-            </button>
-          ))}
-        </div>
+          ]}
+        />
       </div>
 
       {/* Real Folder Hierarchy Tree */}
@@ -564,7 +648,7 @@ export function KnowledgeWorkspaceShell({
         <div className="flex-1 flex min-h-0">
           {/* Persistent Desktop Folder Sidebar */}
           {!sidebarCollapsed && (
-            <aside className="hidden lg:flex w-72 xl:w-[300px] shrink-0 border-r border-[#d8e0da] bg-white sticky top-0 h-[calc(100dvh-44px)] flex-col">
+            <aside className="hidden lg:flex w-72 xl:w-[300px] shrink-0 border-r border-[#d8e0da] bg-white sticky top-[var(--topbar-h)] h-[calc(100dvh-var(--topbar-h))] flex-col">
               {sidebarContent(false)}
             </aside>
           )}
@@ -597,7 +681,7 @@ export function KnowledgeWorkspaceShell({
           </AnimatePresence>
 
           {/* Center + Right Workspace Pane */}
-          <div className="flex-1 min-w-0 flex flex-col">
+          <div id="main-content" className="flex-1 min-w-0 flex flex-col">
             {sidebarCollapsed && (
               <div className="hidden lg:flex items-center gap-2 px-4 pt-3">
                 <button

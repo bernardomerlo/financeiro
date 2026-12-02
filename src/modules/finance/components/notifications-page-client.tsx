@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo } from "react";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { useCashflowStore } from "@/store/use-cashflow-store";
 import {
   addMonthsToYearMonth,
@@ -14,6 +12,7 @@ import {
   type TransactionRecord,
 } from "@/lib/cashflow-engine";
 import { TopNavbar } from "@/core/components/top-navbar";
+import { FinanceSubBar } from "./finance-sub-bar";
 import { LaunchModal } from "./launch-modal";
 import { DayDetailDrawer } from "./day-detail-drawer";
 import { SettingsAndRecurringModals } from "./settings-and-recurring-modals";
@@ -146,30 +145,36 @@ export function NotificationsPageClient({
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
-      <TopNavbar
+      <TopNavbar />
+      <FinanceSubBar
         currentBalance={currentBalance}
         projectedEndOfMonth={projectedEndOfMonth}
         projectedQuarterEnd={projection.quarterEndRow?.projectedBalance}
         simulationImpact={projection.totalSimulationImpactOnCurrentMonth}
+        showBalances
       />
 
-      <main className="flex-1 min-w-0 max-w-4xl w-full mx-auto px-3 py-4 pb-16 space-y-3">
-        <div className="flex items-center justify-between">
-          <Link
-            href="/financeiro"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2d6a3e] hover:underline"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Voltar para a Planilha / Fluxo</span>
-          </Link>
-        </div>
+      <main
+        id="main-content"
+        className="flex-1 min-w-0 max-w-7xl w-full mx-auto px-3 py-4 pb-16"
+      >
+        <div className="max-w-5xl mx-auto space-y-3">
+          <div className="px-0.5">
+            <h1 className="text-base font-extrabold text-[#141f17] tracking-tight">
+              Notificações Bancárias
+            </h1>
+            <p className="text-[11px] text-[#526657]">
+              Triagem de compras e pagamentos recebidos via MacroDroid e NuPay antes de lançar no fluxo de caixa
+            </p>
+          </div>
 
-        <NotificationsValidator
-          initialNotifications={initialNotifications}
-          allDaysMap={projection.allDaysMap}
-          dailyOverrides={mergedOverrides}
-          settings={activeSettings}
-        />
+          <NotificationsValidator
+            initialNotifications={initialNotifications}
+            allDaysMap={projection.allDaysMap}
+            dailyOverrides={mergedOverrides}
+            settings={activeSettings}
+          />
+        </div>
       </main>
 
       <LaunchModal currentEndOfMonthBalance={projectedEndOfMonth} />

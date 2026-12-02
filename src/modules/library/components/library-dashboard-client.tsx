@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import type { LibraryGoals } from "@/core/bi/config";
 import { TopNavbar } from "@/core/components/top-navbar";
 import { NavLink } from "@/core/components/nav-link";
+import { SegmentedTabs } from "@/core/components/segmented-tabs";
 import {
   AnimatedProgressBar,
   EASE_FLUID,
@@ -29,7 +30,6 @@ import {
   SPRING_SNAPPY,
   StaggerGrid,
   StaggerItem,
-  TabPill,
 } from "@/core/components/motion-primitives";
 import { getLocalTodayIsoDate } from "@/lib/cashflow-engine";
 import { formatShortDate } from "@/lib/format";
@@ -323,7 +323,10 @@ export function LibraryDashboardClient({
     <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
       <TopNavbar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3 py-4 pb-16 space-y-3.5">
+      <main
+        id="main-content"
+        className="flex-1 max-w-7xl w-full mx-auto px-3 py-4 pb-16 space-y-3.5"
+      >
         {/* Header Bar */}
         <FadeSection className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
@@ -341,36 +344,27 @@ export function LibraryDashboardClient({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => setLibraryView("shelf")}
-                className={`px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
-                  libraryView === "shelf"
-                    ? "bg-white text-[#141f17] shadow-2xs"
-                    : "text-[#4e6153] hover:text-[#141f17]"
-                }`}
-              >
-                Estante
-              </button>
-              <button
-                type="button"
-                onClick={() => setLibraryView("bi")}
-                className={`px-2.5 py-1 rounded-md flex items-center gap-1 cursor-pointer transition-colors ${
-                  libraryView === "bi"
-                    ? "bg-white text-[#141f17] shadow-2xs"
-                    : "text-[#4e6153] hover:text-[#141f17]"
-                }`}
-              >
-                <BarChart3 className="w-3.5 h-3.5 text-[#2d6a3e]" />
-                <span>BI & Métricas</span>
-              </button>
-            </div>
+            <SegmentedTabs<"shelf" | "bi">
+              size="sm"
+              desktopWrap={false}
+              value={libraryView}
+              onChange={setLibraryView}
+              ariaLabel="Visualização da Biblioteca"
+              layoutId="library-view-tabs"
+              tabs={[
+                { id: "shelf", label: "Estante" },
+                {
+                  id: "bi",
+                  label: "BI & Métricas",
+                  icon: <BarChart3 className="w-3.5 h-3.5" />,
+                },
+              ]}
+            />
 
             <button
               type="button"
               onClick={() => setIsGoalsModalOpen(true)}
-              className="h-8 px-2.5 rounded-lg border border-[#2d6a3e]/40 bg-[#e8f5e9] hover:bg-[#dcedde] text-[#1b5e20] text-xs font-bold flex items-center gap-1 cursor-pointer"
+              className="h-8 px-2.5 rounded-lg border border-[#2d6a3e]/40 bg-[#e8f5e9] hover:bg-[#dcedde] text-[#1b5e20] text-xs font-bold flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
               title="Editar metas de livros/ano e páginas/dia (RN-30)"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -382,7 +376,7 @@ export function LibraryDashboardClient({
               whileTap={{ scale: 0.96 }}
               transition={SPRING_SNAPPY}
               onClick={() => setIsNewBookOpen(true)}
-              className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] focus-visible:ring-offset-1"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Novo Livro</span>
@@ -390,56 +384,58 @@ export function LibraryDashboardClient({
           </div>
         </FadeSection>
 
-        {/* KPI Cards */}
-        <StaggerGrid className="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-xs">
-          <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
-            <div className="text-[11px] font-semibold text-[#526657]">
-              Lendo Agora
-            </div>
-            <div className="text-xl font-extrabold text-[#1b5e20] mt-0.5 tabular-nums">
-              {liveCounts.reading}
-            </div>
-            <div className="text-[10px] text-[#526657]">
-              {liveCounts.to_read} na fila (&quot;Quero Ler&quot;)
-            </div>
-          </StaggerItem>
+        {/* KPI Cards (only in Shelf view to avoid duplicating LibraryBiPanel metrics) */}
+        {libraryView === "shelf" && (
+          <StaggerGrid className="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-xs">
+            <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
+              <div className="text-[11px] font-semibold text-[#526657]">
+                Lendo Agora
+              </div>
+              <div className="text-xl font-extrabold text-[#1b5e20] mt-0.5 tabular-nums">
+                {liveCounts.reading}
+              </div>
+              <div className="text-[10px] text-[#526657]">
+                {liveCounts.to_read} na fila (&quot;Quero Ler&quot;)
+              </div>
+            </StaggerItem>
 
-          <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
-            <div className="text-[11px] font-semibold text-[#526657]">
-              Concluídos ({initialData.currentYear})
-            </div>
-            <div className="text-xl font-extrabold text-[#0369a1] mt-0.5 tabular-nums">
-              {initialData.summary.finishedCurrentYearCount}
-            </div>
-            <div className="text-[10px] text-[#526657]">
-              Total geral: {liveCounts.finished} concluídos
-            </div>
-          </StaggerItem>
+            <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
+              <div className="text-[11px] font-semibold text-[#526657]">
+                Concluídos ({initialData.currentYear})
+              </div>
+              <div className="text-xl font-extrabold text-[#0369a1] mt-0.5 tabular-nums">
+                {initialData.summary.finishedCurrentYearCount}
+              </div>
+              <div className="text-[10px] text-[#526657]">
+                Total geral: {liveCounts.finished} concluídos
+              </div>
+            </StaggerItem>
 
-          <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
-            <div className="text-[11px] font-semibold text-[#526657]">
-              Páginas Lidas ({initialData.currentYear})
-            </div>
-            <div className="text-xl font-extrabold text-[#141f17] mt-0.5 tabular-nums">
-              {initialData.summary.pagesReadCurrentYear}
-            </div>
-            <div className="text-[10px] text-[#526657]">
-              Em {initialData.summary.readingDaysCurrentYear} dia(s) com log
-            </div>
-          </StaggerItem>
+            <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
+              <div className="text-[11px] font-semibold text-[#526657]">
+                Páginas Lidas ({initialData.currentYear})
+              </div>
+              <div className="text-xl font-extrabold text-[#141f17] mt-0.5 tabular-nums">
+                {initialData.summary.pagesReadCurrentYear}
+              </div>
+              <div className="text-[10px] text-[#526657]">
+                Em {initialData.summary.readingDaysCurrentYear} dia(s) com log
+              </div>
+            </StaggerItem>
 
-          <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
-            <div className="text-[11px] font-semibold text-[#526657]">
-              Acervo Total
-            </div>
-            <div className="text-xl font-extrabold text-[#141f17] mt-0.5 tabular-nums">
-              {liveCounts.total} livros
-            </div>
-            <div className="text-[10px] text-[#526657]">
-              {liveCounts.abandoned} abandonado(s)
-            </div>
-          </StaggerItem>
-        </StaggerGrid>
+            <StaggerItem className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs">
+              <div className="text-[11px] font-semibold text-[#526657]">
+                Acervo Total
+              </div>
+              <div className="text-xl font-extrabold text-[#141f17] mt-0.5 tabular-nums">
+                {liveCounts.total} livros
+              </div>
+              <div className="text-[10px] text-[#526657]">
+                {liveCounts.abandoned} abandonado(s)
+              </div>
+            </StaggerItem>
+          </StaggerGrid>
+        )}
 
         {/* BI & Reading Analytics Panel (RN-30) */}
         {libraryView === "bi" && (
@@ -453,36 +449,22 @@ export function LibraryDashboardClient({
         {libraryView === "shelf" && (
         <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs space-y-2.5 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
-            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] max-w-full min-w-0 overflow-x-auto no-scrollbar">
-              {(
-                [
-                  { id: "all", label: `Todos (${liveCounts.total})` },
-                  { id: "reading", label: `Lendo (${liveCounts.reading})` },
-                  { id: "finished", label: `Concluídos (${liveCounts.finished})` },
-                  { id: "to_read", label: `Quero Ler (${liveCounts.to_read})` },
-                  { id: "abandoned", label: `Abandonados (${liveCounts.abandoned})` },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setStatusFilter(tab.id)}
-                  className={`relative px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    statusFilter === tab.id
-                      ? "text-[#141f17]"
-                      : "text-[#4e6153] hover:text-[#141f17]"
-                  }`}
-                >
-                  {statusFilter === tab.id && (
-                    <TabPill
-                      layoutId="library-status-tab-pill"
-                      className="absolute inset-0 rounded-md bg-white shadow-2xs"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              ))}
-            </div>
+            <SegmentedTabs<"all" | BookStatus>
+              size="sm"
+              desktopWrap
+              value={statusFilter}
+              onChange={setStatusFilter}
+              ariaLabel="Filtrar livros por status"
+              layoutId="library-status-tabs"
+              className="max-w-full"
+              tabs={[
+                { id: "all", label: "Todos", badge: liveCounts.total },
+                { id: "reading", label: "Lendo", badge: liveCounts.reading },
+                { id: "finished", label: "Concluídos", badge: liveCounts.finished },
+                { id: "to_read", label: "Quero Ler", badge: liveCounts.to_read },
+                { id: "abandoned", label: "Abandonados", badge: liveCounts.abandoned },
+              ]}
+            />
 
             <div className="relative w-full sm:w-64">
               <Search className="w-3.5 h-3.5 text-[#526657] absolute left-2.5 top-2.5" />

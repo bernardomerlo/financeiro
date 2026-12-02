@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   Ban,
@@ -54,6 +54,7 @@ import {
   type CachedBujoDayEntry,
 } from "@/modules/bujo/day-cache";
 import { NavLink } from "@/core/components/nav-link";
+import { SegmentedTabs } from "@/core/components/segmented-tabs";
 import { startNavProgress, stopNavProgress } from "@/core/lib/nav-progress-bus";
 import { useBujoNavigationActions } from "./bujo-navigation-context";
 import type {
@@ -92,12 +93,6 @@ const DAY_SLIDE_VARIANTS = {
     opacity: 0,
     transition: { duration: 0.12, ease: "easeIn" as const },
   }),
-};
-
-const NOTE_MODE_PILL_SPRING = {
-  type: "spring" as const,
-  stiffness: 520,
-  damping: 38,
 };
 
 function findTaskLocation(
@@ -1824,48 +1819,26 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                   </div>
 
                   <div className="flex items-center gap-1.5 flex-wrap max-w-full">
-                    <LayoutGroup id="bujo-note-mode">
-                      <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] max-w-full overflow-x-auto no-scrollbar">
-                        <button
-                          type="button"
-                          onClick={() => setNotePreviewMode(false)}
-                          className={`relative isolate px-2 py-0.5 rounded text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-                            !notePreviewMode
-                              ? "text-[#141f17]"
-                              : "text-[#4e6153] hover:text-[#141f17]"
-                          }`}
-                        >
-                          {!notePreviewMode && (
-                            <motion.span
-                              layoutId="bujo-note-mode-pill"
-                              transition={NOTE_MODE_PILL_SPRING}
-                              className="absolute inset-0 rounded bg-white shadow-2xs -z-10"
-                            />
-                          )}
-                          <Pencil className="w-3 h-3 shrink-0" />
-                          <span>Escrever</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setNotePreviewMode(true)}
-                          className={`relative isolate px-2 py-0.5 rounded text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-                            notePreviewMode
-                              ? "text-[#141f17]"
-                              : "text-[#4e6153] hover:text-[#141f17]"
-                          }`}
-                        >
-                          {notePreviewMode && (
-                            <motion.span
-                              layoutId="bujo-note-mode-pill"
-                              transition={NOTE_MODE_PILL_SPRING}
-                              className="absolute inset-0 rounded bg-white shadow-2xs -z-10"
-                            />
-                          )}
-                          <Eye className="w-3 h-3 shrink-0" />
-                          <span>Visualizar</span>
-                        </button>
-                      </div>
-                    </LayoutGroup>
+                    <SegmentedTabs<"write" | "preview">
+                      size="sm"
+                      desktopWrap={false}
+                      value={notePreviewMode ? "preview" : "write"}
+                      onChange={(next) => setNotePreviewMode(next === "preview")}
+                      ariaLabel="Modo das considerações de hoje"
+                      layoutId="bujo-note-mode-pill"
+                      tabs={[
+                        {
+                          id: "write",
+                          label: "Escrever",
+                          icon: <Pencil className="w-3 h-3" />,
+                        },
+                        {
+                          id: "preview",
+                          label: "Visualizar",
+                          icon: <Eye className="w-3 h-3" />,
+                        },
+                      ]}
+                    />
 
                     <motion.button
                       type="button"

@@ -4,28 +4,23 @@ import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
-  AlertTriangle,
   ArrowRight,
   BarChart2,
   Calendar as CalendarIcon,
-  CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Clock,
   ExternalLink,
   Folder,
   FolderOpen,
-  Hourglass,
   LayoutGrid,
-  ListChecks,
   Plus,
   Search,
   Table as TableIcon,
-  Ticket,
 } from "lucide-react";
 import type { TicketSlaConfig } from "@/core/bi/config";
 import { NavLink } from "@/core/components/nav-link";
+import { SegmentedTabs } from "@/core/components/segmented-tabs";
 import { TicketFlowV2Panel } from "./ticket-flow-v2-panel";
 import {
   EASE_FLUID,
@@ -256,40 +251,42 @@ export function TicketManagerView({
       {/* Toolbar */}
       <div className="bg-white rounded-2xl border border-[#cfd8d2] p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3 min-w-0 max-w-full">
         <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
-          <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-xl border border-[#d5ded8] max-w-full min-w-0 overflow-x-auto no-scrollbar">
-            {(
-              [
-                { id: "kanban", label: "Kanban", icon: LayoutGrid },
-                { id: "gantt", label: "Gantt", icon: BarChart2 },
-                { id: "table", label: "Tabela", icon: TableIcon },
-                { id: "calendar", label: "Calendário", icon: CalendarIcon },
-                { id: "analytics", label: "Flow & Métricas", icon: Activity },
-              ] as const
-            ).map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveView(tab.id)}
-                  className={`relative px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    activeView === tab.id
-                      ? "text-[#141f17]"
-                      : "text-[#4e6153] hover:text-[#141f17]"
-                  }`}
-                >
-                  {activeView === tab.id && (
-                    <TabPill
-                      layoutId="ticket-view-pill"
-                      className="absolute inset-0 rounded-lg bg-white shadow-2xs"
-                    />
-                  )}
-                  <Icon className="w-3.5 h-3.5 text-[#2d6a3e] relative z-10 shrink-0" />
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedTabs<ManagerViewType>
+            size="sm"
+            desktopWrap
+            value={activeView}
+            onChange={setActiveView}
+            ariaLabel="Visualizações de Chamados"
+            layoutId="ticket-view-pill"
+            className="max-w-full"
+            tabs={[
+              {
+                id: "kanban",
+                label: "Kanban",
+                icon: <LayoutGrid className="w-3.5 h-3.5" />,
+              },
+              {
+                id: "gantt",
+                label: "Gantt",
+                icon: <BarChart2 className="w-3.5 h-3.5" />,
+              },
+              {
+                id: "table",
+                label: "Tabela",
+                icon: <TableIcon className="w-3.5 h-3.5" />,
+              },
+              {
+                id: "calendar",
+                label: "Calendário",
+                icon: <CalendarIcon className="w-3.5 h-3.5" />,
+              },
+              {
+                id: "analytics",
+                label: "Flow & Métricas",
+                icon: <Activity className="w-3.5 h-3.5" />,
+              },
+            ]}
+          />
 
           {activeView === "gantt" && (
             <div className="flex items-center gap-1.5">

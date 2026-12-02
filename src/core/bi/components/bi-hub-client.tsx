@@ -27,6 +27,7 @@ import {
 import { toast } from "sonner";
 import { TopNavbar } from "@/core/components/top-navbar";
 import { NavLink } from "@/core/components/nav-link";
+import { SegmentedTabs } from "@/core/components/segmented-tabs";
 import { formatBRL, formatShortDate } from "@/lib/format";
 import { classifyExerciseCategory } from "@/modules/health/health-sync";
 import {
@@ -512,20 +513,23 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f7f5] text-[#141f17] flex flex-col">
+    <div className="min-h-dvh bg-[#f4f6f4] text-[#141f17] flex flex-col">
       <TopNavbar />
 
-      <main className="w-full max-w-[1640px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 flex-1">
+      <main
+        id="main-content"
+        className="w-full max-w-[1640px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 flex-1"
+      >
         {/* Header & Primary Tabs */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-[#2d6a3e]" />
+        <div className="bg-white rounded-2xl border border-[#cfd8d2] p-3.5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <Sparkles className="w-5 h-5 text-[#2d6a3e] shrink-0" />
               <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#141f17]">
                 Central Personal BI 360°
               </h1>
               <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${severityBadge(
+                className={`px-2 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap shrink-0 ${severityBadge(
                   payload.dataHealth.overallSeverity
                 )}`}
               >
@@ -537,44 +541,37 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 bg-white p-1 rounded-xl border border-[#cfd8d2]">
-            {[
-              { id: "executive" as BiTab, label: "Visão Executiva 360°", icon: BarChart3 },
+          <SegmentedTabs<BiTab>
+            value={activeTab}
+            onChange={setActiveTab}
+            ariaLabel="Seções da Central BI 360°"
+            layoutId="bi-hub-tabs"
+            desktopWrap
+            tabs={[
               {
-                id: "correlations" as BiTab,
-                label: `Correlações & Lag (${correlations.filter((c) => c.reliability !== "insufficient").length})`,
-                icon: TrendingUp,
+                id: "executive",
+                label: "Visão Executiva 360°",
+                icon: <BarChart3 className="w-3.5 h-3.5" />,
               },
               {
-                id: "data_health" as BiTab,
+                id: "correlations",
+                label: "Correlações & Lag",
+                badge: correlations.filter((c) => c.reliability !== "insufficient").length,
+                icon: <TrendingUp className="w-3.5 h-3.5" />,
+              },
+              {
+                id: "data_health",
                 label: "Saúde dos Dados",
-                icon: Database,
+                icon: <Database className="w-3.5 h-3.5" />,
               },
               {
-                id: "digests" as BiTab,
-                label: `Digests (${digests.length})`,
-                icon: FileText,
+                id: "digests",
+                label: "Digests",
+                badge: digests.length,
+                icon: <FileText className="w-3.5 h-3.5" />,
               },
-            ].map((t) => {
-              const Icon = t.icon;
-              const active = activeTab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setActiveTab(t.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                    active
-                      ? "bg-[#2d6a3e] text-white shadow-2xs"
-                      : "text-[#4e6153] hover:bg-[#eff3f0]"
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{t.label}</span>
-                </button>
-              );
-            })}
-          </div>
+            ]}
+          />
         </div>
 
         {/* Global Persistent Filter Bar (RN-22, RN-23) */}
@@ -585,7 +582,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                 key={p.id}
                 type="button"
                 onClick={() => setPreset(p.id)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer transition-colors ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold border whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] ${
                   preset === p.id
                     ? "bg-[#141f17] text-white border-[#141f17]"
                     : "bg-[#f8faf8] text-[#4e6153] border-[#d5ded8] hover:bg-[#eff3f0]"
@@ -597,28 +594,30 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
             <button
               type="button"
               onClick={() => setPreset("CUSTOM")}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold border whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] ${
                 preset === "CUSTOM"
                   ? "bg-[#141f17] text-white border-[#141f17]"
-                  : "bg-[#f8faf8] text-[#4e6153] border-[#d5ded8]"
+                  : "bg-[#f8faf8] text-[#4e6153] border-[#d5ded8] hover:bg-[#eff3f0]"
               }`}
             >
               Custom
             </button>
             {preset === "CUSTOM" && (
-              <div className="flex items-center gap-1.5 ml-1">
+              <div className="flex flex-wrap items-center gap-1.5 sm:ml-1">
                 <input
                   type="date"
                   value={customFrom}
                   onChange={(e) => setCustomFrom(e.target.value)}
-                  className="h-7 px-2 rounded-lg border border-[#cfd8d2] text-xs"
+                  aria-label="Data inicial do período"
+                  className="h-7 px-2 rounded-lg border border-[#cfd8d2] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
                 />
                 <span className="text-xs text-[#526657]">→</span>
                 <input
                   type="date"
                   value={customTo}
                   onChange={(e) => setCustomTo(e.target.value)}
-                  className="h-7 px-2 rounded-lg border border-[#cfd8d2] text-xs"
+                  aria-label="Data final do período"
+                  className="h-7 px-2 rounded-lg border border-[#cfd8d2] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
                 />
               </div>
             )}
@@ -626,7 +625,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {/* Competência vs Caixa */}
-            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8]">
+            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] shrink-0">
               {(
                 [
                   { id: "competence", label: "Competência" },
@@ -637,8 +636,10 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                   key={opt.id}
                   type="button"
                   onClick={() => setBasis(opt.id)}
-                  className={`px-2 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
-                    basis === opt.id ? "bg-white text-[#141f17] shadow-2xs" : "text-[#526657]"
+                  className={`px-2 py-1 rounded-md text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] focus-visible:ring-inset ${
+                    basis === opt.id
+                      ? "bg-white text-[#141f17] shadow-2xs"
+                      : "text-[#526657] hover:text-[#141f17]"
                   }`}
                 >
                   {opt.label}
@@ -647,7 +648,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
             </div>
 
             {/* Day of week filter */}
-            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8]">
+            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] shrink-0">
               {(
                 [
                   { id: "all", label: "Todos" },
@@ -659,8 +660,10 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                   key={opt.id}
                   type="button"
                   onClick={() => setDayFilter(opt.id)}
-                  className={`px-2 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
-                    dayFilter === opt.id ? "bg-white text-[#141f17] shadow-2xs" : "text-[#526657]"
+                  className={`px-2 py-1 rounded-md text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] focus-visible:ring-inset ${
+                    dayFilter === opt.id
+                      ? "bg-white text-[#141f17] shadow-2xs"
+                      : "text-[#526657] hover:text-[#141f17]"
                   }`}
                 >
                   {opt.label}
@@ -668,7 +671,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
               ))}
             </div>
 
-            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f8faf8] border border-[#d5ded8] cursor-pointer text-[11px] font-semibold">
+            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f8faf8] border border-[#d5ded8] cursor-pointer text-[11px] font-semibold whitespace-nowrap shrink-0">
               <input
                 type="checkbox"
                 checked={comparePop}
@@ -678,7 +681,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
               <span>PoP</span>
             </label>
 
-            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f8faf8] border border-[#d5ded8] cursor-pointer text-[11px] font-semibold">
+            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f8faf8] border border-[#d5ded8] cursor-pointer text-[11px] font-semibold whitespace-nowrap shrink-0">
               <input
                 type="checkbox"
                 checked={includeSimulations}

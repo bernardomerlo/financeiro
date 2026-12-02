@@ -31,6 +31,7 @@ import {
 import { formatBRL, formatFullDate, formatShortDate } from "@/lib/format";
 import { TopNavbar } from "@/core/components/top-navbar";
 import { EASE_FLUID, TabPill } from "@/core/components/motion-primitives";
+import { FinanceSubBar } from "./finance-sub-bar";
 import { LaunchModal } from "./launch-modal";
 import { DayDetailDrawer } from "./day-detail-drawer";
 import { DayTransactionsHoverPreview } from "./day-transactions-hover-preview";
@@ -321,48 +322,29 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
     ? projection.allDaysMap[hoveredDayState.date] || null
     : null;
 
-  function handleExportCSV() {
-    const rows: string[] = [
-      "Data,Mes,Entrada,Saida,Diario,Saldo",
-    ];
-    for (const col of projection.months) {
-      for (const d of col.days) {
-        rows.push(
-          `${d.date},${col.title},${d.incomeTotal.toFixed(2)},${d.fixedExpenseTotal.toFixed(
-            2
-          )},${d.dailyAmount.toFixed(2)},${d.projectedBalance.toFixed(2)}`
-        );
-      }
-    }
-    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `cashflow_${visibleYearMonths[0]}_${visibleYearMonths[2]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("CSV exportado.");
-  }
-
   return (
     <div className="min-h-dvh lg:h-dvh lg:overflow-hidden overflow-x-clip flex flex-col bg-[#f4f6f4] text-[#141f17]">
-      <TopNavbar
+      <TopNavbar />
+      <FinanceSubBar
         currentBalance={currentBalance}
         projectedEndOfMonth={projectedEndOfMonth}
         projectedQuarterEnd={projection.quarterEndRow?.projectedBalance}
         simulationImpact={projection.totalSimulationImpactOnCurrentMonth}
-        onExportCSV={handleExportCSV}
+        showBalances
       />
 
-      {/* DESKTOP VIEW: Pure 3-Month Spreadsheet Grid, 100dvh, Zero Excess Text, Zero Scroll */}
-      <main
-        className="hidden lg:flex flex-col flex-1 min-h-0 p-2 overflow-hidden relative"
-        onDragOver={(e) => {
-          if (draggedCell) {
-            setDragCursor({ x: e.clientX, y: e.clientY });
-          }
-        }}
-      >
+      <main id="main-content" className="flex-1 flex flex-col min-h-0 min-w-0">
+        <h1 className="sr-only">Fluxo de Caixa: Planilha Trimestral</h1>
+
+        {/* DESKTOP VIEW: Pure 3-Month Spreadsheet Grid, 100dvh, Zero Excess Text, Zero Scroll */}
+        <div
+          className="hidden lg:flex flex-col flex-1 min-h-0 p-1.5 overflow-hidden relative"
+          onDragOver={(e) => {
+            if (draggedCell) {
+              setDragCursor({ x: e.clientX, y: e.clientY });
+            }
+          }}
+        >
         <div
           className="flex-1 min-h-0 bg-white rounded-lg border border-[#cfd8d2] shadow-2xs grid grid-cols-3 divide-x divide-[#cfd8d2] overflow-hidden"
           onMouseLeave={() => setHoveredDayState(null)}
@@ -423,10 +405,10 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
             />
           )}
         </AnimatePresence>
-      </main>
+        </div>
 
-      {/* MOBILE VIEW: Quick Entry Hub (default) + Notifications Validator + Monthly Statement tab */}
-      <main className="flex lg:hidden flex-col flex-1 min-w-0 px-3 py-3 gap-3 pb-24">
+        {/* MOBILE VIEW: Quick Entry Hub (default) + Notifications Validator + Monthly Statement tab */}
+        <div className="flex lg:hidden flex-col flex-1 min-w-0 px-3 py-3 gap-3 pb-24">
         {mobileTab === "launch" && pendingNotifCount > 0 && (
           <button
             type="button"
@@ -653,7 +635,8 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
             <button
               type="button"
               onClick={() => setMobileTab("notifications")}
-              className={`relative min-h-[48px] min-w-0 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-[11px] font-bold transition-colors cursor-pointer ${
+              aria-label="Notificações bancárias"
+              className={`relative min-h-[48px] min-w-0 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-[11px] font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] ${
                 mobileTab === "notifications"
                   ? "text-[#2d6a3e]"
                   : "text-[#4e6153] active:bg-[#eff3f0]"
@@ -674,7 +657,7 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
                 )}
               </div>
               <span className="relative z-10 text-[10px] sm:text-[11px] truncate max-w-full px-0.5">
-                Notificações
+                Alertas
               </span>
             </button>
 
@@ -711,6 +694,7 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
             </button>
           </div>
         </nav>
+        </div>
       </main>
 
       <LaunchModal currentEndOfMonthBalance={projectedEndOfMonth} />
@@ -961,14 +945,14 @@ function DesktopMonthColumn({
   return (
     <div className="flex flex-col h-full min-h-0 overflow-hidden">
       {/* Month Name Header (matches spreadsheet: OUTUBRO / NOVEMBRO / DEZEMBRO) */}
-      <div className="h-6 shrink-0 px-3 bg-white border-b border-[#d8e0da] flex items-center justify-center">
-        <span className="text-xs font-bold tracking-wide text-[#141f17]">
+      <div className="h-[22px] shrink-0 px-3 bg-white border-b border-[#d8e0da] flex items-center justify-center">
+        <span className="text-xs font-bold tracking-wide text-[#141f17] leading-none">
           {monthNameOnly}
         </span>
       </div>
 
       {/* Column Headers: Data | Entrada | Saída | Diário | Saldo */}
-      <div className="h-6 shrink-0 bg-[#f4f6f4] border-b border-[#cfd8d2] grid grid-cols-12 items-center text-[11px] font-bold text-[#141f17] select-none">
+      <div className="h-5 leading-none shrink-0 bg-[#f4f6f4] border-b border-[#cfd8d2] grid grid-cols-12 items-center text-[11px] font-bold text-[#141f17] select-none">
         <div className="col-span-3 text-center">Data</div>
         <div className="col-span-2 text-center">Entrada</div>
         <div className="col-span-2 text-center">Saída</div>

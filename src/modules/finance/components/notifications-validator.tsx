@@ -24,10 +24,10 @@ import {
   Tag,
   Copy,
   AlertTriangle,
-  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { EASE_FLUID, TabPill } from "@/core/components/motion-primitives";
+import { EASE_FLUID } from "@/core/components/motion-primitives";
+import { SegmentedTabs } from "@/core/components/segmented-tabs";
 import { useCashflowStore } from "@/store/use-cashflow-store";
 import type {
   CashflowSettings,
@@ -468,46 +468,35 @@ export function NotificationsValidator({
       <div className="bg-white rounded-xl border border-[#cfd8d2] p-2.5 shadow-2xs space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           {/* Status Filter Pills */}
-          <div className="flex items-center gap-1 bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] max-w-full overflow-x-auto no-scrollbar min-w-0">
-            {(
-              [
-                {
-                  id: "pending",
-                  label: `Pendentes (${pendingNotifications.length})`,
-                },
-                {
-                  id: "processed",
-                  label: `Aprovadas (${processedNotifications.length})`,
-                },
-                {
-                  id: "ignored",
-                  label: `Recusadas (${ignoredNotifications.length})`,
-                },
-              ] as const
-            ).map((tab) => {
-              const active = statusTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setStatusTab(tab.id)}
-                  className={`relative py-1 px-2.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                    active
-                      ? "text-[#141f17]"
-                      : "text-[#4e6153] hover:text-[#141f17]"
-                  }`}
-                >
-                  {active && (
-                    <TabPill
-                      layoutId="notif-filter-pill"
-                      className="absolute inset-0 rounded-md bg-white shadow-2xs"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedTabs<"pending" | "processed" | "ignored">
+            size="sm"
+            desktopWrap
+            ariaLabel="Filtrar notificações por status"
+            layoutId="notif-filter-pill"
+            value={statusTab}
+            onChange={setStatusTab}
+            className="max-w-full"
+            tabs={[
+              {
+                id: "pending",
+                label: "Pendentes",
+                badge: pendingNotifications.length,
+                title: `Notificações pendentes (${pendingNotifications.length})`,
+              },
+              {
+                id: "processed",
+                label: "Aprovadas",
+                badge: processedNotifications.length,
+                title: `Notificações aprovadas (${processedNotifications.length})`,
+              },
+              {
+                id: "ignored",
+                label: "Recusadas",
+                badge: ignoredNotifications.length,
+                title: `Notificações recusadas (${ignoredNotifications.length})`,
+              },
+            ]}
+          />
 
           <div className="flex items-center gap-1.5 shrink-0">
             <button

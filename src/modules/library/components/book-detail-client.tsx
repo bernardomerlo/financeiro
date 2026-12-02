@@ -257,7 +257,10 @@ export function BookDetailClient({
     <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
       <TopNavbar />
 
-      <main className="flex-1 max-w-6xl w-full min-w-0 mx-auto px-3 py-4 pb-16 space-y-3.5">
+      <main
+        id="main-content"
+        className="flex-1 max-w-7xl w-full min-w-0 mx-auto px-3 py-4 pb-16 space-y-3.5"
+      >
         {/* Top Back Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <NavLink

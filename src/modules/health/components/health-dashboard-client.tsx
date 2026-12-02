@@ -54,13 +54,13 @@ import {
   HealthOverviewBiStrip,
 } from "./health-bi-panels";
 import { TopNavbar } from "@/core/components/top-navbar";
+import { SegmentedTabs } from "@/core/components/segmented-tabs";
 import {
   EASE_FLUID,
   FadeSection,
   SPRING_SNAPPY,
   StaggerGrid,
   StaggerItem,
-  TabPill,
 } from "@/core/components/motion-primitives";
 
 interface HealthDashboardClientProps {
@@ -500,7 +500,10 @@ export function HealthDashboardClient({
     <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
       <TopNavbar />
 
-      <main className="flex-1 max-w-6xl w-full min-w-0 mx-auto px-3 py-4 pb-16 space-y-3">
+      <main
+        id="main-content"
+        className="flex-1 max-w-7xl w-full min-w-0 mx-auto px-3 py-4 pb-16 space-y-3"
+      >
         {/* Header Bar */}
         <FadeSection className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2 min-w-0">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -527,48 +530,36 @@ export function HealthDashboardClient({
           </div>
 
           <div className="flex items-center gap-1.5 flex-wrap max-w-full min-w-0">
-            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] max-w-full min-w-0 overflow-x-auto no-scrollbar">
-              {(
-                [
-                  { id: "overview", label: "Visão & Metas" },
-                  { id: "circadian", label: "Sono & Circadiano" },
-                  { id: "consistency", label: "Consistência & Sync" },
-                  {
-                    id: "sleeps",
-                    label: `Sono (${healthData.sleeps.length})`,
-                  },
-                  {
-                    id: "exercises",
-                    label: `Exercícios (${healthData.exercises.length})`,
-                  },
-                  { id: "setup", label: "Celular" },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`relative px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    activeTab === tab.id
-                      ? "text-[#141f17]"
-                      : "text-[#4e6153] hover:text-[#141f17]"
-                  }`}
-                >
-                  {activeTab === tab.id && (
-                    <TabPill
-                      layoutId="health-tab-pill"
-                      className="absolute inset-0 rounded-md bg-white shadow-2xs"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              ))}
-            </div>
+            <SegmentedTabs<HealthTab>
+              size="sm"
+              desktopWrap
+              value={activeTab}
+              onChange={setActiveTab}
+              ariaLabel="Visões de Saúde"
+              layoutId="health-tab-pill"
+              className="max-w-full"
+              tabs={[
+                { id: "overview", label: "Visão & Metas" },
+                { id: "circadian", label: "Sono & Circadiano" },
+                { id: "consistency", label: "Consistência & Sync" },
+                {
+                  id: "sleeps",
+                  label: "Sono",
+                  badge: healthData.sleeps.length,
+                },
+                {
+                  id: "exercises",
+                  label: "Exercícios",
+                  badge: healthData.exercises.length,
+                },
+                { id: "setup", label: "Celular" },
+              ]}
+            />
 
             <button
               type="button"
               onClick={() => setIsGoalsModalOpen(true)}
-              className="h-8 px-2.5 rounded-lg border border-[#2d6a3e]/40 bg-[#e8f5e9] hover:bg-[#dcedde] text-xs font-bold text-[#1b5e20] flex items-center gap-1 cursor-pointer shrink-0"
+              className="h-8 px-2.5 rounded-lg border border-[#2d6a3e]/40 bg-[#e8f5e9] hover:bg-[#dcedde] text-xs font-bold text-[#1b5e20] flex items-center gap-1 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
               title="Configurar metas de sono e treinos"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -581,7 +572,7 @@ export function HealthDashboardClient({
               transition={SPRING_SNAPPY}
               onClick={() => refreshHealthData(true)}
               disabled={isRefreshing}
-              className="h-8 px-2.5 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-xs font-semibold text-[#141f17] flex items-center gap-1 cursor-pointer shrink-0"
+              className="h-8 px-2.5 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-xs font-semibold text-[#141f17] flex items-center gap-1 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
               title="Atualizar dados"
             >
               <RefreshCw
@@ -600,14 +591,14 @@ export function HealthDashboardClient({
           activeTab === "consistency") && (
           <div className="bg-white rounded-xl border border-[#cfd8d2] px-3 py-2 shadow-2xs flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="font-bold text-[#526657]">Janela BI:</span>
-              <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8]">
+              <span className="font-bold text-[#526657] whitespace-nowrap">Janela BI:</span>
+              <div className="flex flex-wrap items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8]">
                 {HEALTH_PERIOD_OPTIONS.map((opt) => (
                   <button
                     key={opt.preset}
                     type="button"
                     onClick={() => setPeriodPreset(opt.preset)}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer transition-colors ${
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] focus-visible:ring-inset ${
                       periodPreset === opt.preset
                         ? "bg-white text-[#141f17] shadow-2xs"
                         : "text-[#526657] hover:text-[#141f17]"

@@ -14,7 +14,8 @@ import {
   Plus,
 } from "lucide-react";
 import { toast } from "sonner";
-import { EASE_FLUID, TabPill } from "@/core/components/motion-primitives";
+import { EASE_FLUID } from "@/core/components/motion-primitives";
+import { SegmentedTabs } from "@/core/components/segmented-tabs";
 import { createNoteAction } from "@/modules/knowledge/actions";
 import {
   KNOWLEDGE_SPACE_MAP,
@@ -758,43 +759,38 @@ export function ObsidianNoteEditor({
     >
       {/* Slim Live Editor Toolbar */}
       <div className="relative flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#e5ebe7]">
-        <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-xl border border-[#d5ded8] max-w-full min-w-0 overflow-x-auto no-scrollbar">
-          {[
-            { id: "direct", label: "Direto (Live)", icon: Eye },
-            { id: "split", label: "Lado a Lado", icon: Columns2 },
-            { id: "raw", label: "Markdown", icon: Code2 },
-          ].map((m) => {
-            const Icon = m.icon;
-            const active = viewMode === m.id;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => {
-                  if (editingBlockId) {
-                    const blk = blocks.find((b) => b.id === editingBlockId);
-                    if (blk) commitBlockEdit(blk);
-                  }
-                  setViewMode(m.id as EditorViewMode);
-                }}
-                className={`relative px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                  active
-                    ? "text-[#141f17]"
-                    : "text-[#4e6153] hover:text-[#141f17]"
-                }`}
-              >
-                {active && (
-                  <TabPill
-                    layoutId="obsidian-editor-mode-pill"
-                    className="absolute inset-0 rounded-lg bg-white shadow-2xs"
-                  />
-                )}
-                <Icon className="w-3.5 h-3.5 text-[#2d6a3e] relative z-10 shrink-0" />
-                <span className="relative z-10">{m.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedTabs<EditorViewMode>
+          size="sm"
+          desktopWrap={false}
+          value={viewMode}
+          onChange={(nextMode) => {
+            if (editingBlockId) {
+              const blk = blocks.find((b) => b.id === editingBlockId);
+              if (blk) commitBlockEdit(blk);
+            }
+            setViewMode(nextMode);
+          }}
+          ariaLabel="Modo de edição da nota"
+          layoutId="obsidian-editor-mode-pill"
+          className="max-w-full"
+          tabs={[
+            {
+              id: "direct",
+              label: "Direto (Live)",
+              icon: <Eye className="w-3.5 h-3.5" />,
+            },
+            {
+              id: "split",
+              label: "Lado a Lado",
+              icon: <Columns2 className="w-3.5 h-3.5" />,
+            },
+            {
+              id: "raw",
+              label: "Markdown",
+              icon: <Code2 className="w-3.5 h-3.5" />,
+            },
+          ]}
+        />
 
         <div className="flex items-center gap-1.5">
           <input

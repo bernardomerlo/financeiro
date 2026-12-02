@@ -294,14 +294,12 @@ export function HubOverviewClient({
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
-      <TopNavbar
-        currentBalance={currentBalance}
-        projectedEndOfMonth={projectedEndOfMonth}
-        projectedQuarterEnd={projection.quarterEndRow?.projectedBalance}
-        simulationImpact={projection.totalSimulationImpactOnCurrentMonth}
-      />
+      <TopNavbar />
 
-      <main className="flex-1 max-w-[1640px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 pb-16 space-y-6">
+      <main
+        id="main-content"
+        className="flex-1 max-w-[1640px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 pb-16 space-y-6"
+      >
         {/* Hub Banner + Today Cockpit */}
         <FadeSection className="bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-6 min-w-0 shadow-2xs space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4">

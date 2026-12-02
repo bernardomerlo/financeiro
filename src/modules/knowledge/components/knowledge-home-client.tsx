@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { NavLink } from "@/core/components/nav-link";
+import { SegmentedTabs } from "@/core/components/segmented-tabs";
 import {
   FADE_UP_VARIANTS,
   FadeSection,
@@ -41,7 +42,6 @@ import {
   formatAndSplitSearchSnippet,
   formatRelativePt,
   getNoteContextLabel,
-  isTicketOpenStatus,
   KNOWLEDGE_SPACE_MAP,
   resolveNoteSpace,
 } from "@/modules/knowledge/knowledge-spaces";
@@ -49,7 +49,6 @@ import { buildKnowledgeFolderTree } from "@/modules/knowledge/knowledge-utils";
 import {
   TICKET_STAGES,
   TICKET_STAGE_ORDER,
-  normalizeTicketStage,
   type EnrichedTicket,
   type TicketStage,
 } from "@/modules/knowledge/ticket-lifecycle";
@@ -453,48 +452,42 @@ export function KnowledgeHomeClient({
               <span>Árvore</span>
             </button>
 
-            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-xl border border-[#d5ded8] max-w-full min-w-0 overflow-x-auto no-scrollbar">
-              {[
-                { id: "home", label: "Visão Geral", icon: Sparkles },
+            <SegmentedTabs<KnowledgeMainView>
+              size="sm"
+              desktopWrap
+              value={selectedFolder ? ("" as KnowledgeMainView) : mainView}
+              onChange={(next) => switchMainView(next)}
+              ariaLabel="Visões do Conhecimento"
+              layoutId="knowledge-main-view-pill"
+              className="max-w-full"
+              tabs={[
+                {
+                  id: "home",
+                  label: "Visão Geral",
+                  icon: <Sparkles className="w-3.5 h-3.5" />,
+                },
                 {
                   id: "tickets",
-                  label: `Chamados (${openTickets.length})`,
-                  icon: Ticket,
+                  label: "Chamados",
+                  badge: openTickets.length,
+                  icon: <Ticket className="w-3.5 h-3.5" />,
                 },
-                { id: "graph", label: "Grafo do Hub", icon: Network },
+                {
+                  id: "graph",
+                  label: "Grafo do Hub",
+                  icon: <Network className="w-3.5 h-3.5" />,
+                },
                 {
                   id: "health",
-                  label: initialHealthReport
-                    ? `Saúde (${initialHealthReport.healthScore}%)`
-                    : "Saúde",
-                  icon: HeartPulse,
+                  label: "Saúde CRM",
+                  badge: initialHealthReport
+                    ? `${initialHealthReport.healthScore}%`
+                    : undefined,
+                  title: "Saúde do Conhecimento & CRM",
+                  icon: <HeartPulse className="w-3.5 h-3.5" />,
                 },
-              ].map((m) => {
-                const Icon = m.icon;
-                const active = mainView === m.id && !selectedFolder;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => switchMainView(m.id as KnowledgeMainView)}
-                    className={`relative px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                      active
-                        ? "text-[#141f17]"
-                        : "text-[#4e6153] hover:text-[#141f17]"
-                    }`}
-                  >
-                    {active && (
-                      <TabPill
-                        layoutId="knowledge-main-view-pill"
-                        className="absolute inset-0 rounded-lg bg-white shadow-2xs"
-                      />
-                    )}
-                    <Icon className="w-3.5 h-3.5 text-[#2d6a3e] relative z-10 shrink-0" />
-                    <span className="relative z-10">{m.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+              ]}
+            />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

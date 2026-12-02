@@ -25,6 +25,7 @@ import {
 } from "@/modules/bujo/actions";
 import { useSerializedMutationQueue } from "@/modules/bujo/use-mutation-queue";
 import { NavLink } from "@/core/components/nav-link";
+import { SegmentedTabs } from "@/core/components/segmented-tabs";
 import {
   EASE_FLUID,
   FadeSection,
@@ -419,22 +420,19 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
         </div>
 
         {/* 8-Lens Selector Pills */}
-        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar bg-[#eff3f0] p-1 rounded-lg border border-[#d5ded8]">
-          {ANNUAL_HEATMAP_LENSES.map((lens) => (
-            <button
-              key={lens.id}
-              type="button"
-              onClick={() => setActiveLens(lens.id)}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                activeLens === lens.id
-                  ? "bg-white text-[#141f17] shadow-2xs"
-                  : "text-[#4e6153] hover:text-[#141f17]"
-              }`}
-            >
-              {lens.shortLabel}
-            </button>
-          ))}
-        </div>
+        <SegmentedTabs<AnnualHeatmapLens>
+          size="sm"
+          desktopWrap
+          value={activeLens}
+          onChange={setActiveLens}
+          ariaLabel="Lentes do rastreador anual"
+          layoutId="bujo-annual-lens-tabs"
+          tabs={ANNUAL_HEATMAP_LENSES.map((lens) => ({
+            id: lens.id,
+            label: lens.shortLabel,
+            title: lens.description,
+          }))}
+        />
 
         <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#141f17] min-h-[24px]">
           <AnimatePresence mode="wait">

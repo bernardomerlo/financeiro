@@ -10,6 +10,7 @@ import {
   SPRING_SNAPPY,
   TabPill,
 } from "@/core/components/motion-primitives";
+import { SegmentedTabs } from "@/core/components/segmented-tabs";
 import {
   createNoteAction,
   createTicketAction,
@@ -278,44 +279,33 @@ export function NewNoteModal({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3 border-b border-[#e5ebe7] bg-[#f8faf8]">
-              <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-xl border border-[#d5ded8] max-w-full min-w-0 overflow-x-auto no-scrollbar">
-                <button
-                  type="button"
-                  onClick={() => setModalMode("note")}
-                  className={`relative px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-                    modalMode === "note" ? "text-[#141f17]" : "text-[#526657]"
-                  }`}
-                >
-                  {modalMode === "note" && (
-                    <TabPill
-                      layoutId="new-note-mode-pill"
-                      className="absolute inset-0 rounded-lg bg-white shadow-2xs"
-                    />
-                  )}
-                  <FileText className="w-3.5 h-3.5 text-[#2d6a3e] relative z-10 shrink-0" />
-                  <span className="relative z-10">Nova Nota</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setModalMode("ticket")}
-                  className={`relative px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
-                    modalMode === "ticket" ? "text-[#141f17]" : "text-[#526657]"
-                  }`}
-                >
-                  {modalMode === "ticket" && (
-                    <TabPill
-                      layoutId="new-note-mode-pill"
-                      className="absolute inset-0 rounded-lg bg-white shadow-2xs"
-                    />
-                  )}
-                  <Ticket className="w-3.5 h-3.5 text-[#d97706] relative z-10 shrink-0" />
-                  <span className="relative z-10">Novo Chamado</span>
-                </button>
-              </div>
+              <SegmentedTabs<"note" | "ticket">
+                size="sm"
+                desktopWrap={false}
+                value={modalMode}
+                onChange={setModalMode}
+                ariaLabel="Tipo de criação"
+                layoutId="new-note-mode-pill"
+                className="max-w-full"
+                tabs={[
+                  {
+                    id: "note",
+                    label: "Nova Nota",
+                    icon: <FileText className="w-3.5 h-3.5" />,
+                  },
+                  {
+                    id: "ticket",
+                    label: "Novo Chamado",
+                    icon: <Ticket className="w-3.5 h-3.5 text-[#d97706]" />,
+                  },
+                ]}
+              />
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1 rounded-lg hover:bg-[#e5ebe7] text-[#526657] cursor-pointer shrink-0"
+                aria-label="Fechar modal"
+                title="Fechar modal"
+                className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-[#e5ebe7] text-[#526657] cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
               >
                 <X className="w-4 h-4" />
               </button>

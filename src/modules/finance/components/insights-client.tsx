@@ -1,13 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import {
   SlidersHorizontal,
   FlaskConical,
-  ArrowLeft,
-  TrendingUp,
   TrendingDown,
   AlertTriangle,
   Calendar,
@@ -20,13 +17,8 @@ import {
   Award,
   Search,
   Sparkles,
-  CheckCircle2,
   ArrowUpRight,
   ArrowDownRight,
-  Wallet,
-  Target,
-  ShieldAlert,
-  Clock,
   CreditCard,
   Filter,
   History,
@@ -48,7 +40,12 @@ import {
 import { formatBRL, formatFullDate, formatShortDate } from "@/lib/format";
 import { TopNavbar } from "@/core/components/top-navbar";
 import { NavLink } from "@/core/components/nav-link";
+import {
+  SegmentedTabs,
+  type SegmentedTabItem,
+} from "@/core/components/segmented-tabs";
 import type { FinanceNotificationRecord } from "../analytics";
+import { FinanceSubBar } from "./finance-sub-bar";
 import {
   BehaviorMacroDroidTab,
   CreditCardCascadeTab,
@@ -927,199 +924,167 @@ export function InsightsClient({
     });
   }, [metrics.auditRows, auditFilter]);
 
+  const dashboardTabs = useMemo<ReadonlyArray<SegmentedTabItem<DashboardViewTab>>>(
+    () => [
+      {
+        id: "overview",
+        label: "Executiva",
+        title: "Visão Executiva (Bento) e Indicadores Principais",
+        icon: <Layers className="w-3.5 h-3.5 shrink-0" />,
+        group: 1,
+      },
+      {
+        id: "quarterly",
+        label: "3 Meses & 50/30/20",
+        title: "Comparativo Trimestral (3 Meses) & Alocação 50/30/20",
+        icon: <BarChart3 className="w-3.5 h-3.5 shrink-0" />,
+        group: 1,
+      },
+      {
+        id: "heatmap",
+        label: "Mapa de Calor",
+        title: "Mapa de Calor & Ritmo Diário",
+        icon: <Flame className="w-3.5 h-3.5 shrink-0" />,
+        group: 1,
+      },
+      {
+        id: "audit",
+        label: "Auditoria & What-If",
+        title: "Simulador What-If & Auditoria Diária",
+        icon: <Activity className="w-3.5 h-3.5 shrink-0" />,
+        group: 1,
+      },
+      {
+        id: "card_cascade",
+        label: "Cartão & Parcelas",
+        title: "Cartão de Crédito, Parcelas & Rigidez Financeira",
+        icon: <CreditCard className="w-3.5 h-3.5 shrink-0" />,
+        group: 2,
+      },
+      {
+        id: "categories",
+        label: `Tags & Pareto (${tagAnalytics.breakdown.length})`,
+        title: "Tags, Categorias & Pareto 80/20",
+        icon: <PieChart className="w-3.5 h-3.5 shrink-0" />,
+        group: 2,
+      },
+      {
+        id: "behavior",
+        label: "Merchants & Apps",
+        title: "Top Merchants, Meio de Pagamento & MacroDroid",
+        icon: <Smartphone className="w-3.5 h-3.5 shrink-0" />,
+        group: 2,
+      },
+      {
+        id: "history",
+        label: "6–12M & Competência",
+        title: "Série Histórica 6–12M & Alternador Caixa / Competência",
+        icon: <History className="w-3.5 h-3.5 shrink-0" />,
+        group: 2,
+      },
+    ],
+    [tagAnalytics.breakdown.length]
+  );
+
   return (
     <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
-      <TopNavbar
+      <TopNavbar />
+      <FinanceSubBar
         currentBalance={currentBalance}
         projectedEndOfMonth={projectedEndOfMonth}
         projectedQuarterEnd={projection.quarterEndRow?.projectedBalance}
         simulationImpact={projection.totalSimulationImpactOnCurrentMonth}
+        showBalances={false}
       />
 
-      <main className="max-w-7xl w-full min-w-0 mx-auto px-3 sm:px-4 py-4 pb-20 space-y-4 flex-1">
+      <main
+        id="main-content"
+        className="max-w-[1640px] w-full min-w-0 mx-auto px-3 sm:px-4 py-4 pb-20 space-y-4 flex-1"
+      >
         {/* Top Executive Header & Multi-Dashboard Navigation Bar */}
         <div className="bg-white rounded-2xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <NavLink
-                href="/financeiro"
-                icon={<ArrowLeft className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />}
-                spinnerClassName="w-3.5 h-3.5 animate-spin text-[#2d6a3e] shrink-0"
-                className="h-8 px-2.5 rounded-lg bg-[#eff3f0] border border-[#cfd8d2] hover:bg-[#dce6df] text-xs font-semibold text-[#141f17] flex items-center gap-1 shrink-0 transition-colors"
-              >
-                <span>Planilha</span>
-              </NavLink>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-base font-extrabold text-[#141f17] tracking-tight break-words">
-                    Financial Intelligence Hub • {activeMonthCol.title}
-                  </h1>
-                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20] shrink-0">
-                    <Sparkles className="w-3 h-3" />
-                    <span>Score {metrics.healthScore}/100</span>
-                  </span>
-                </div>
-                <p className="text-[11px] text-[#526657]">
-                  Clique em qualquer gráfico, barra, dia ou lançamento para inspecionar ou editar diretamente
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <NavLink
-                href="/insights"
-                className="h-8 px-3 rounded-lg bg-[#e8f5e9] hover:bg-[#dcedde] border border-[#a5d6a7] text-[#1b5e20] text-xs font-bold flex items-center gap-1.5 transition-colors"
-                title="Abrir Central Personal BI 360° (Correlações, Vitality Score e Data Health)"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>BI 360°</span>
-              </NavLink>
-              <button
-                type="button"
-                onClick={handleSimulateSuggestedTarget}
-                className="h-8 px-3 rounded-lg bg-[#fdf6e2] hover:bg-[#faeec9] border border-[#d9c27e] text-[#5c4300] text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
-              >
-                <FlaskConical className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Simular Meta Sugerida:</span>
-                <span className="font-bold">
-                  {formatBRL(metrics.suggestedDailyTarget)}/dia
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-base font-extrabold text-[#141f17] tracking-tight break-words">
+                  Financial Intelligence Hub • {activeMonthCol.title}
+                </h1>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20] whitespace-nowrap shrink-0 tabular-nums">
+                  <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>Score {metrics.healthScore}/100</span>
                 </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setSettingsModalOpen(true)}
-                className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>Meta: {formatBRL(metrics.targetPerDay)}</span>
-              </button>
+              </div>
+              <p className="text-[11px] text-[#526657]">
+                Clique em qualquer gráfico, barra, dia ou lançamento para inspecionar ou editar diretamente
+              </p>
             </div>
+
+            <button
+              type="button"
+              onClick={handleSimulateSuggestedTarget}
+              className="h-8 px-3 rounded-lg bg-[#fdf6e2] hover:bg-[#faeec9] active:bg-[#f5e3ac] border border-[#d9c27e] text-[#5c4300] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+            >
+              <FlaskConical className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Simular Meta Sugerida:</span>
+              <span className="font-bold tabular-nums">
+                {formatBRL(metrics.suggestedDailyTarget)}/dia
+              </span>
+            </button>
           </div>
 
-          {/* 8 Specialist Financial BI View Switcher Pills */}
-          <div className="flex items-center gap-1 max-w-full min-w-0 overflow-x-auto no-scrollbar bg-[#eff3f0] p-1 rounded-xl border border-[#d5ded8]">
-            {(
-              [
-                {
-                  id: "overview",
-                  label: "Visão Executiva (Bento)",
-                  icon: Layers,
-                },
-                {
-                  id: "card_cascade",
-                  label: "Cartão, Parcelas & Rigidez",
-                  icon: CreditCard,
-                },
-                {
-                  id: "behavior",
-                  label: "Merchants & MacroDroid",
-                  icon: Smartphone,
-                },
-                {
-                  id: "history",
-                  label: "Série 6–12M & Competência",
-                  icon: History,
-                },
-                {
-                  id: "categories",
-                  label: `Tags & Pareto 80/20 (${tagAnalytics.breakdown.length})`,
-                  icon: PieChart,
-                },
-                {
-                  id: "heatmap",
-                  label: "Mapa de Calor & Ritmo",
-                  icon: Flame,
-                },
-                {
-                  id: "quarterly",
-                  label: "3 Meses & 50/30/20",
-                  icon: BarChart3,
-                },
-                {
-                  id: "audit",
-                  label: "What-If & Auditoria",
-                  icon: Activity,
-                },
-              ] as const
-            ).map((tab) => {
-              const Icon = tab.icon;
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`relative py-1.5 px-3 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors z-10 ${
-                    active
-                      ? "text-[#141f17]"
-                      : "text-[#4e6153] hover:text-[#141f17]"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="insights-dashboard-tab-pill"
-                      transition={{
-                        type: "spring",
-                        stiffness: 460,
-                        damping: 34,
-                      }}
-                      className="absolute inset-0 bg-white rounded-lg shadow-2xs border border-[#cfd8d2]/80 -z-10"
-                    />
-                  )}
-                  <Icon
-                    className={`w-3.5 h-3.5 ${
-                      active ? "text-[#2d6a3e]" : "text-[#526657]"
-                    }`}
-                  />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          {/* 8 Specialist Financial BI View Switcher Pills (2 logical groups) */}
+          <SegmentedTabs<DashboardViewTab>
+            tabs={dashboardTabs}
+            value={activeTab}
+            onChange={setActiveTab}
+            desktopWrap={true}
+            ariaLabel="Visões do Financial Intelligence Hub"
+            layoutId="insights-dashboard-tab-pill"
+          />
         </div>
 
         {/* HERO KPI ROW (Always Visible Across Dashboards — Shadcn / Horizon UI Style) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           {/* KPI 1: Saldo Final Projetado & MoM */}
-          <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-bold text-[#526657] uppercase tracking-wider">
+          <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between min-w-0">
+            <div className="flex items-center justify-between gap-2 min-h-[24px] min-w-0">
+              <span className="text-[11px] font-bold text-[#526657] uppercase tracking-wider whitespace-nowrap truncate">
                 Projeção Fim Mês
               </span>
               <span
-                className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
+                className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap shrink-0 tabular-nums ${
                   metrics.balanceMoMDelta >= 0
                     ? "bg-[#e8f5e9] text-[#1b5e20]"
                     : "bg-[#ffebee] text-[#9e1c1c]"
                 }`}
               >
                 {metrics.balanceMoMDelta >= 0 ? (
-                  <ArrowUpRight className="w-3 h-3" />
+                  <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
                 ) : (
-                  <ArrowDownRight className="w-3 h-3" />
+                  <ArrowDownRight className="w-3 h-3 shrink-0" aria-hidden="true" />
                 )}
                 <span>{formatBRL(metrics.balanceMoMDelta, true)}</span>
               </span>
             </div>
-            <div className="text-xl font-extrabold text-[#141f17] tabular-nums mt-1.5">
+            <div className="text-xl font-extrabold text-[#141f17] tabular-nums leading-tight mt-1.5">
               {formatBRL(projectedEndOfMonth)}
             </div>
-            <div className="flex items-center justify-between text-[11px] text-[#526657] mt-1 pt-1.5 border-t border-[#eff3f0]">
-              <span>Hoje: {formatBRL(currentBalance)}</span>
-              <span className="font-semibold text-[#2d6a3e]">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-[#526657] tabular-nums mt-1 pt-1.5 border-t border-[#eff3f0]">
+              <span className="truncate">Hoje: {formatBRL(currentBalance)}</span>
+              <span className="font-semibold text-[#2d6a3e] whitespace-nowrap shrink-0">
                 {metrics.cashRunwayDays}d autonomia
               </span>
             </div>
           </div>
 
           {/* KPI 2: Resultado Líquido & Taxa de Poupança */}
-          <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-bold text-[#526657] uppercase tracking-wider">
+          <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between min-w-0">
+            <div className="flex items-center justify-between gap-2 min-h-[24px] min-w-0">
+              <span className="text-[11px] font-bold text-[#526657] uppercase tracking-wider whitespace-nowrap truncate">
                 Resultado do Mês
               </span>
               <span
-                className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
+                className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap shrink-0 tabular-nums ${
                   metrics.savingsRatePct >= 15
                     ? "bg-[#e8f5e9] text-[#1b5e20]"
                     : metrics.savingsRatePct >= 0
@@ -1131,36 +1096,46 @@ export function InsightsClient({
               </span>
             </div>
             <div
-              className={`text-xl font-extrabold tabular-nums mt-1.5 ${
+              className={`text-xl font-extrabold tabular-nums leading-tight mt-1.5 ${
                 metrics.monthNetFlow >= 0 ? "text-[#1b5e20]" : "text-[#9e1c1c]"
               }`}
             >
               {formatBRL(metrics.monthNetFlow, true)}
             </div>
-            <div className="flex items-center justify-between text-[11px] text-[#526657] mt-1 pt-1.5 border-t border-[#eff3f0]">
-              <span>Entr: {formatBRL(metrics.monthIncome)}</span>
-              <span>Saíd: {formatBRL(metrics.monthTotalOut)}</span>
+            <div className="flex items-center justify-between gap-2 text-[11px] text-[#526657] tabular-nums mt-1 pt-1.5 border-t border-[#eff3f0]">
+              <span className="truncate">Entr: {formatBRL(metrics.monthIncome)}</span>
+              <span className="whitespace-nowrap shrink-0">
+                Saíd: {formatBRL(metrics.monthTotalOut)}
+              </span>
             </div>
           </div>
 
           {/* KPI 3: Média Diária Real vs Meta */}
-          <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-bold text-[#526657] uppercase tracking-wider">
+          <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between min-w-0">
+            <div className="flex items-center justify-between gap-2 min-h-[24px] min-w-0">
+              <span className="text-[11px] font-bold text-[#526657] uppercase tracking-wider whitespace-nowrap truncate">
                 Ritmo Diário ({metrics.effectiveDaysCount}d)
               </span>
-              <span
-                className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
+              <button
+                type="button"
+                onClick={() => setSettingsModalOpen(true)}
+                title="Alterar meta diária e configurações"
+                aria-label={`Alterar meta diária atual de ${formatBRL(metrics.targetPerDay)}`}
+                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap shrink-0 tabular-nums cursor-pointer hover:brightness-95 active:scale-[0.98] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] ${
                   metrics.averageActualDaily <= metrics.targetPerDay
                     ? "bg-[#e8f5e9] text-[#1b5e20]"
                     : "bg-[#ffebee] text-[#9e1c1c]"
                 }`}
               >
-                Meta: {formatBRL(metrics.targetPerDay)}
-              </span>
+                <SlidersHorizontal
+                  className="w-2.5 h-2.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>Meta: {formatBRL(metrics.targetPerDay)}</span>
+              </button>
             </div>
             <div
-              className={`text-xl font-extrabold tabular-nums mt-1.5 ${
+              className={`text-xl font-extrabold tabular-nums leading-tight mt-1.5 ${
                 metrics.averageActualDaily <= metrics.targetPerDay
                   ? "text-[#1b5e20]"
                   : "text-[#9e1c1c]"
@@ -1169,25 +1144,27 @@ export function InsightsClient({
               {formatBRL(metrics.averageActualDaily)}
               <span className="text-xs font-semibold text-[#526657]">/dia</span>
             </div>
-            <div className="flex items-center justify-between text-[11px] text-[#526657] mt-1 pt-1.5 border-t border-[#eff3f0]">
-              <span>Úteis: {formatBRL(metrics.weekdayAvg)}</span>
-              <span>FDS: {formatBRL(metrics.weekendAvg)}</span>
+            <div className="flex items-center justify-between gap-2 text-[11px] text-[#526657] tabular-nums mt-1 pt-1.5 border-t border-[#eff3f0]">
+              <span className="truncate">Úteis: {formatBRL(metrics.weekdayAvg)}</span>
+              <span className="whitespace-nowrap shrink-0">
+                FDS: {formatBRL(metrics.weekendAvg)}
+              </span>
             </div>
           </div>
 
           {/* KPI 4: Economia Acumulada na Meta & Streak */}
-          <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-bold text-[#526657] uppercase tracking-wider">
+          <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between min-w-0">
+            <div className="flex items-center justify-between gap-2 min-h-[24px] min-w-0">
+              <span className="text-[11px] font-bold text-[#526657] uppercase tracking-wider whitespace-nowrap truncate">
                 Balanço da Meta
               </span>
-              <span className="px-1.5 py-0.5 rounded-md bg-[#eff3f0] text-[#141f17] text-[10px] font-bold">
+              <span className="px-1.5 py-0.5 rounded-md bg-[#eff3f0] text-[#141f17] text-[10px] font-bold whitespace-nowrap shrink-0 tabular-nums">
                 {metrics.daysWithinTarget}/{metrics.effectiveDaysCount}d (
                 {metrics.adherencePct}%)
               </span>
             </div>
             <div
-              className={`text-xl font-extrabold tabular-nums mt-1.5 ${
+              className={`text-xl font-extrabold tabular-nums leading-tight mt-1.5 ${
                 metrics.netSavingsToDate >= 0
                   ? "text-[#1b5e20]"
                   : "text-[#9e1c1c]"
@@ -1195,26 +1172,30 @@ export function InsightsClient({
             >
               {formatBRL(metrics.netSavingsToDate, true)}
             </div>
-            <div className="flex items-center justify-between text-[11px] text-[#526657] mt-1 pt-1.5 border-t border-[#eff3f0]">
-              <span>🔥 Streak: {metrics.currentStreak}d</span>
-              <span>Zero gasto: {metrics.zeroSpendDaysCount}d</span>
+            <div className="flex items-center justify-between gap-2 text-[11px] text-[#526657] tabular-nums mt-1 pt-1.5 border-t border-[#eff3f0]">
+              <span className="truncate">🔥 Streak: {metrics.currentStreak}d</span>
+              <span className="whitespace-nowrap shrink-0">
+                Zero gasto: {metrics.zeroSpendDaysCount}d
+              </span>
             </div>
           </div>
 
           {/* KPI 5: Menor Saldo (Ponto de Estresse) */}
-          <div
+          <button
+            type="button"
+            disabled={!metrics.lowestDay}
             onClick={() =>
               metrics.lowestDay &&
               setSelectedDayForDetail(metrics.lowestDay.date, "expense_daily")
             }
-            className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between cursor-pointer hover:border-[#2d6a3e] transition-colors"
+            className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between text-left w-full min-w-0 cursor-pointer hover:border-[#2d6a3e] active:bg-[#f7faf8] disabled:cursor-default disabled:hover:border-[#cfd8d2] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
           >
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-bold text-[#526657] uppercase tracking-wider">
+            <span className="flex items-center justify-between gap-2 min-h-[24px] w-full min-w-0">
+              <span className="text-[11px] font-bold text-[#526657] uppercase tracking-wider whitespace-nowrap truncate">
                 Vale de Liquidez
               </span>
               <span
-                className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
+                className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap shrink-0 tabular-nums ${
                   metrics.lowestDay?.liquidity.badgeClass ||
                   "bg-[#eff3f0] text-[#141f17]"
                 }`}
@@ -1224,19 +1205,21 @@ export function InsightsClient({
                   ? formatShortDate(metrics.lowestDay.date)
                   : "-"}
               </span>
-            </div>
-            <div className="text-xl font-extrabold text-[#141f17] tabular-nums mt-1.5">
+            </span>
+            <span className="block text-xl font-extrabold text-[#141f17] tabular-nums leading-tight mt-1.5">
               {metrics.lowestDay
                 ? formatBRL(metrics.lowestDay.projectedBalance)
                 : "-"}
-            </div>
-            <div className="flex items-center justify-between text-[11px] text-[#526657] mt-1 pt-1.5 border-t border-[#eff3f0]">
-              <span>
+            </span>
+            <span className="flex items-center justify-between gap-2 w-full text-[11px] text-[#526657] mt-1 pt-1.5 border-t border-[#eff3f0]">
+              <span className="truncate">
                 Faixa: {metrics.lowestDay?.liquidity.label || "Seguro"}
               </span>
-              <span className="text-[#2d6a3e] font-semibold">Ver dia →</span>
-            </div>
-          </div>
+              <span className="text-[#2d6a3e] font-semibold whitespace-nowrap shrink-0">
+                Ver dia →
+              </span>
+            </span>
+          </button>
         </div>
 
         {/* ===================================================================== */}
@@ -2014,53 +1997,36 @@ export function InsightsClient({
                   <Filter className="w-3.5 h-3.5 text-[#2d6a3e]" />
                   <span>Período:</span>
                 </span>
-                <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] text-xs font-semibold max-w-full overflow-x-auto no-scrollbar">
-                  <button
-                    type="button"
-                    onClick={() => setTagPeriodScope("month")}
-                    className={`px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
-                      tagPeriodScope === "month"
-                        ? "bg-white text-[#141f17] shadow-2xs"
-                        : "text-[#4e6153]"
-                    }`}
-                  >
-                    {activeMonthCol.title}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTagPeriodScope("quarter")}
-                    className={`px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
-                      tagPeriodScope === "quarter"
-                        ? "bg-white text-[#141f17] shadow-2xs"
-                        : "text-[#4e6153]"
-                    }`}
-                  >
-                    Trimestre (3 Meses)
-                  </button>
-                </div>
+                <SegmentedTabs<"month" | "quarter">
+                  size="sm"
+                  desktopWrap
+                  ariaLabel="Período de análise por tag"
+                  layoutId="insights-tag-period-pill"
+                  value={tagPeriodScope}
+                  onChange={setTagPeriodScope}
+                  className="max-w-full"
+                  tabs={[
+                    { id: "month", label: activeMonthCol.title },
+                    { id: "quarter", label: "Trimestre (3 Meses)" },
+                  ]}
+                />
 
-                <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] text-xs font-semibold max-w-full overflow-x-auto no-scrollbar">
-                  {(
-                    [
-                      { id: "all_expenses", label: "Saídas + Diário" },
-                      { id: "expense_daily", label: "Apenas Diário" },
-                      { id: "expense_fixed", label: "Apenas Saídas Fixas" },
-                    ] as const
-                  ).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setTagExpenseFilter(opt.id)}
-                      className={`px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
-                        tagExpenseFilter === opt.id
-                          ? "bg-white text-[#141f17] shadow-2xs"
-                          : "text-[#4e6153]"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
+                <SegmentedTabs<
+                  "all_expenses" | "expense_daily" | "expense_fixed"
+                >
+                  size="sm"
+                  desktopWrap
+                  ariaLabel="Tipo de despesa por tag"
+                  layoutId="insights-tag-expense-pill"
+                  value={tagExpenseFilter}
+                  onChange={setTagExpenseFilter}
+                  className="max-w-full"
+                  tabs={[
+                    { id: "all_expenses", label: "Saídas + Diário" },
+                    { id: "expense_daily", label: "Apenas Diário" },
+                    { id: "expense_fixed", label: "Apenas Saídas Fixas" },
+                  ]}
+                />
               </div>
 
               {selectedTagFilter && (
@@ -2827,29 +2793,21 @@ export function InsightsClient({
                   </h3>
                 </div>
 
-                <div className="flex items-center gap-1 bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] text-[11px] font-semibold max-w-full overflow-x-auto no-scrollbar">
-                  {(
-                    [
-                      { id: "all", label: "Mês Completo" },
-                      { id: "elapsed", label: "Passados + Hoje" },
-                      { id: "over_target", label: "Apenas Estouros" },
-                      { id: "saved", label: "Dias Economizados" },
-                    ] as const
-                  ).map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => setAuditFilter(f.id)}
-                      className={`px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
-                        auditFilter === f.id
-                          ? "bg-white text-[#141f17] shadow-2xs"
-                          : "text-[#4e6153]"
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
+                <SegmentedTabs<"all" | "over_target" | "saved" | "elapsed">
+                  size="sm"
+                  desktopWrap
+                  ariaLabel="Filtro de dias da auditoria diária"
+                  layoutId="insights-audit-filter-pill"
+                  value={auditFilter}
+                  onChange={setAuditFilter}
+                  className="max-w-full"
+                  tabs={[
+                    { id: "all", label: "Mês Completo" },
+                    { id: "elapsed", label: "Passados + Hoje" },
+                    { id: "over_target", label: "Apenas Estouros" },
+                    { id: "saved", label: "Dias Economizados" },
+                  ]}
+                />
               </div>
 
               <div className="overflow-x-auto">
