@@ -454,6 +454,14 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                 {hoveredDay.didVitamin ? "💊" : ""}
                 {hoveredDay.didCardio ? "🚴" : ""}
                 {hoveredDay.didReading ? "📖" : ""}
+                {hoveredDay.albumTitle ? (
+                  <span className="ml-1.5 text-[#1b5e20]">
+                    • 🎵 {hoveredDay.albumTitle}
+                    {hoveredDay.albumRating != null
+                      ? ` (${hoveredDay.albumRating}★)`
+                      : ""}
+                  </span>
+                ) : null}
               </motion.span>
             ) : (
               <motion.span

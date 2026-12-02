@@ -433,7 +433,7 @@ export async function searchKnowledgeNotes(opts: {
 
 export interface GlobalSearchResultItem {
   id: string;
-  kind: "note" | "book" | "bujo_day";
+  kind: "note" | "book" | "bujo_day" | "album";
   title: string;
   subtitle: string;
   href: string;
@@ -523,14 +523,25 @@ export async function searchHubEntities(
     });
   }
 
-  // 2. Search Books in Biblioteca
+  // 2. Search Books in Biblioteca, 1001 Albums, and BuJo Days
   const likePattern = `%${q.toLowerCase()}%`;
-  const [bookRes, dayRes] = await Promise.all([
+  const [bookRes, albumRes, dayRes] = await Promise.all([
     client.execute({
       sql: `SELECT id, title, author FROM books
             WHERE LOWER(title) LIKE ? OR LOWER(author) LIKE ? OR LOWER(tags) LIKE ?
             LIMIT 6`,
       args: [likePattern, likePattern, likePattern],
+    }),
+    client.execute({
+      sql: `SELECT id, date, album_name, artist, remote_rating, local_rating
+            FROM music_daily_albums
+            WHERE LOWER(album_name) LIKE ?
+               OR LOWER(artist) LIKE ?
+               OR LOWER(genres_json) LIKE ?
+               OR date LIKE ?
+            ORDER BY date DESC
+            LIMIT 6`,
+      args: [likePattern, likePattern, likePattern, likePattern],
     }),
     db
       .select({ date: bujoDays.date, todayNote: bujoDays.todayNote })
@@ -546,6 +557,24 @@ export async function searchHubEntities(
       title: String(b.title),
       subtitle: `Biblioteca${b.author ? ` • ${String(b.author)}` : ""}`,
       href: `/biblioteca/${String(b.id)}`,
+    });
+  }
+
+  for (const a of albumRes.rows) {
+    const ratingVal =
+      a.remote_rating != null
+        ? Number(a.remote_rating)
+        : a.local_rating != null
+          ? Number(a.local_rating)
+          : null;
+    results.push({
+      id: `album_${String(a.id)}`,
+      kind: "album",
+      title: String(a.album_name),
+      subtitle: `1001 Albums • ${String(a.artist)} • ${String(a.date)}${
+        ratingVal != null ? ` • ${ratingVal}★` : ""
+      }`,
+      href: `/bujo/${String(a.date)}`,
     });
   }
 

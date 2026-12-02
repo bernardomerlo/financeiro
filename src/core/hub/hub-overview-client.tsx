@@ -13,6 +13,7 @@ import {
   CalendarRange,
   CheckCircle2,
   Database,
+  Disc3,
   Dumbbell,
   Footprints,
   HeartPulse,
@@ -45,7 +46,9 @@ import type { HealthDashboardData } from "@/modules/health/actions";
 import type { BujoDayViewData } from "@/modules/bujo/types";
 import type { LibraryDashboardData } from "@/modules/library/types";
 import type { KnowledgeDashboardData } from "@/modules/knowledge/types";
+import type { HubMusicSnapshot } from "@/modules/music/types";
 import type { CockpitBiSummary } from "@/core/bi/server";
+import { DailyAlbumCard } from "@/modules/music/components/daily-album-card";
 import { TopNavbar } from "@/core/components/top-navbar";
 import {
   FADE_UP_VARIANTS,
@@ -87,6 +90,7 @@ interface HubOverviewClientProps {
   initialReadingBooks?: HubReadingBookPreview[];
   initialKnowledgeStats?: KnowledgeDashboardData["stats"];
   initialOpenTickets?: HubOpenTicketPreview[];
+  initialMusicSnapshot?: HubMusicSnapshot;
   initialBiSummary?: CockpitBiSummary;
 }
 
@@ -157,6 +161,7 @@ export function HubOverviewClient({
   initialReadingBooks = [],
   initialKnowledgeStats,
   initialOpenTickets = [],
+  initialMusicSnapshot,
   initialBiSummary,
 }: HubOverviewClientProps) {
   const {
@@ -599,7 +604,7 @@ export function HubOverviewClient({
           )}
         </FadeSection>
 
-        {/* Spacious Bento Grid (3 cols top row, 2 wide cols bottom row on XL) */}
+        {/* Spacious Bento Grid (3 cols top row + 3 cols bottom row on XL) */}
         <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-5">
           {/* MODULE 1: BULLET JOURNAL */}
           <motion.section
@@ -839,7 +844,7 @@ export function HubOverviewClient({
             variants={FADE_UP_VARIANTS}
             whileHover={{ y: -2 }}
             transition={SPRING_SNAPPY}
-            className="xl:col-span-3 bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-6 min-w-0 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between gap-5"
+            className="xl:col-span-2 bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-6 min-w-0 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between gap-5"
           >
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2.5 min-w-0">
@@ -918,7 +923,7 @@ export function HubOverviewClient({
             variants={FADE_UP_VARIANTS}
             whileHover={{ y: -2 }}
             transition={SPRING_SNAPPY}
-            className="md:col-span-2 xl:col-span-3 bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-6 min-w-0 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between gap-5"
+            className="xl:col-span-2 bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-6 min-w-0 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between gap-5"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
@@ -991,6 +996,75 @@ export function HubOverviewClient({
                 className="flex-1 h-9 px-4 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors"
               >
                 <span>Abrir Biblioteca</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </motion.section>
+
+          {/* MODULE 6: MÚSICA (1001 ALBUMS GENERATOR) */}
+          <motion.section
+            variants={FADE_UP_VARIANTS}
+            whileHover={{ y: -2 }}
+            transition={SPRING_SNAPPY}
+            className="md:col-span-2 xl:col-span-2 bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-6 min-w-0 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between gap-5"
+          >
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-11 h-11 rounded-xl bg-[#e8f5e9] border border-[#a5d6a7] text-[#1db954] flex items-center justify-center shrink-0">
+                    <Disc3 className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="text-base font-extrabold text-[#141f17]">
+                      1001 Albums
+                    </h2>
+                    <p className="text-xs text-[#526657] tabular-nums">
+                      {initialMusicSnapshot
+                        ? `${initialMusicSnapshot.totalAlbums}/${initialMusicSnapshot.totalCatalogSize} álbuns${
+                            initialMusicSnapshot.avgPersonalRating != null
+                              ? ` • Média ${initialMusicSnapshot.avgPersonalRating.toFixed(2)}★`
+                              : ""
+                          }`
+                        : "Álbum do dia & histórico"}
+                    </p>
+                  </div>
+                </div>
+                {initialMusicSnapshot &&
+                  initialMusicSnapshot.pendingCount > 0 && (
+                    <Link
+                      href="/musica"
+                      className="px-2 py-0.5 rounded-full bg-[#fff3cd] border border-[#ffe69c] text-[11px] font-bold text-[#7c5800] shrink-0 tabular-nums"
+                    >
+                      {initialMusicSnapshot.pendingCount} pendente
+                      {initialMusicSnapshot.pendingCount > 1 ? "s" : ""}
+                    </Link>
+                  )}
+              </div>
+
+              {initialMusicSnapshot?.todayAlbum ? (
+                <DailyAlbumCard
+                  album={initialMusicSnapshot.todayAlbum}
+                  variant="hub"
+                  showBujoLink
+                />
+              ) : (
+                <div className="p-4 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] text-xs sm:text-sm text-[#526657]">
+                  Sincronize em <strong>Música</strong> para exibir o álbum do
+                  dia de{" "}
+                  <strong>
+                    {initialMusicSnapshot?.config.projectSlug ?? "bernamusic"}
+                  </strong>
+                  .
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 pt-3 border-t border-[#e4ebe6]">
+              <Link
+                href="/musica"
+                className="flex-1 h-9 px-4 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors"
+              >
+                <span>Abrir 1001 Albums</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

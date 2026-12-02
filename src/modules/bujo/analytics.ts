@@ -40,6 +40,9 @@ export interface BujoAnalyticsDay {
   hasNote: boolean;
   noteWordCount?: number;
   completedTasksCount?: number;
+  albumRating?: number | null;
+  albumTitle?: string | null;
+  albumArtist?: string | null;
 }
 
 export interface BujoEntityLinkInput {
@@ -236,7 +239,8 @@ export type AnnualHeatmapLens =
   | "vitamin"
   | "reading"
   | "journal"
-  | "tasks_done";
+  | "tasks_done"
+  | "music";
 
 export interface HeatmapLensOption {
   id: AnnualHeatmapLens;
@@ -293,6 +297,12 @@ export const ANNUAL_HEATMAP_LENSES: HeatmapLensOption[] = [
     label: "Tarefas concluídas",
     shortLabel: "Tarefas",
     description: "Quantidade de tarefas concluídas no dia (0, 1, 2–3, 4–5, 6+)",
+  },
+  {
+    id: "music",
+    label: "1001 Albums",
+    shortLabel: "Música",
+    description: "Álbum do dia (1001 Albums) colorido pela sua nota (1★ a 5★)",
   },
 ];
 
@@ -1226,6 +1236,35 @@ export function evaluateHeatmapLens(
       }
       return { bg: "#196127", level: 4, active: true, valueLabel: `${count} tarefas` };
     }
+
+    case "music": {
+      if (!day.albumTitle) {
+        return { bg: "#ebedf0", level: 0, active: false, valueLabel: "Sem álbum" };
+      }
+      const rating = day.albumRating ?? null;
+      const labelBase = `${day.albumTitle}${day.albumArtist ? ` — ${day.albumArtist}` : ""}`;
+      if (rating == null) {
+        return {
+          bg: "#bae6fd",
+          level: 1,
+          active: true,
+          valueLabel: `${labelBase} (sem nota)`,
+        };
+      }
+      const colors: Record<number, string> = {
+        1: "#ef4444",
+        2: "#f59e0b",
+        3: "#84cc16",
+        4: "#2e8840",
+        5: "#196127",
+      };
+      return {
+        bg: colors[rating] ?? "#7bc96f",
+        level: rating,
+        active: true,
+        valueLabel: `${labelBase} (${rating}★)`,
+      };
+    }
   }
 }
 
@@ -1256,6 +1295,8 @@ export function computeLensSummary(
         return d.hasNote;
       case "tasks_done":
         return (d.completedTasksCount ?? 0) > 0;
+      case "music":
+        return Boolean(d.albumTitle);
     }
   };
 
@@ -1277,6 +1318,9 @@ export function computeLensSummary(
       valueSamples++;
     } else if (lens === "tasks_done" && (d.completedTasksCount ?? 0) > 0) {
       totalValue += d.completedTasksCount ?? 0;
+      valueSamples++;
+    } else if (lens === "music" && d.albumRating != null) {
+      totalValue += d.albumRating;
       valueSamples++;
     }
   }

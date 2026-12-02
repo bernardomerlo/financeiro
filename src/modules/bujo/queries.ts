@@ -17,6 +17,8 @@ import { healthExercises, healthSleeps } from "@/modules/health/schema";
 import { getHealthDailySummaryMap } from "@/modules/health/summary";
 import { getFinanceDailySummaryMap } from "@/modules/finance/summary";
 import { getLibraryDailySummaryMap } from "@/modules/library/summary";
+import { getMusicDailySummaryMap } from "@/modules/music/summary";
+import { ensureFreshMusicSync } from "@/modules/music/sync";
 import { notes } from "@/modules/knowledge/schema";
 import {
   computeAnnualAnalytics,
@@ -56,6 +58,14 @@ export async function getBujoDayViewData(
 ): Promise<BujoDayViewData> {
   await ensureSchema();
 
+  const todayIso = getTodayIsoDate(
+    new Date(),
+    process.env.APP_TIMEZONE || undefined
+  );
+  if (date === todayIso) {
+    await ensureFreshMusicSync({ todayIso });
+  }
+
   const prevDate = shiftIsoDate(date, -1);
   const nextDate = shiftIsoDate(date, 1);
   const yearMonth = date.slice(0, 7);
@@ -71,6 +81,7 @@ export async function getBujoDayViewData(
     healthSummaryMap,
     financeSummaryMap,
     librarySummaryMap,
+    musicSummaryMap,
   ] = await Promise.all([
     db
       .select()
@@ -116,6 +127,7 @@ export async function getBujoDayViewData(
     getHealthDailySummaryMap(date, date),
     getFinanceDailySummaryMap(date, date),
     getLibraryDailySummaryMap(date, date),
+    getMusicDailySummaryMap(date, date),
   ]);
 
   const currentDay = dayRows.find((d) => d.date === date);
@@ -323,6 +335,7 @@ export async function getBujoDayViewData(
       isManualOverride: Boolean(e.isManualOverride),
     })),
     readingRecords: librarySummary?.entries ?? [],
+    dailyAlbum: musicSummaryMap.get(date) ?? null,
     financeSummary,
     annualCommitments,
     rolledOverTasks,
@@ -494,6 +507,7 @@ export async function getBujoMonthViewData(
     healthSummaryMap,
     financeSummaryMap,
     librarySummaryMap,
+    musicSummaryMap,
     monthLinkRows,
     allNotesMeta,
     healthGoals,
@@ -523,6 +537,7 @@ export async function getBujoMonthViewData(
     getHealthDailySummaryMap(prevStartDate, endDate),
     getFinanceDailySummaryMap(startDate, endDate),
     getLibraryDailySummaryMap(prevStartDate, endDate),
+    getMusicDailySummaryMap(startDate, endDate),
     db
       .select()
       .from(bujoEntityLinks)
@@ -624,6 +639,7 @@ export async function getBujoMonthViewData(
       fixedOut,
       income,
       hasNote: Boolean(bujoDay?.todayNote && bujoDay.todayNote.trim().length > 0),
+      dailyAlbum: musicSummaryMap.get(date) ?? null,
       pendingTasks,
       doneTasksCount,
     });
@@ -721,21 +737,28 @@ export async function getBujoAnnualViewData(
   const startDate = `${year}-01-01`;
   const endDate = `${year}-12-31`;
 
-  const [dayRows, taskRows, healthSummaryMap, financeSummaryMap, librarySummaryMap] =
-    await Promise.all([
-      db
-        .select()
-        .from(bujoDays)
-        .where(and(gte(bujoDays.date, startDate), lte(bujoDays.date, endDate))),
-      db
-        .select()
-        .from(bujoTasks)
-        .where(eq(bujoTasks.year, year))
-        .orderBy(asc(bujoTasks.date), asc(bujoTasks.sortOrder), asc(bujoTasks.createdAt)),
-      getHealthDailySummaryMap(startDate, endDate),
-      getFinanceDailySummaryMap(startDate, endDate),
-      getLibraryDailySummaryMap(startDate, endDate),
-    ]);
+  const [
+    dayRows,
+    taskRows,
+    healthSummaryMap,
+    financeSummaryMap,
+    librarySummaryMap,
+    musicSummaryMap,
+  ] = await Promise.all([
+    db
+      .select()
+      .from(bujoDays)
+      .where(and(gte(bujoDays.date, startDate), lte(bujoDays.date, endDate))),
+    db
+      .select()
+      .from(bujoTasks)
+      .where(eq(bujoTasks.year, year))
+      .orderBy(asc(bujoTasks.date), asc(bujoTasks.sortOrder), asc(bujoTasks.createdAt)),
+    getHealthDailySummaryMap(startDate, endDate),
+    getFinanceDailySummaryMap(startDate, endDate),
+    getLibraryDailySummaryMap(startDate, endDate),
+    getMusicDailySummaryMap(startDate, endDate),
+  ]);
 
   const dayMap = new Map(dayRows.map((d) => [d.date, d]));
   const nestedTasks = nestTasksWithSubtasks(taskRows);
@@ -774,6 +797,7 @@ export async function getBujoAnnualViewData(
       const health = healthSummaryMap.get(date);
       const finance = financeSummaryMap.get(date);
       const library = librarySummaryMap.get(date);
+      const dailyAlbum = musicSummaryMap.get(date);
 
       const resolvedSleep = resolveSleepState(bujoDay, health);
       const didGym = resolveHabitBoolean(
@@ -822,6 +846,9 @@ export async function getBujoAnnualViewData(
         ),
         noteWordCount: countMarkdownWords(bujoDay?.todayNote),
         completedTasksCount: completedTasksByDate.get(date) ?? 0,
+        albumRating: dailyAlbum?.effectiveRating ?? null,
+        albumTitle: dailyAlbum?.albumName ?? null,
+        albumArtist: dailyAlbum?.artist ?? null,
         color,
         intensity,
       });
@@ -859,6 +886,9 @@ export async function getBujoAnnualViewData(
       hasNote: d.hasNote,
       noteWordCount: d.noteWordCount ?? 0,
       completedTasksCount: d.completedTasksCount ?? 0,
+      albumRating: d.albumRating ?? null,
+      albumTitle: d.albumTitle ?? null,
+      albumArtist: d.albumArtist ?? null,
     })),
     goals: flatAnalyticsTasks.filter((t) => t.source === "goal"),
     annualCommitments: flatAnalyticsTasks.filter((t) => t.source === "annual_log"),

@@ -8,9 +8,12 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Disc3,
+  ExternalLink,
   Loader2,
   Moon,
   Save,
+  Star,
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatBRL, formatShortDate } from "@/lib/format";
@@ -373,11 +376,26 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between text-[9px] text-[#526657] tabular-nums">
-                    <span>
+                  <div className="flex items-center justify-between text-[9px] text-[#526657] tabular-nums gap-1">
+                    <span className="truncate">
                       {dayRow?.sleepScore != null ? `💤${dayRow.sleepScore}` : ""}
+                      {dayRow?.dailyAlbum ? (
+                        <span
+                          className="ml-1 text-[#1b5e20] font-bold"
+                          title={`Álbum: ${dayRow.dailyAlbum.albumName} — ${dayRow.dailyAlbum.artist}${
+                            dayRow.dailyAlbum.effectiveRating != null
+                              ? ` (${dayRow.dailyAlbum.effectiveRating}★)`
+                              : ""
+                          }`}
+                        >
+                          🎵
+                          {dayRow.dailyAlbum.effectiveRating != null
+                            ? `${dayRow.dailyAlbum.effectiveRating}★`
+                            : ""}
+                        </span>
+                      ) : null}
                     </span>
-                    <span>
+                    <span className="shrink-0">
                       {dayRow && dayRow.dailySpent > 0
                         ? `R$${Math.round(dayRow.dailySpent)}`
                         : ""}
@@ -526,6 +544,7 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
                 <th className="py-2 px-2 text-center whitespace-nowrap">Cardio</th>
                 <th className="py-2 px-2 text-center whitespace-nowrap">Vitamina</th>
                 <th className="py-2 px-2 text-center whitespace-nowrap">Leitura</th>
+                <th className="py-2 px-2 whitespace-nowrap">Álbum (1001)</th>
                 <th className="py-2 px-3 text-right whitespace-nowrap">Diário (R$)</th>
               </tr>
             </thead>
@@ -576,6 +595,33 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
                   </td>
                   <td className="py-1.5 px-2 text-center">
                     {row.didReading ? "✅" : "❌"}
+                  </td>
+                  <td className="py-1.5 px-2 max-w-[220px]">
+                    {row.dailyAlbum ? (
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <a
+                          href={row.dailyAlbum.spotifyUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[#141f17] hover:text-[#1db954] font-semibold truncate min-w-0"
+                          title={`${row.dailyAlbum.albumName} — ${row.dailyAlbum.artist} (Abrir no Spotify)`}
+                        >
+                          <Disc3 className="w-3 h-3 text-[#1db954] shrink-0" />
+                          <span className="truncate">
+                            {row.dailyAlbum.albumName}
+                          </span>
+                          <ExternalLink className="w-2.5 h-2.5 opacity-60 shrink-0" />
+                        </a>
+                        {row.dailyAlbum.effectiveRating != null && (
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-[#fff8e1] border border-[#ffe082] text-[10px] font-bold text-[#8d5500] shrink-0">
+                            {row.dailyAlbum.effectiveRating}
+                            <Star className="w-2.5 h-2.5 fill-[#f59e0b] text-[#f59e0b]" />
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="text-[#8a9a8f]">—</span>
+                    )}
                   </td>
                   <td className="py-1.5 px-3 text-right font-semibold">
                     {row.dailySpent > 0 ? formatBRL(row.dailySpent) : "—"}

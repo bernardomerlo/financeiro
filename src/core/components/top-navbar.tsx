@@ -7,6 +7,7 @@ import {
   BarChart3,
   Bell,
   BookOpenCheck,
+  Disc3,
   HeartPulse,
   Layers,
   LayoutGrid,
@@ -30,6 +31,7 @@ export function TopNavbar() {
   const isHubHome = pathname === "/" || pathname.startsWith("/hub");
   const isBujoModule = pathname.startsWith("/bujo");
   const isLibraryModule = pathname.startsWith("/biblioteca");
+  const isMusicModule = pathname.startsWith("/musica");
   const isNotesModule =
     pathname.startsWith("/notas") || pathname.startsWith("/conhecimento");
   const isFinanceModule =
@@ -64,6 +66,13 @@ export function TopNavbar() {
       title: "Biblioteca & Leituras",
       active: isLibraryModule,
       icon: Library,
+    },
+    {
+      href: "/musica",
+      label: "Música",
+      title: "1001 Albums Generator",
+      active: isMusicModule,
+      icon: Disc3,
     },
     {
       href: "/notas",

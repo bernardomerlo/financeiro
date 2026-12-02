@@ -56,6 +56,7 @@ import {
 import { NavLink } from "@/core/components/nav-link";
 import { SegmentedTabs } from "@/core/components/segmented-tabs";
 import { startNavProgress, stopNavProgress } from "@/core/lib/nav-progress-bus";
+import { DailyAlbumCard } from "@/modules/music/components/daily-album-card";
 import { useBujoNavigationActions } from "./bujo-navigation-context";
 import type {
   BujoDayViewData,
@@ -1759,6 +1760,49 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                     </div>
                   </div>
                 )}
+
+              {dayState.dailyAlbum && (
+                <DailyAlbumCard
+                  album={dayState.dailyAlbum}
+                  variant="compact"
+                  showMusicLink
+                  onAlbumUpdated={(updated) => {
+                    markMutated(dayState.date);
+                    setDayState((prev) =>
+                      prev.date === updated.date
+                        ? { ...prev, dailyAlbum: updated }
+                        : prev
+                    );
+                  }}
+                  onSynced={async () => {
+                    const targetDate = activeDateRef.current;
+                    try {
+                      const res = await fetch(
+                        `/api/bujo/day?date=${encodeURIComponent(targetDate)}`,
+                        { cache: "no-store" }
+                      );
+                      if (res.ok) {
+                        const json = (await res.json()) as {
+                          ok?: boolean;
+                          data?: BujoDayViewData;
+                        };
+                        if (
+                          json.ok &&
+                          json.data &&
+                          activeDateRef.current === targetDate
+                        ) {
+                          setDayState((prev) => ({
+                            ...prev,
+                            dailyAlbum: json.data?.dailyAlbum ?? null,
+                          }));
+                        }
+                      }
+                    } catch {
+                      // Non-blocking refresh
+                    }
+                  }}
+                />
+              )}
             </div>
 
             {/* Right 7 Cols: Considerações do Dia */}

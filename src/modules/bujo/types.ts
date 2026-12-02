@@ -1,6 +1,7 @@
 import type { FinanceDailySummary } from "@/modules/finance/summary";
 import type { HealthDailySummary } from "@/modules/health/summary";
 import type { LibraryDailyBookEntry } from "@/modules/library/summary";
+import type { DailyAlbumDTO } from "@/modules/music/types";
 import type {
   BujoAnnualAnalytics,
   BujoMonthExecutiveSummary,
@@ -89,6 +90,7 @@ export interface BujoDayViewData {
   sleepRecords: BujoDaySleepItem[];
   exerciseRecords: BujoDayExerciseItem[];
   readingRecords: LibraryDailyBookEntry[];
+  dailyAlbum?: DailyAlbumDTO | null;
   financeSummary: FinanceDailySummary;
   annualCommitments: BujoTaskDTO[];
   rolledOverTasks: BujoTaskDTO[];
@@ -111,6 +113,7 @@ export interface BujoMonthDayRow {
   fixedOut: number;
   income: number;
   hasNote: boolean;
+  dailyAlbum?: DailyAlbumDTO | null;
   pendingTasks: BujoTaskDTO[];
   doneTasksCount: number;
 }
@@ -153,6 +156,9 @@ export interface BujoAnnualHeatmapDay {
   hasNote: boolean;
   noteWordCount?: number;
   completedTasksCount?: number;
+  albumRating?: number | null;
+  albumTitle?: string | null;
+  albumArtist?: string | null;
   color: "green" | "red" | "empty";
   intensity: number; // 0..100
 }

@@ -8,6 +8,7 @@ import {
   BarChart3,
   BookOpen,
   CalendarCheck,
+  Disc3,
   FileText,
   Home,
   Layers,
@@ -58,6 +59,13 @@ const QUICK_ROUTES: QuickNavItem[] = [
     title: "Biblioteca & Leituras",
     subtitle: "Livros, logs e páginas lidas",
     href: "/biblioteca",
+    kind: "route",
+  },
+  {
+    id: "route-musica",
+    title: "Música • 1001 Albums",
+    subtitle: "Álbum do dia, Spotify, notas e histórico vinculado",
+    href: "/musica",
     kind: "route",
   },
   {
@@ -230,11 +238,13 @@ export function GlobalCommandPalette() {
   const renderIcon = (item: { kind: string; href: string }) => {
     if (item.kind === "note") return <FileText className="w-4 h-4 text-[#2d6a3e]" />;
     if (item.kind === "book") return <BookOpen className="w-4 h-4 text-indigo-600" />;
+    if (item.kind === "album") return <Disc3 className="w-4 h-4 text-[#1db954]" />;
     if (item.kind === "bujo_day") return <CalendarCheck className="w-4 h-4 text-amber-600" />;
     if (item.href === "/") return <Home className="w-4 h-4 text-[#2d6a3e]" />;
     if (item.href.startsWith("/bujo")) return <CalendarCheck className="w-4 h-4 text-[#2d6a3e]" />;
     if (item.href.startsWith("/notas")) return <Layers className="w-4 h-4 text-[#2d6a3e]" />;
     if (item.href.startsWith("/biblioteca")) return <BookOpen className="w-4 h-4 text-[#2d6a3e]" />;
+    if (item.href.startsWith("/musica")) return <Disc3 className="w-4 h-4 text-[#1db954]" />;
     if (item.href.startsWith("/financeiro/insights")) return <BarChart3 className="w-4 h-4 text-[#2d6a3e]" />;
     if (item.href.startsWith("/financeiro")) return <Wallet className="w-4 h-4 text-[#2d6a3e]" />;
     return <Activity className="w-4 h-4 text-[#2d6a3e]" />;
