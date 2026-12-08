@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { LayoutGroup } from "framer-motion";
-import { TabPill } from "@/core/components/motion-primitives";
+import { GlassLens } from "@/components/liquid-glass/glass-lens";
 import { ScrollableRail } from "@/core/components/scrollable-rail";
 
 export interface SegmentedTabItem<T extends string = string> {
@@ -148,10 +148,12 @@ export function SegmentedTabs<T extends string = string>({
           <div
             role="tablist"
             aria-label={ariaLabel}
-            className={`flex items-center gap-0.5 ${
+            data-glass-host=""
+            className={`relative isolate flex items-center gap-0.5 ${
               desktopWrap ? "flex-nowrap md:flex-wrap" : "flex-nowrap"
             }`}
           >
+            <GlassLens value={value} />
             {tabs.map((tab, idx) => {
               const active = tab.id === value;
               const isTabStop =
@@ -198,9 +200,10 @@ export function SegmentedTabs<T extends string = string>({
                     } ${tabClassName}`}
                   >
                     {active && (
-                      <TabPill
-                        layoutId={layoutId}
-                        className="absolute inset-0 bg-surface rounded-lg shadow-2xs border border-border/80 -z-10"
+                      <span
+                        aria-hidden="true"
+                        data-glass-highlight=""
+                        className="absolute inset-0 -z-10 rounded-lg border border-border/80 bg-surface shadow-2xs [[data-glass-moving]_&]:opacity-0"
                       />
                     )}
                     {tab.icon && (

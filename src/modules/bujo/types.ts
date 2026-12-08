@@ -129,6 +129,7 @@ export interface BujoMonthViewData {
   calendarWeeks: Array<Array<{ date: string | null; dayNumber: number | null }>>;
   days: BujoMonthDayRow[];
   annualCommitments: BujoTaskDTO[];
+  dailyLogEntries: BujoDailyLogEntry[];
   stats: {
     avgSleepMinutes: number | null;
     avgSleepScore: number | null;
@@ -139,6 +140,12 @@ export interface BujoMonthViewData {
     totalDailySpent: number;
   };
   executiveSummary?: BujoMonthExecutiveSummary;
+}
+
+export interface BujoDailyLogEntry {
+  date: string;
+  note: string;
+  tasks: BujoTaskDTO[];
 }
 
 export interface BujoAnnualHeatmapDay {
@@ -168,6 +175,7 @@ export interface BujoAnnualMonthSection {
   monthName: string;
   yearMonth: string;
   commitments: BujoTaskDTO[];
+  dailyLogEntries: BujoDailyLogEntry[];
 }
 
 export interface BujoAnnualViewData {

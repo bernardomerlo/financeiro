@@ -478,6 +478,7 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xs font-extrabold text-content uppercase tracking-wider">
               Compromissos do Log Anual ({data.annualCommitments.length})
+              {" · "}Registros diários ({data.dailyLogEntries.length})
             </h2>
             <Link
               href={`/bujo/anual/${data.year}`}
@@ -487,12 +488,47 @@ export function BujoMonthView({ data, todayIso }: BujoMonthViewProps) {
             </Link>
           </div>
 
-          {data.annualCommitments.length === 0 ? (
+          {data.annualCommitments.length === 0 &&
+          data.dailyLogEntries.length === 0 ? (
             <div className="text-xs text-content-muted py-4 text-center">
-              Nenhum marco registrado no Log Anual para {data.monthName}.
+              Nenhum registro para {data.monthName}.
             </div>
           ) : (
             <div className="space-y-1.5 max-h-40 overflow-y-auto thin-scroll">
+              {data.dailyLogEntries.map((entry) => (
+                <article
+                  key={entry.date}
+                  className="p-2 rounded-lg bg-surface-soft border border-border-soft text-xs space-y-1"
+                >
+                  <Link
+                    href={`/bujo/${entry.date}`}
+                    className="font-bold text-brand hover:underline"
+                  >
+                    {formatShortDate(entry.date)}
+                  </Link>
+                  {entry.note.trim() && (
+                    <p className="whitespace-pre-wrap break-words line-clamp-3 text-content-muted">
+                      {entry.note.trim()}
+                    </p>
+                  )}
+                  {entry.tasks.length > 0 && (
+                    <ul className="space-y-0.5">
+                      {entry.tasks.map((task) => (
+                        <li
+                          key={task.id}
+                          className={`break-words ${
+                            task.status !== "todo"
+                              ? "line-through text-content-muted"
+                              : "text-content"
+                          }`}
+                        >
+                          • {task.title}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              ))}
               {data.annualCommitments.map((c) => (
                 <div
                   key={c.id}

@@ -82,45 +82,6 @@
     --surface-glass: rgb(255 255 255 / 92%);
   }
 
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-    --app-background: #101611;
-    --surface: #18221b;
-    --surface-soft: #1d2921;
-    --surface-raised: #243229;
-    --surface-inset: #2a3930;
-    --content: #e8f0ea;
-    --content-muted: #bdcabe;
-    --content-subtle: #9aab9e;
-    --border: #405046;
-    --border-soft: #334138;
-    --brand: #8bc99a;
-    --brand-bg: #2b6238;
-    --brand-strong: #a4ddb0;
-    --brand-strong-bg: #2b6238;
-    --brand-soft: #203b28;
-    --brand-border: #41694a;
-    --success: #9cdda8;
-    --success-soft: #203b28;
-    --success-border: #41694a;
-    --danger: #ffaaaa;
-    --danger-soft: #422426;
-    --danger-border: #754044;
-    --warning: #f0cf82;
-    --warning-soft: #40351e;
-    --warning-border: #705b2d;
-    --info: #8cccf1;
-    --info-soft: #1a3542;
-    --info-border: #31596d;
-    --purple: #d8b4fe;
-    --purple-soft: #322342;
-    --purple-border: #654a81;
-    --indigo: #b8b2ff;
-    --indigo-soft: #252943;
-    --indigo-border: #525788;
-    --surface-glass: rgb(24 34 27 / 92%);
-  }
-
   @media (min-width: 1024px) {
     :root {
       --topbar-h: 44px;

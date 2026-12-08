@@ -19,10 +19,10 @@ import {
   Wallet,
 } from "lucide-react";
 import { openGlobalSearchPalette } from "./global-command-palette";
-import { SPRING_SNAPPY, TabPill } from "./motion-primitives";
-import { NavLink } from "./nav-link";
+import { SPRING_SNAPPY } from "./motion-primitives";
+import { GlassNavLink } from "./nav-link";
 import { ScrollableRail } from "./scrollable-rail";
-import { ThemeControl } from "./theme-control";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { useCashflowStore } from "@/store/use-cashflow-store";
 
 export function TopNavbar() {
@@ -176,10 +176,11 @@ export function TopNavbar() {
               {modules.map((mod) => {
                 const Icon = mod.icon;
                 return (
-                  <NavLink
+                  <GlassNavLink
                     key={mod.href}
                     href={mod.href}
                     aria-current={mod.active ? "page" : undefined}
+                    active={mod.active}
                     data-active={mod.active ? "true" : undefined}
                     title={mod.title}
                     icon={
@@ -191,20 +192,10 @@ export function TopNavbar() {
                       />
                     }
                     spinnerClassName="w-3.5 h-3.5 animate-spin shrink-0 text-brand"
-                    className={`relative isolate h-8 px-2.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                      mod.active
-                        ? "text-success"
-                        : "text-content-muted hover:text-content active:bg-surface-raised"
-                    }`}
+                    className="!h-8 !px-2.5 text-xs font-bold gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                   >
-                    {mod.active && (
-                      <TabPill
-                        layoutId="mobile-hub-nav-pill"
-                        className="absolute inset-0 -z-10 rounded-lg bg-success-soft border border-success-border/80"
-                      />
-                    )}
                     <span>{mod.label}</span>
-                  </NavLink>
+                  </GlassNavLink>
                 );
               })}
             </nav>
@@ -212,21 +203,23 @@ export function TopNavbar() {
         </ScrollableRail>
 
         <div className="flex items-center gap-1 shrink-0">
-          <ThemeControl />
-          <button
-            type="button"
+          <GlassButton
+            size="sm"
+            material="tinted"
+            pull={false}
             onClick={openGlobalSearchPalette}
-            className="w-9 h-9 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised active:bg-surface-inset text-content-muted flex items-center justify-center shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="!h-9 !w-9 !px-0 rounded-lg bg-surface-soft text-content-muted"
             aria-label="Buscar no Hub (Ctrl+K)"
             title="Buscar no Hub (Ctrl+K)"
           >
             <Search className="w-4 h-4 text-brand" aria-hidden="true" />
-          </button>
+          </GlassButton>
 
           {pathname !== "/financeiro" && (
-            <NavLink
+            <GlassNavLink
               href="/financeiro/notificacoes"
               aria-current={isFinanceNotifications ? "page" : undefined}
+              active={isFinanceNotifications}
               icon={
                 <Bell
                   className="w-4 h-4 text-brand shrink-0"
@@ -234,11 +227,7 @@ export function TopNavbar() {
                 />
               }
               spinnerClassName="w-4 h-4 animate-spin text-brand shrink-0"
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center relative shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                isFinanceNotifications
-                  ? "border-success-border bg-success-soft text-success"
-                  : "border-border bg-surface-soft hover:bg-surface-raised active:bg-surface-inset text-content-muted"
-              }`}
+              className="!h-9 !w-9 !px-0 rounded-lg"
               aria-label={notifAriaLabel}
               title="Notificações bancárias"
             >
@@ -256,12 +245,12 @@ export function TopNavbar() {
                   </motion.span>
                 )}
               </AnimatePresence>
-            </NavLink>
+            </GlassNavLink>
           )}
 
           {isFinanceModule && (
             <>
-              <NavLink
+              <GlassNavLink
                 href={isFinanceInsights ? "/financeiro" : "/financeiro/insights"}
                 icon={
                   isFinanceInsights ? (
@@ -277,7 +266,8 @@ export function TopNavbar() {
                   )
                 }
                 spinnerClassName="w-4 h-4 animate-spin text-brand shrink-0"
-                className="w-9 h-9 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised active:bg-surface-inset text-content-muted flex items-center justify-center shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                glassSize="sm"
+                className="!h-9 !w-9 !px-0 rounded-lg"
                 aria-label={
                   isFinanceInsights
                     ? "Voltar para Planilha / Fluxo"
@@ -290,15 +280,18 @@ export function TopNavbar() {
                 }
               />
 
-              <button
+              <GlassButton
                 type="button"
+                size="sm"
+                material="tinted"
+                pull={false}
                 onClick={() => setSettingsModalOpen(true)}
-                className="w-9 h-9 rounded-lg border border-border bg-surface hover:bg-surface-raised active:bg-surface-inset text-content-muted flex items-center justify-center shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="!h-9 !w-9 !px-0 rounded-lg bg-surface text-content-muted"
                 aria-label="Configurações"
                 title="Configurações"
               >
                 <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
-              </button>
+              </GlassButton>
             </>
           )}
         </div>
@@ -314,10 +307,11 @@ export function TopNavbar() {
             {modules.map((mod) => {
               const Icon = mod.icon;
               return (
-                <NavLink
+                <GlassNavLink
                   key={mod.href}
                   href={mod.href}
                   aria-current={mod.active ? "page" : undefined}
+                  active={mod.active}
                   title={mod.title}
                   icon={
                     <Icon
@@ -328,31 +322,23 @@ export function TopNavbar() {
                     />
                   }
                   spinnerClassName="w-3.5 h-3.5 animate-spin shrink-0 text-brand"
-                  className={`relative isolate whitespace-nowrap shrink-0 h-8 px-2.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                    mod.active
-                      ? "text-success"
-                      : "text-content-muted hover:text-content hover:bg-surface-raised/70 active:bg-surface-inset"
-                  }`}
+                  className="!h-8 !px-2.5 text-xs font-bold gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  {mod.active && (
-                    <TabPill
-                      layoutId="desktop-hub-nav-pill"
-                      className="absolute inset-0 -z-10 rounded-lg bg-success-soft border border-success-border/80"
-                    />
-                  )}
                   <span>{mod.label}</span>
-                </NavLink>
+                </GlassNavLink>
               );
             })}
           </nav>
         </LayoutGroup>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <ThemeControl />
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
+            pull={false}
             onClick={openGlobalSearchPalette}
-            className="h-8 px-2.5 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised active:bg-surface-inset text-xs font-semibold text-content-muted hover:text-content flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="h-8 rounded-lg bg-surface-soft text-content-muted hover:text-content"
             title="Buscar Notas, Livros e BuJo (Ctrl+K)"
             aria-label="Buscar no Hub (Ctrl+K)"
           >
@@ -364,10 +350,10 @@ export function TopNavbar() {
             <kbd className="px-1.5 py-0.5 rounded bg-surface border border-border text-[10px] font-bold text-content-muted leading-none">
               Ctrl+K
             </kbd>
-          </button>
+          </GlassButton>
 
           {!isFinanceModule && (
-            <NavLink
+            <GlassNavLink
               href="/financeiro/notificacoes"
               icon={
                 <Bell
@@ -376,7 +362,7 @@ export function TopNavbar() {
                 />
               }
               spinnerClassName="w-4 h-4 animate-spin text-brand shrink-0"
-              className="h-8 w-8 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised active:bg-surface-inset text-content-muted hover:text-content flex items-center justify-center relative shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="!h-8 !w-8 !px-0 rounded-lg"
               aria-label={notifAriaLabel}
               title="Notificações bancárias"
             >
@@ -394,7 +380,7 @@ export function TopNavbar() {
                   </motion.span>
                 )}
               </AnimatePresence>
-            </NavLink>
+            </GlassNavLink>
           )}
         </div>
       </div>

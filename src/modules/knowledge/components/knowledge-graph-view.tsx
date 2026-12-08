@@ -9,18 +9,15 @@ import {
   Filter,
   Loader2,
   Maximize2,
-  Moon,
   Network,
   RotateCcw,
   Search,
   SlidersHorizontal,
-  Sun,
   X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
 import { startNavProgress } from "@/core/lib/nav-progress-bus";
-import { useThemePreference } from "@/core/components/theme-provider";
 import {
   GRAPH_GROUP_META,
   type GraphNodeGroup,
@@ -51,17 +48,13 @@ export function KnowledgeGraphView({
 }: KnowledgeGraphViewProps) {
   const router = useRouter();
   const isLocal = mode === "local";
-  const { resolvedTheme } = useThemePreference();
 
   const [graphData, setGraphData] = useState<HubGraphPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Interactive Controls (filters start closed on SSR & mobile < 768px)
-  const [graphThemeOverride, setGraphThemeOverride] = useState<boolean | null>(
-    null
-  );
-  const darkTheme = graphThemeOverride ?? resolvedTheme === "dark";
+  const darkTheme = false;
   const [showFiltersPanel, setShowFiltersPanel] = useState(false);
   const [localDepth, setLocalDepth] = useState<1 | 2>(1);
   const [searchQuery, setSearchQuery] = useState("");
@@ -73,10 +66,6 @@ export function KnowledgeGraphView({
   const [hiddenGroups, setHiddenGroups] = useState<Set<GraphNodeGroup>>(
     () => new Set()
   );
-
-  useEffect(() => {
-    setGraphThemeOverride(null);
-  }, [resolvedTheme]);
 
   // Physics Tuning (Matter.js force-field + springs + center/repulsion)
   const [repelStrength, setRepelStrength] = useState(isLocal ? 380 : 520);
@@ -583,20 +572,6 @@ export function KnowledgeGraphView({
 
         {/* Top-Right Zoom / Theme / Expand Controls */}
         <div className="absolute top-3 right-3 flex items-center gap-1 z-10">
-          {!isLocal && (
-            <button
-              type="button"
-              onClick={() => setGraphThemeOverride(!darkTheme)}
-              title={darkTheme ? "Tema claro" : "Tema escuro (Obsidian)"}
-              className="w-8 h-8 rounded-xl bg-black/55 hover:bg-black/75 text-white border border-white/10 flex items-center justify-center cursor-pointer backdrop-blur-md transition-colors"
-            >
-              {darkTheme ? (
-                <Sun className="w-3.5 h-3.5 text-amber-300" />
-              ) : (
-                <Moon className="w-3.5 h-3.5" />
-              )}
-            </button>
-          )}
           <button
             type="button"
             onClick={() => stageRef.current?.zoomBy(1.24)}

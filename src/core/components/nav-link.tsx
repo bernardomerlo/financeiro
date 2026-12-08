@@ -4,6 +4,7 @@ import React, { useEffect, useId } from "react";
 import Link, { useLinkStatus, type LinkProps } from "next/link";
 import { Loader2 } from "lucide-react";
 import { startNavProgress, stopNavProgress } from "@/core/lib/nav-progress-bus";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 
 interface NavLinkProps
   extends LinkProps,
@@ -66,5 +67,40 @@ export function NavLink({
         {children}
       </NavLinkInner>
     </Link>
+  );
+}
+
+interface GlassNavLinkProps extends NavLinkProps {
+  glassSize?: "sm" | "md";
+  active?: boolean;
+}
+
+export function GlassNavLink({
+  icon,
+  spinnerClassName = "w-3.5 h-3.5 animate-spin shrink-0",
+  children,
+  className = "",
+  glassSize = "sm",
+  active = false,
+  ...linkProps
+}: GlassNavLinkProps) {
+  return (
+    <GlassButton
+      asChild
+      size={glassSize}
+      material="tinted"
+      pull={false}
+      className={`relative rounded-lg ${
+        active
+          ? "bg-brand-soft text-content"
+          : "bg-surface-glass/70 text-content-muted hover:bg-surface-raised hover:text-content"
+      } ${className}`}
+    >
+      <Link {...linkProps} aria-current={active ? "page" : linkProps["aria-current"]}>
+        <NavLinkInner icon={icon} spinnerClassName={spinnerClassName}>
+          {children}
+        </NavLinkInner>
+      </Link>
+    </GlassButton>
   );
 }

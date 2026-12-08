@@ -718,16 +718,47 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                     {sec.monthName}
                   </Link>
                   <span className="text-[10px] font-semibold text-content-muted">
-                    {sec.commitments.length} item(ns)
+                    {sec.commitments.length + sec.dailyLogEntries.length} item(ns)
                   </span>
                 </div>
 
-                {sec.commitments.length === 0 ? (
+                {sec.commitments.length === 0 &&
+                sec.dailyLogEntries.length === 0 ? (
                   <div className="text-[11px] text-content-muted italic">
                     Nenhum compromisso agendado.
                   </div>
                 ) : (
-                  <div className="space-y-1">
+                  <div className="space-y-1 max-h-56 overflow-y-auto thin-scroll">
+                    {sec.dailyLogEntries.map((entry) => (
+                      <article
+                        key={entry.date}
+                        className="rounded border border-border-soft bg-surface px-2 py-1.5 text-xs space-y-1"
+                      >
+                        <Link
+                          href={`/bujo/${entry.date}`}
+                          className="text-[10px] font-bold text-brand hover:underline"
+                        >
+                          {formatShortDate(entry.date)}
+                        </Link>
+                        {entry.note.trim() && (
+                          <p className="whitespace-pre-wrap break-words line-clamp-3 text-[11px] text-content-muted">
+                            {entry.note.trim()}
+                          </p>
+                        )}
+                        {entry.tasks.map((task) => (
+                          <div
+                            key={task.id}
+                            className={`break-words text-[11px] ${
+                              task.status !== "todo"
+                                ? "line-through text-content-muted"
+                                : "text-content"
+                            }`}
+                          >
+                            • {task.title}
+                          </div>
+                        ))}
+                      </article>
+                    ))}
                     <AnimatePresence initial={false}>
                       {sec.commitments.map((item) => {
                         const done = item.status === "done";

@@ -1,12 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Inter } from "next/font/google";
-import Script from "next/script";
+import { MotionProvider } from "@/core/components/motion-provider";
 import { NavigationProgress } from "@/core/components/navigation-progress";
 import { GlobalCommandPalette } from "@/core/components/global-command-palette";
-import { MotionProvider } from "@/core/components/motion-provider";
-import { ThemeProvider } from "@/core/components/theme-provider";
-import { ThemeToaster } from "@/core/components/theme-toaster";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const inter = Inter({
@@ -37,27 +35,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR" className={inter.variable} suppressHydrationWarning>
-      <head>
-        <meta id="theme-color" name="theme-color" content="#2d6a3e" />
-        <Script id="theme-preference" strategy="beforeInteractive">
-          {`try {
-          const saved = localStorage.getItem("personal-hub-theme");
-          const preference = ["system", "light", "dark"].includes(saved) ? saved : "system";
-          const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          document.documentElement.dataset.themePreference = preference;
-          document.documentElement.dataset.theme = preference === "system" ? (dark ? "dark" : "light") : preference;
-          document.documentElement.classList.toggle("dark", document.documentElement.dataset.theme === "dark");
-          document.getElementById("theme-color").content = document.documentElement.dataset.theme === "dark" ? "#101611" : "#2d6a3e";
-        } catch {
-          const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          document.documentElement.dataset.themePreference = "system";
-          document.documentElement.dataset.theme = dark ? "dark" : "light";
-          document.documentElement.classList.toggle("dark", dark);
-          document.getElementById("theme-color").content = dark ? "#101611" : "#2d6a3e";
-        }`}
-        </Script>
-      </head>
+    <html lang="pt-BR" className={inter.variable}>
       <body className="font-sans tabular-nums antialiased min-w-0 overflow-x-clip selection:bg-[#2d5a3c] selection:text-white">
         <a
           href="#main-content"
@@ -65,16 +43,14 @@ export default function RootLayout({
         >
           Pular para o conteúdo principal
         </a>
-        <ThemeProvider>
-          <MotionProvider>
-            <Suspense fallback={null}>
-              <NavigationProgress />
-              <GlobalCommandPalette />
-            </Suspense>
-            {children}
-            <ThemeToaster />
-          </MotionProvider>
-        </ThemeProvider>
+        <MotionProvider>
+          <Suspense fallback={null}>
+            <NavigationProgress />
+            <GlobalCommandPalette />
+          </Suspense>
+          {children}
+          <Toaster position="top-center" richColors closeButton theme="light" />
+        </MotionProvider>
       </body>
     </html>
   );

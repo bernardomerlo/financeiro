@@ -569,6 +569,22 @@ export async function getBujoMonthViewData(
     arr.push(t);
     tasksByDate.set(t.date, arr);
   }
+  const dailyLogEntries = dayRows
+    .filter(
+      (row) =>
+        row.date.startsWith(yearMonth) &&
+        (Boolean(row.todayNote?.trim()) ||
+          (tasksByDate.get(row.date) ?? []).some(
+            (task) => task.source === "daily" && task.parentId === null
+          ))
+    )
+    .map((row) => ({
+      date: row.date,
+      note: row.todayNote ?? "",
+      tasks: (tasksByDate.get(row.date) ?? []).filter(
+        (task) => task.source === "daily" && task.parentId === null
+      ),
+    }));
 
   const days: BujoMonthDayRow[] = [];
   let sleepMinsSum = 0;
@@ -708,6 +724,7 @@ export async function getBujoMonthViewData(
     calendarWeeks: buildMonthCalendarGrid(yearMonth),
     days,
     annualCommitments,
+    dailyLogEntries,
     stats: {
       avgSleepMinutes:
         sleepMinsCount > 0 ? Math.round(sleepMinsSum / sleepMinsCount) : null,
@@ -863,11 +880,34 @@ export async function getBujoAnnualViewData(
       if (t.date && t.date.startsWith(ym)) return true;
       return false;
     });
+    const dailyLogEntries = dayRows
+      .filter(
+        (row) =>
+          row.date.startsWith(ym) &&
+          (Boolean(row.todayNote?.trim()) ||
+            nestedTasks.some(
+              (task) =>
+                task.date === row.date &&
+                task.source === "daily" &&
+                task.parentId === null
+            ))
+      )
+      .map((row) => ({
+        date: row.date,
+        note: row.todayNote ?? "",
+        tasks: nestedTasks.filter(
+          (task) =>
+            task.date === row.date &&
+            task.source === "daily" &&
+            task.parentId === null
+        ),
+      }));
     monthlySections.push({
       monthNumber: m,
       monthName: getMonthNamePt(m),
       yearMonth: ym,
       commitments,
+      dailyLogEntries,
     });
   }
 

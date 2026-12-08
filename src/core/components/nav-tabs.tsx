@@ -2,8 +2,8 @@
 
 import React from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { NavLink } from "@/core/components/nav-link";
-import { SPRING_SNAPPY, TabPill } from "@/core/components/motion-primitives";
+import { GlassNavLink } from "@/core/components/nav-link";
+import { SPRING_SNAPPY } from "@/core/components/motion-primitives";
 
 export interface NavTabItem {
   href: string;
@@ -50,10 +50,11 @@ export function NavTabs({
               : undefined;
 
           return (
-            <NavLink
+            <GlassNavLink
               key={item.href}
               href={item.href}
               aria-current={item.active ? "page" : undefined}
+              active={item.active}
               aria-label={item.ariaLabel}
               title={item.title}
               data-active={item.active ? "true" : undefined}
@@ -72,18 +73,8 @@ export function NavTabs({
                 ) : undefined
               }
               spinnerClassName="w-3.5 h-3.5 animate-spin text-brand shrink-0 relative z-10"
-              className={`relative isolate px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset ${
-                item.active
-                  ? "text-content"
-                  : "text-content-muted hover:text-content active:bg-surface-glass/60"
-              } ${itemClassName}`}
+              className={`relative isolate !h-8 !px-2.5 text-xs font-semibold gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset ${itemClassName}`}
             >
-              {item.active && (
-                <TabPill
-                  layoutId={layoutId}
-                  className="absolute inset-0 -z-10 rounded-md bg-surface shadow-2xs border border-border/80"
-                />
-              )}
               <span className="relative z-10">{item.label}</span>
               <AnimatePresence>
                 {badgeValue !== undefined && (
@@ -99,7 +90,7 @@ export function NavTabs({
                   </motion.span>
                 )}
               </AnimatePresence>
-            </NavLink>
+            </GlassNavLink>
           );
         })}
       </nav>
