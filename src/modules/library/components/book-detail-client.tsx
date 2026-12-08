@@ -254,7 +254,7 @@ export function BookDetailClient({
   const statusMeta = BOOK_STATUS_META[book.status];
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
+    <div className="min-h-dvh flex flex-col bg-app text-content">
       <TopNavbar />
 
       <main
@@ -265,9 +265,9 @@ export function BookDetailClient({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <NavLink
             href="/biblioteca"
-            icon={<ArrowLeft className="w-3.5 h-3.5 text-[#2d6a3e]" />}
-            spinnerClassName="w-3.5 h-3.5 animate-spin text-[#2d6a3e]"
-            className="h-8 px-3 rounded-lg bg-white border border-[#cfd8d2] hover:bg-[#eff3f0] text-xs font-bold text-[#141f17] inline-flex items-center gap-1.5"
+            icon={<ArrowLeft className="w-3.5 h-3.5 text-brand" />}
+            spinnerClassName="w-3.5 h-3.5 animate-spin text-brand"
+            className="h-8 px-3 rounded-lg bg-surface border border-border hover:bg-surface-raised text-xs font-bold text-content inline-flex items-center gap-1.5"
           >
             <span>Voltar para Biblioteca</span>
           </NavLink>
@@ -276,15 +276,15 @@ export function BookDetailClient({
             <button
               type="button"
               onClick={() => setIsEditingMeta((v) => !v)}
-              className="h-8 px-2.5 rounded-lg bg-white border border-[#cfd8d2] hover:bg-[#eff3f0] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+              className="h-8 px-2.5 rounded-lg bg-surface border border-border hover:bg-surface-raised text-xs font-semibold flex items-center gap-1 cursor-pointer"
             >
-              <Pencil className="w-3.5 h-3.5 text-[#2d6a3e]" />
+              <Pencil className="w-3.5 h-3.5 text-brand" />
               <span>Editar</span>
             </button>
             <button
               type="button"
               onClick={handleDeleteBook}
-              className="h-8 px-2.5 rounded-lg bg-white border border-[#ef9a9a] hover:bg-[#ffebee] text-xs font-semibold text-[#9e1c1c] flex items-center gap-1 cursor-pointer"
+              className="h-8 px-2.5 rounded-lg bg-surface border border-danger-border hover:bg-danger-soft text-xs font-semibold text-danger flex items-center gap-1 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -292,7 +292,7 @@ export function BookDetailClient({
         </div>
 
         {/* Book Hero Card */}
-        <FadeSection className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3">
+        <FadeSection className="bg-surface rounded-xl border border-border p-4 shadow-2xs space-y-3">
           <div className="flex flex-col sm:flex-row gap-4">
             {book.coverUrl && !coverErr ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -300,10 +300,10 @@ export function BookDetailClient({
                 src={book.coverUrl}
                 alt={book.title}
                 onError={() => setCoverErr(true)}
-                className="w-28 h-40 object-cover rounded-xl border border-[#cfd8d2] bg-[#eff3f0] shrink-0"
+                className="w-28 h-40 object-cover rounded-xl border border-border bg-surface-raised shrink-0"
               />
             ) : (
-              <div className="w-28 h-40 rounded-xl border border-[#a5d6a7] bg-[#e8f5e9] p-3 flex flex-col justify-between text-[#1b5e20] shrink-0">
+              <div className="w-28 h-40 rounded-xl border border-success-border bg-success-soft p-3 flex flex-col justify-between text-success shrink-0">
                 <BookOpen className="w-5 h-5" />
                 <div className="text-xs font-extrabold">{book.title}</div>
               </div>
@@ -312,10 +312,10 @@ export function BookDetailClient({
             <div className="flex-1 min-w-0 space-y-2.5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <h1 className="text-base sm:text-lg font-extrabold text-[#141f17] break-words">
+                  <h1 className="text-base sm:text-lg font-extrabold text-content break-words">
                     {book.title}
                   </h1>
-                  <p className="text-xs text-[#526657] font-medium">
+                  <p className="text-xs text-content-muted font-medium">
                     {book.author || "Autor não informado"}
                     {book.publishedDate ? ` • Publicado em ${book.publishedDate}` : ""}
                   </p>
@@ -332,7 +332,7 @@ export function BookDetailClient({
                     onChange={(e) =>
                       handleChangeStatus(e.target.value as BookStatus)
                     }
-                    className="h-7 px-2 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] text-xs font-semibold"
+                    className="h-7 px-2 rounded-lg border border-border bg-surface-soft text-xs font-semibold"
                   >
                     <option value="reading">Lendo</option>
                     <option value="to_read">Quero Ler</option>
@@ -347,7 +347,7 @@ export function BookDetailClient({
                 {book.tags.map((t) => (
                   <span
                     key={t}
-                    className="px-2 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] text-[11px] font-semibold"
+                    className="px-2 py-0.5 rounded bg-surface-raised border border-border text-[11px] font-semibold"
                   >
                     {t}
                   </span>
@@ -368,7 +368,7 @@ export function BookDetailClient({
                       <Star
                         className={`w-4 h-4 transition-colors ${
                           (book.rating ?? 0) >= star
-                            ? "fill-[#d97706] text-[#d97706]"
+                            ? "fill-[#d97706] text-warning"
                             : "text-[#cfd8d2]"
                         }`}
                       />
@@ -384,14 +384,14 @@ export function BookDetailClient({
                     Progresso: {book.currentPage}
                     {book.totalPages ? ` / ${book.totalPages} páginas` : " páginas"}
                   </span>
-                  <span className="text-[#2d6a3e]">{book.progressPct}%</span>
+                  <span className="text-brand">{book.progressPct}%</span>
                 </div>
                 <AnimatedProgressBar
                   percent={book.progressPct}
-                  trackClassName="h-2 rounded-full bg-[#eff3f0] overflow-hidden"
-                  barClassName="h-full w-full rounded-full bg-[#2d6a3e]"
+                  trackClassName="h-2 rounded-full bg-surface-raised overflow-hidden"
+                  barClassName="h-full w-full rounded-full bg-brand-bg"
                 />
-                <div className="flex flex-wrap gap-3 text-[11px] text-[#526657] pt-0.5">
+                <div className="flex flex-wrap gap-3 text-[11px] text-content-muted pt-0.5">
                   {book.startedAt && (
                     <span>Início: {formatShortDate(book.startedAt)}</span>
                   )}
@@ -415,46 +415,46 @@ export function BookDetailClient({
                 onSubmit={handleSaveMeta}
                 className="overflow-hidden"
               >
-                <div className="pt-3 border-t border-[#e4ebe6] grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
+                <div className="pt-3 border-t border-border-soft grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
                   <input
                     type="text"
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
                     placeholder="Título"
-                    className="sm:col-span-4 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
+                    className="sm:col-span-4 h-8 px-2.5 rounded-lg border border-border"
                   />
                   <input
                     type="text"
                     value={editAuthor}
                     onChange={(e) => setEditAuthor(e.target.value)}
                     placeholder="Autor"
-                    className="sm:col-span-3 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
+                    className="sm:col-span-3 h-8 px-2.5 rounded-lg border border-border"
                   />
                   <input
                     type="number"
                     value={editPages}
                     onChange={(e) => setEditPages(e.target.value)}
                     placeholder="Páginas"
-                    className="sm:col-span-2 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
+                    className="sm:col-span-2 h-8 px-2.5 rounded-lg border border-border"
                   />
                   <input
                     type="text"
                     value={editTags}
                     onChange={(e) => setEditTags(e.target.value)}
                     placeholder="Tags (vírgula)"
-                    className="sm:col-span-3 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
+                    className="sm:col-span-3 h-8 px-2.5 rounded-lg border border-border"
                   />
                   <input
                     type="url"
                     value={editCoverUrl}
                     onChange={(e) => setEditCoverUrl(e.target.value)}
                     placeholder="URL da Capa"
-                    className="sm:col-span-9 h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
+                    className="sm:col-span-9 h-8 px-2.5 rounded-lg border border-border"
                   />
                   <button
                     type="submit"
                     disabled={isSavingMeta}
-                    className="sm:col-span-3 h-8 px-3 rounded-lg bg-[#2d6a3e] text-white font-bold flex items-center justify-center gap-1 cursor-pointer"
+                    className="sm:col-span-3 h-8 px-3 rounded-lg bg-brand-bg text-white font-bold flex items-center justify-center gap-1 cursor-pointer"
                   >
                     {isSavingMeta && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     <span>Salvar Alterações</span>
@@ -469,32 +469,32 @@ export function BookDetailClient({
         <FadeSection delay={0.05} className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
           <div className="lg:col-span-5 space-y-3">
             {/* Register Reading Session */}
-            <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5">
-              <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
-                <Plus className="w-3.5 h-3.5 text-[#2d6a3e]" />
+            <div className="bg-surface rounded-xl border border-border p-3.5 shadow-2xs space-y-2.5">
+              <h2 className="text-xs font-extrabold text-content uppercase tracking-wider flex items-center gap-1.5">
+                <Plus className="w-3.5 h-3.5 text-brand" />
                 <span>Nova Sessão de Leitura</span>
               </h2>
 
               <form onSubmit={handleAddLog} className="space-y-2 text-xs">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div className="min-w-0">
-                    <label className="font-semibold text-[#526657]">Data</label>
+                    <label className="font-semibold text-content-muted">Data</label>
                     <input
                       type="date"
                       required
                       value={logDate}
                       onChange={(e) => setLogDate(e.target.value)}
-                      className="mt-0.5 w-full min-w-0 h-8 px-2 rounded-lg border border-[#c5d1c8]"
+                      className="mt-0.5 w-full min-w-0 h-8 px-2 rounded-lg border border-border"
                     />
                   </div>
                   <div className="min-w-0">
-                    <label className="font-semibold text-[#526657]">Tipo</label>
+                    <label className="font-semibold text-content-muted">Tipo</label>
                     <select
                       value={logType}
                       onChange={(e) =>
                         setLogType(e.target.value as ReadingEventType)
                       }
-                      className="mt-0.5 w-full min-w-0 h-8 px-2 rounded-lg border border-[#c5d1c8] bg-white"
+                      className="mt-0.5 w-full min-w-0 h-8 px-2 rounded-lg border border-border bg-surface"
                     >
                       <option value="progress">Progresso</option>
                       <option value="started">Iniciei</option>
@@ -506,7 +506,7 @@ export function BookDetailClient({
                 </div>
 
                 <div>
-                  <label className="font-semibold text-[#526657]">
+                  <label className="font-semibold text-content-muted">
                     Página alcançada
                   </label>
                   <input
@@ -516,12 +516,12 @@ export function BookDetailClient({
                     value={logPage}
                     onChange={(e) => setLogPage(e.target.value)}
                     placeholder="Ex.: 95"
-                    className="mt-0.5 w-full h-8 px-2.5 rounded-lg border border-[#c5d1c8]"
+                    className="mt-0.5 w-full h-8 px-2.5 rounded-lg border border-border"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-[#526657]">
+                  <label className="font-semibold text-content-muted">
                     Resumo / Notas do dia
                   </label>
                   <textarea
@@ -529,14 +529,14 @@ export function BookDetailClient({
                     value={logNotes}
                     onChange={(e) => setLogNotes(e.target.value)}
                     placeholder="Principais pontos lidos hoje..."
-                    className="mt-0.5 w-full p-2.5 rounded-lg border border-[#c5d1c8] font-mono text-xs"
+                    className="mt-0.5 w-full p-2.5 rounded-lg border border-border font-mono text-xs"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={isSavingLog}
-                  className="w-full h-8 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="w-full h-8 rounded-lg bg-brand-bg hover:bg-brand-strong-bg text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {isSavingLog ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -549,16 +549,16 @@ export function BookDetailClient({
             </div>
 
             {/* General Book Notes */}
-            <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2">
+            <div className="bg-surface rounded-xl border border-border p-3.5 shadow-2xs space-y-2">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                <h2 className="text-xs font-extrabold text-content uppercase tracking-wider">
                   Resenha / Notas Gerais
                 </h2>
                 <button
                   type="button"
                   onClick={handleSaveNotes}
                   disabled={isSavingNotes}
-                  className="h-7 px-2.5 rounded-lg bg-[#2d6a3e] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                  className="h-7 px-2.5 rounded-lg bg-brand-bg text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                 >
                   {isSavingNotes ? (
                     <Loader2 className="w-3 h-3 animate-spin" />
@@ -573,20 +573,20 @@ export function BookDetailClient({
                 value={notesDraft}
                 onChange={(e) => setNotesDraft(e.target.value)}
                 placeholder="Reflexões gerais sobre o livro..."
-                className="w-full p-2.5 rounded-lg border border-[#c5d1c8] font-mono text-xs"
+                className="w-full p-2.5 rounded-lg border border-border font-mono text-xs"
               />
             </div>
           </div>
 
           {/* Reading Journey & Resumos Timeline */}
-          <div className="lg:col-span-7 bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3">
-            <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#2d6a3e]" />
+          <div className="lg:col-span-7 bg-surface rounded-xl border border-border p-3.5 shadow-2xs space-y-3">
+            <h2 className="text-xs font-extrabold text-content uppercase tracking-wider flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-brand" />
               <span>Jornada de Leitura & Resumos ({logs.length})</span>
             </h2>
 
             {logs.length === 0 ? (
-              <p className="text-xs italic text-[#526657] py-4">
+              <p className="text-xs italic text-content-muted py-4">
                 Nenhuma sessão registrada para este livro ainda.
               </p>
             ) : (
@@ -602,14 +602,14 @@ export function BookDetailClient({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.96 }}
                         transition={{ duration: 0.2, ease: EASE_FLUID }}
-                        className="rounded-xl border border-[#e4ebe6] bg-[#f8faf8] p-3 space-y-2"
+                        className="rounded-xl border border-border-soft bg-surface-soft p-3 space-y-2"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2 min-w-0">
                             <NavLink
                               href={`/bujo/${log.date}`}
-                              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e]"
-                              className="px-2 py-0.5 rounded bg-white border border-[#cfd8d2] text-xs font-bold text-[#2d6a3e] hover:underline shrink-0"
+                              spinnerClassName="w-3 h-3 animate-spin text-brand"
+                              className="px-2 py-0.5 rounded bg-surface border border-border text-xs font-bold text-brand hover:underline shrink-0"
                             >
                               <span>{formatShortDate(log.date)}</span>
                             </NavLink>
@@ -619,12 +619,12 @@ export function BookDetailClient({
                               {evMeta.label}
                             </span>
                             {log.pageNumber != null && (
-                              <span className="text-xs font-bold text-[#141f17] tabular-nums shrink-0">
+                              <span className="text-xs font-bold text-content tabular-nums shrink-0">
                                 Pág. {log.pageNumber}
                               </span>
                             )}
                             {log.pagesReadDelta > 0 && (
-                              <span className="px-1.5 py-0.5 rounded bg-[#e8f5e9] text-[#1b5e20] text-[10px] font-bold tabular-nums shrink-0">
+                              <span className="px-1.5 py-0.5 rounded bg-success-soft text-success text-[10px] font-bold tabular-nums shrink-0">
                                 +{log.pagesReadDelta} pág.
                               </span>
                             )}
@@ -634,7 +634,7 @@ export function BookDetailClient({
                             type="button"
                             whileTap={{ scale: 0.88 }}
                             onClick={() => handleDeleteLog(log.id)}
-                            className="p-1 text-[#526657] hover:text-[#9e1c1c] shrink-0 cursor-pointer"
+                            className="p-1 text-content-muted hover:text-danger shrink-0 cursor-pointer"
                             title="Excluir registro"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -642,7 +642,7 @@ export function BookDetailClient({
                         </div>
 
                         {log.notes && (
-                          <div className="p-2.5 rounded-lg bg-white border border-[#e4ebe6] min-w-0 overflow-hidden">
+                          <div className="p-2.5 rounded-lg bg-surface border border-border-soft min-w-0 overflow-hidden">
                             <MarkdownWithLinks content={log.notes} />
                           </div>
                         )}

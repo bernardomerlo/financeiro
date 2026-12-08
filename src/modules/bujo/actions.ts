@@ -5,15 +5,25 @@ import { client, ensureSchema } from "@/db";
 import { extractWikilinks } from "./bujo-utils";
 import type { BujoTaskSource, BujoTaskStatus } from "./types";
 
-function revalidateBujoRoutes(date?: string | null) {
+function revalidateBujoRoutes(
+  date?: string | null,
+  extra?: { year?: number | null; month?: number | null }
+) {
   revalidatePath("/");
   revalidatePath("/bujo");
+  revalidatePath("/bujo/semana");
   revalidatePath("/bujo/mes");
   revalidatePath("/bujo/anual");
   if (date) {
     revalidatePath(`/bujo/${date}`);
     revalidatePath(`/bujo/mes/${date.slice(0, 7)}`);
     revalidatePath(`/bujo/anual/${date.slice(0, 4)}`);
+  } else if (extra?.year) {
+    revalidatePath(`/bujo/anual/${extra.year}`);
+    if (extra.month) {
+      const ym = `${extra.year}-${String(extra.month).padStart(2, "0")}`;
+      revalidatePath(`/bujo/mes/${ym}`);
+    }
   }
 }
 
@@ -207,8 +217,120 @@ export async function createBujoTaskAction(input: {
   }
 
   await client.batch(statements, "write");
-  revalidateBujoRoutes(dateStr);
+  revalidateBujoRoutes(dateStr, { year: resolvedYear, month: resolvedMonth });
   return { ok: true, id };
+}
+
+export async function createBujoTasksBatchAction(
+  inputs: Array<{
+    id?: string;
+    date?: string | null;
+    year?: number;
+    month?: number | null;
+    parentId?: string | null;
+    title: string;
+    url?: string | null;
+    source?: BujoTaskSource;
+    sortOrder?: number;
+  }>
+) {
+  await ensureSchema();
+  if (!Array.isArray(inputs) || inputs.length === 0) {
+    return { ok: true, ids: [] as string[] };
+  }
+
+  const now = new Date().toISOString();
+  const statements: Array<{
+    sql: string;
+    args: Array<string | number | null>;
+  }> = [];
+  const createdIds: string[] = [];
+  const affectedDates = new Set<string>();
+  const affectedYearMonths = new Set<string>();
+  const affectedYears = new Set<number>();
+
+  for (let i = 0; i < inputs.length; i++) {
+    const input = inputs[i];
+    const cleanTitle = input.title.trim();
+    if (!cleanTitle) continue;
+
+    const dateStr = input.date && input.date.trim() ? input.date.trim() : null;
+    const resolvedYear =
+      input.year ??
+      (dateStr ? Number(dateStr.slice(0, 4)) : new Date().getFullYear());
+    const resolvedMonth =
+      input.month ?? (dateStr ? Number(dateStr.slice(5, 7)) : null);
+
+    const id =
+      input.id && input.id.startsWith("btask_")
+        ? input.id
+        : `btask_${crypto.randomUUID()}`;
+    const sortOrder = input.sortOrder ?? Date.now() + i;
+    const taskSource: BujoTaskSource = input.source ?? "daily";
+
+    createdIds.push(id);
+    if (dateStr) affectedDates.add(dateStr);
+    if (resolvedYear) affectedYears.add(resolvedYear);
+    if (resolvedYear && resolvedMonth) {
+      affectedYearMonths.add(
+        `${resolvedYear}-${String(resolvedMonth).padStart(2, "0")}`
+      );
+    }
+
+    statements.push({
+      sql: `INSERT INTO bujo_tasks (
+              id, date, year, month, parent_id, title, url, status, source,
+              sort_order, completed_at, original_date, migration_count,
+              created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'todo', ?, ?, NULL, ?, 0, ?, ?)`,
+      args: [
+        id,
+        dateStr,
+        resolvedYear,
+        resolvedMonth,
+        input.parentId ?? null,
+        cleanTitle,
+        input.url?.trim() || null,
+        taskSource,
+        sortOrder,
+        dateStr,
+        now,
+        now,
+      ],
+    });
+
+    const links = extractWikilinks(cleanTitle);
+    for (const link of links) {
+      statements.push({
+        sql: `INSERT INTO bujo_entity_links (
+                id, source_type, source_id, target_raw, target_slug, created_at
+              ) VALUES (?, 'bujo_task', ?, ?, ?, ?)`,
+        args: [
+          `lnk_${crypto.randomUUID()}`,
+          id,
+          link.targetRaw,
+          link.targetSlug,
+          now,
+        ],
+      });
+    }
+  }
+
+  if (statements.length === 0) {
+    return { ok: true, ids: [] as string[] };
+  }
+
+  // Execute in chunks of 100 SQL statements to avoid oversized payloads
+  for (let i = 0; i < statements.length; i += 100) {
+    await client.batch(statements.slice(i, i + 100), "write");
+  }
+
+  revalidateBujoRoutes(null);
+  for (const d of affectedDates) revalidatePath(`/bujo/${d}`);
+  for (const ym of affectedYearMonths) revalidatePath(`/bujo/mes/${ym}`);
+  for (const y of affectedYears) revalidatePath(`/bujo/anual/${y}`);
+
+  return { ok: true, ids: createdIds };
 }
 
 export async function toggleBujoTaskStatusAction(input: {
@@ -223,7 +345,7 @@ export async function toggleBujoTaskStatusAction(input: {
     sql: `UPDATE bujo_tasks
           SET status = ?, completed_at = ?, updated_at = ?
           WHERE id = ?
-          RETURNING date`,
+          RETURNING date, year, month`,
     args: [input.status, completedAt, now, input.id],
   });
 
@@ -232,7 +354,9 @@ export async function toggleBujoTaskStatusAction(input: {
   }
 
   const rowDate = res.rows[0]?.date ? String(res.rows[0].date) : null;
-  revalidateBujoRoutes(rowDate);
+  const rowYear = res.rows[0]?.year != null ? Number(res.rows[0].year) : null;
+  const rowMonth = res.rows[0]?.month != null ? Number(res.rows[0].month) : null;
+  revalidateBujoRoutes(rowDate, { year: rowYear, month: rowMonth });
   return { ok: true };
 }
 
@@ -390,17 +514,18 @@ export async function deleteBujoTaskAction(id: string) {
         args: [id],
       },
       {
-        sql: `DELETE FROM bujo_tasks WHERE id = ? RETURNING date`,
+        sql: `DELETE FROM bujo_tasks WHERE id = ? RETURNING date, year, month`,
         args: [id],
       },
     ],
     "write"
   );
 
-  const deletedDate = results[2]?.rows?.[0]?.date
-    ? String(results[2].rows[0].date)
-    : null;
-  revalidateBujoRoutes(deletedDate);
+  const deletedRow = results[2]?.rows?.[0];
+  const deletedDate = deletedRow?.date ? String(deletedRow.date) : null;
+  const deletedYear = deletedRow?.year != null ? Number(deletedRow.year) : null;
+  const deletedMonth = deletedRow?.month != null ? Number(deletedRow.month) : null;
+  revalidateBujoRoutes(deletedDate, { year: deletedYear, month: deletedMonth });
   return { ok: true };
 }
 

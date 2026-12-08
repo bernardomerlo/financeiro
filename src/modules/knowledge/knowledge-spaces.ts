@@ -28,7 +28,7 @@ export const KNOWLEDGE_SPACES: KnowledgeSpaceDef[] = [
     storageCategory: "Empresas",
     defaultNoteType: "system",
     accentClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
-    pillClass: "bg-[#e8f5e9] text-[#1b5e20] border-[#a5d6a7]",
+    pillClass: "bg-success-soft text-success border-success-border",
   },
   {
     id: "projects",
@@ -38,7 +38,7 @@ export const KNOWLEDGE_SPACES: KnowledgeSpaceDef[] = [
     storageCategory: "Projetos",
     defaultNoteType: "project",
     accentClass: "bg-orange-50 text-orange-800 border-orange-200",
-    pillClass: "bg-[#ffedd5] text-[#9a3412] border-[#fed7aa]",
+    pillClass: "bg-warning-soft text-warning border-warning-border",
   },
   {
     id: "tech",
@@ -48,7 +48,7 @@ export const KNOWLEDGE_SPACES: KnowledgeSpaceDef[] = [
     storageCategory: "Tecnologias",
     defaultNoteType: "tech",
     accentClass: "bg-indigo-50 text-indigo-800 border-indigo-200",
-    pillClass: "bg-[#eef2ff] text-[#3730a3] border-[#c7d2fe]",
+    pillClass: "bg-indigo-soft text-indigo border-indigo-border",
   },
   {
     id: "study",
@@ -58,7 +58,7 @@ export const KNOWLEDGE_SPACES: KnowledgeSpaceDef[] = [
     storageCategory: "Faculdade",
     defaultNoteType: "course",
     accentClass: "bg-sky-50 text-sky-800 border-sky-200",
-    pillClass: "bg-[#e0f2fe] text-[#0369a1] border-[#bae6fd]",
+    pillClass: "bg-info-soft text-info border-info-border",
   },
   {
     id: "people",
@@ -68,7 +68,7 @@ export const KNOWLEDGE_SPACES: KnowledgeSpaceDef[] = [
     storageCategory: "Contatos",
     defaultNoteType: "contact",
     accentClass: "bg-purple-50 text-purple-800 border-purple-200",
-    pillClass: "bg-[#f3e8ff] text-[#6b21a8] border-[#d8b4fe]",
+    pillClass: "bg-purple-soft text-purple border-purple-border",
   },
   {
     id: "personal",
@@ -78,7 +78,7 @@ export const KNOWLEDGE_SPACES: KnowledgeSpaceDef[] = [
     storageCategory: "Pessoal",
     defaultNoteType: "general",
     accentClass: "bg-slate-100 text-slate-700 border-slate-300",
-    pillClass: "bg-[#eff3f0] text-[#37473b] border-[#d5ded8]",
+    pillClass: "bg-surface-raised text-content-muted border-border",
   },
 ];
 
@@ -97,31 +97,31 @@ export const CLEAN_NOTE_TYPE_META: Record<
 > = {
   general: {
     label: "Nota",
-    badgeClass: "bg-[#eff3f0] text-[#37473b] border-[#d5ded8]",
+    badgeClass: "bg-surface-raised text-content-muted border-border",
   },
   contact: {
     label: "Pessoa",
-    badgeClass: "bg-[#f3e8ff] text-[#6b21a8] border-[#d8b4fe]",
+    badgeClass: "bg-purple-soft text-purple border-purple-border",
   },
   system: {
     label: "Sistema",
-    badgeClass: "bg-[#e8f5e9] text-[#1b5e20] border-[#a5d6a7]",
+    badgeClass: "bg-success-soft text-success border-success-border",
   },
   ticket: {
     label: "Chamado",
-    badgeClass: "bg-[#fff3cd] text-[#7c5800] border-[#ffe69c]",
+    badgeClass: "bg-warning-soft text-warning border-warning-border",
   },
   course: {
     label: "Disciplina",
-    badgeClass: "bg-[#e0f2fe] text-[#0369a1] border-[#bae6fd]",
+    badgeClass: "bg-info-soft text-info border-info-border",
   },
   tech: {
     label: "Guia Técnico",
-    badgeClass: "bg-[#eef2ff] text-[#3730a3] border-[#c7d2fe]",
+    badgeClass: "bg-indigo-soft text-indigo border-indigo-border",
   },
   project: {
     label: "Projeto",
-    badgeClass: "bg-[#ffedd5] text-[#9a3412] border-[#fed7aa]",
+    badgeClass: "bg-warning-soft text-warning border-warning-border",
   },
   kanban: {
     label: "Quadro",

@@ -465,7 +465,7 @@ export function NotificationsValidator({
   return (
     <div className="space-y-2.5">
       {/* Minimalist Top Bar */}
-      <div className="bg-white rounded-xl border border-[#cfd8d2] p-2.5 shadow-2xs space-y-2">
+      <div className="bg-surface rounded-xl border border-border p-2.5 shadow-2xs space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           {/* Status Filter Pills */}
           <SegmentedTabs<"pending" | "processed" | "ignored">
@@ -504,8 +504,8 @@ export function NotificationsValidator({
               onClick={() => setShowTagsManager((prev) => !prev)}
               className={`h-8 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1 cursor-pointer ${
                 showTagsManager
-                  ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
-                  : "border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17]"
+                  ? "bg-brand-bg border-brand text-white"
+                  : "border-border bg-surface-soft hover:bg-surface-raised text-content"
               }`}
               title="Cadastrar e gerenciar tags"
             >
@@ -518,8 +518,8 @@ export function NotificationsValidator({
               onClick={() => setShowMacroDroidHelper((prev) => !prev)}
               className={`h-8 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1 cursor-pointer ${
                 showMacroDroidHelper
-                  ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
-                  : "border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17]"
+                  ? "bg-brand-bg border-brand text-white"
+                  : "border-border bg-surface-soft hover:bg-surface-raised text-content"
               }`}
               title="Ver JSON corrigido do MacroDroid"
             >
@@ -531,11 +531,11 @@ export function NotificationsValidator({
               type="button"
               onClick={() => loadNotifications(true)}
               disabled={isLoading}
-              className="h-8 px-2.5 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-xs font-semibold text-[#141f17] flex items-center gap-1 cursor-pointer shrink-0"
+              className="h-8 px-2.5 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised text-xs font-semibold text-content flex items-center gap-1 cursor-pointer shrink-0"
               title="Atualizar lista"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 text-[#2d6a3e] ${
+                className={`w-3.5 h-3.5 text-brand ${
                   isLoading ? "animate-spin" : ""
                 }`}
               />
@@ -555,16 +555,16 @@ export function NotificationsValidator({
               transition={{ duration: 0.2, ease: EASE_FLUID }}
               className="overflow-hidden"
             >
-              <div className="pt-2.5 border-t border-[#e4ebe6] space-y-2">
+              <div className="pt-2.5 border-t border-border-soft space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#141f17] flex items-center gap-1.5">
-                    <Tag className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                  <span className="text-xs font-bold text-content flex items-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5 text-brand" />
                     <span>Cadastrar e Gerenciar Tags</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowTagsManager(false)}
-                    className="text-[11px] font-semibold text-[#526657] hover:text-[#141f17] cursor-pointer"
+                    className="text-[11px] font-semibold text-content-muted hover:text-content cursor-pointer"
                   >
                     Fechar
                   </button>
@@ -582,12 +582,12 @@ export function NotificationsValidator({
                     value={newTagInput}
                     onChange={(e) => setNewTagInput(e.target.value)}
                     placeholder="Nova tag (ex.: iFood, Mercado, Pet, Farmácia...)"
-                    className="flex-1 min-w-0 w-full h-8 px-2.5 rounded-lg border border-[#c5d1c8] bg-white text-xs text-[#141f17]"
+                    className="flex-1 min-w-0 w-full h-8 px-2.5 rounded-lg border border-border bg-surface text-xs text-content"
                   />
                   <button
                     type="submit"
                     disabled={isSavingTag || !newTagInput.trim()}
-                    className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                    className="h-8 px-3 rounded-lg bg-brand-bg hover:bg-brand-strong-bg disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
                   >
                     {isSavingTag ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -602,14 +602,14 @@ export function NotificationsValidator({
                   {availableTags.map((tag) => (
                     <span
                       key={tag}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#eff3f0] border border-[#d5ded8] text-[11px] font-semibold text-[#141f17]"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-raised border border-border text-[11px] font-semibold text-content"
                     >
                       <span>{tag}</span>
                       <button
                         type="button"
                         disabled={isSavingTag}
                         onClick={() => handleDeleteTag(tag)}
-                        className="text-[#526657] hover:text-[#9e1c1c] cursor-pointer ml-0.5"
+                        className="text-content-muted hover:text-danger cursor-pointer ml-0.5"
                         title={`Remover tag ${tag}`}
                       >
                         <X className="w-3 h-3" />
@@ -633,13 +633,13 @@ export function NotificationsValidator({
               transition={{ duration: 0.2, ease: EASE_FLUID }}
               className="overflow-hidden"
             >
-              <div className="pt-2.5 border-t border-[#e4ebe6] space-y-2">
+              <div className="pt-2.5 border-t border-border-soft space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#141f17] flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-content flex items-center gap-1.5">
                     {hasUnexpandedMacroDroidPayload ? (
-                      <AlertTriangle className="w-3.5 h-3.5 text-[#d97706]" />
+                      <AlertTriangle className="w-3.5 h-3.5 text-warning" />
                     ) : (
-                      <Smartphone className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                      <Smartphone className="w-3.5 h-3.5 text-brand" />
                     )}
                     <span>Payload JSON Recomendado para MacroDroid</span>
                   </span>
@@ -650,7 +650,7 @@ export function NotificationsValidator({
                         void navigator.clipboard.writeText(MACRODROID_FIXED_JSON);
                         toast.success("JSON do MacroDroid copiado.");
                       }}
-                      className="h-7 px-2 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                      className="h-7 px-2 rounded-lg bg-brand-bg hover:bg-brand-strong-bg text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
                       <span>Copiar JSON</span>
@@ -658,18 +658,18 @@ export function NotificationsValidator({
                     <button
                       type="button"
                       onClick={() => setShowMacroDroidHelper(false)}
-                      className="text-[11px] font-semibold text-[#526657] hover:text-[#141f17] cursor-pointer"
+                      className="text-[11px] font-semibold text-content-muted hover:text-content cursor-pointer"
                     >
                       Fechar
                     </button>
                   </div>
                 </div>
                 {hasUnexpandedMacroDroidPayload && (
-                  <p className="text-[11px] text-[#7c5800] bg-[#fff3cd] border border-[#ffe69c] rounded-lg px-2.5 py-1.5 font-medium">
+                  <p className="text-[11px] text-warning bg-warning-soft border border-warning-border rounded-lg px-2.5 py-1.5 font-medium">
                     Detectamos notificações com <code className="font-mono">{"{not_text}"}</code> não expandido. Use <code className="font-mono">{"{notification}"}</code> conforme abaixo.
                   </p>
                 )}
-                <pre className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#d5ded8] text-[11px] font-mono text-[#141f17] overflow-x-auto">
+                <pre className="p-2.5 rounded-lg bg-surface-soft border border-border text-[11px] font-mono text-content overflow-x-auto">
                   {MACRODROID_FIXED_JSON}
                 </pre>
               </div>
@@ -679,9 +679,9 @@ export function NotificationsValidator({
 
         {/* Approve All + Default Destination Row (only when there are pending notifications) */}
         {statusTab === "pending" && pendingNotifications.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#e4ebe6]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-soft">
             <div className="flex items-center gap-1 text-[11px]">
-              <span className="font-semibold text-[#526657]">Destino:</span>
+              <span className="font-semibold text-content-muted">Destino:</span>
               {(
                 [
                   { id: "daily_add", label: "Diário" },
@@ -694,8 +694,8 @@ export function NotificationsValidator({
                   onClick={() => handleChangeGlobalDefaultTarget(opt.id)}
                   className={`px-2 py-0.5 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
                     defaultOutgoingTarget === opt.id
-                      ? "bg-[#2d6a3e] text-white"
-                      : "bg-[#eff3f0] text-[#4e6153]"
+                      ? "bg-brand-bg text-white"
+                      : "bg-surface-raised text-content-muted"
                   }`}
                 >
                   {opt.label}
@@ -707,7 +707,7 @@ export function NotificationsValidator({
               type="button"
               onClick={handleApproveAll}
               disabled={isApprovingAll}
-              className="h-9 px-3.5 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer"
+              className="h-9 px-3.5 rounded-lg bg-brand-bg hover:bg-brand-strong-bg text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs cursor-pointer"
             >
               {isApprovingAll ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -727,7 +727,7 @@ export function NotificationsValidator({
 
       {/* Subtle Mobile-Only Swipe Hint */}
       {statusTab === "pending" && pendingNotifications.length > 0 && (
-        <div className="flex lg:hidden items-center justify-between px-2 text-[11px] font-medium text-[#526657]">
+        <div className="flex lg:hidden items-center justify-between px-2 text-[11px] font-medium text-content-muted">
           <span>← Arraste p/ recusar</span>
           <span>Arraste p/ aprovar →</span>
         </div>
@@ -735,14 +735,14 @@ export function NotificationsValidator({
 
       {/* Notifications List */}
       {isLoading ? (
-        <div className="bg-white rounded-xl border border-[#cfd8d2] p-6 flex items-center justify-center gap-2 text-xs text-[#526657]">
-          <Loader2 className="w-4 h-4 animate-spin text-[#2d6a3e]" />
+        <div className="bg-surface rounded-xl border border-border p-6 flex items-center justify-center gap-2 text-xs text-content-muted">
+          <Loader2 className="w-4 h-4 animate-spin text-brand" />
           <span>Carregando...</span>
         </div>
       ) : displayedList.length === 0 ? (
-        <div className="bg-white rounded-xl border border-[#cfd8d2] p-6 text-center space-y-1.5">
-          <Smartphone className="w-5 h-5 text-[#526657] mx-auto" />
-          <div className="text-xs font-bold text-[#141f17]">
+        <div className="bg-surface rounded-xl border border-border p-6 text-center space-y-1.5">
+          <Smartphone className="w-5 h-5 text-content-muted mx-auto" />
+          <div className="text-xs font-bold text-content">
             {statusTab === "pending"
               ? "Nenhuma notificação pendente"
               : statusTab === "processed"
@@ -897,7 +897,7 @@ function SwipeableNotificationCard({
         <div className="absolute inset-0 rounded-xl flex items-center justify-between px-4 pointer-events-none">
           <motion.div
             style={{ opacity: approveOpacity }}
-            className="flex items-center gap-1.5 text-white font-bold text-xs bg-[#1b5e20] px-3 py-1.5 rounded-lg"
+            className="flex items-center gap-1.5 text-white font-bold text-xs bg-brand-strong-bg px-3 py-1.5 rounded-lg"
           >
             <Check className="w-4 h-4" />
             <span>APROVAR</span>
@@ -920,32 +920,32 @@ function SwipeableNotificationCard({
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={0.55}
         onDragEnd={handleDragEnd}
-        className={`relative bg-white rounded-xl border p-3 shadow-2xs ${
+        className={`relative bg-surface rounded-xl border p-3 shadow-2xs ${
           notification.status === "processed"
-            ? "border-[#a5d6a7]"
+            ? "border-success-border"
             : notification.status === "ignored"
               ? "border-[#e0e0e0] opacity-75"
-              : "border-[#cfd8d2] touch-pan-y"
+              : "border-border touch-pan-y"
         }`}
       >
         {/* Row 1: App Badge + 1-Tap Quick Switch (+Diário | Saída) + Editable Amount */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="px-2 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] text-[10px] font-bold text-[#141f17] uppercase max-w-[130px] truncate shrink-0">
+          <span className="px-2 py-0.5 rounded bg-surface-raised border border-border text-[10px] font-bold text-content uppercase max-w-[130px] truncate shrink-0">
             {notification.appName || notification.appPackage || "App"}
           </span>
 
           {isPending && (
             <div
               onPointerDown={(e) => e.stopPropagation()}
-              className="order-3 w-full grid grid-cols-3 sm:order-none sm:w-auto sm:flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8]"
+              className="order-3 w-full grid grid-cols-3 sm:order-none sm:w-auto sm:flex items-center bg-surface-raised p-0.5 rounded-lg border border-border"
             >
               <button
                 type="button"
                 onClick={() => onUpdateDraft({ targetMode: "daily_add" })}
                 className={`px-2 py-0.5 rounded text-[11px] font-bold text-center cursor-pointer ${
                   draft.targetMode === "daily_add"
-                    ? "bg-[#2d6a3e] text-white"
-                    : "text-[#4e6153]"
+                    ? "bg-brand-bg text-white"
+                    : "text-content-muted"
                 }`}
               >
                 + Diário
@@ -955,8 +955,8 @@ function SwipeableNotificationCard({
                 onClick={() => onUpdateDraft({ targetMode: "expense_fixed" })}
                 className={`px-2 py-0.5 rounded text-[11px] font-bold text-center cursor-pointer ${
                   draft.targetMode === "expense_fixed"
-                    ? "bg-[#2d6a3e] text-white"
-                    : "text-[#4e6153]"
+                    ? "bg-brand-bg text-white"
+                    : "text-content-muted"
                 }`}
               >
                 Saída
@@ -966,8 +966,8 @@ function SwipeableNotificationCard({
                 onClick={() => onUpdateDraft({ targetMode: "income" })}
                 className={`px-2 py-0.5 rounded text-[11px] font-bold text-center cursor-pointer ${
                   draft.targetMode === "income"
-                    ? "bg-[#2d6a3e] text-white"
-                    : "text-[#4e6153]"
+                    ? "bg-brand-bg text-white"
+                    : "text-content-muted"
                 }`}
               >
                 Entrada
@@ -982,8 +982,8 @@ function SwipeableNotificationCard({
             <span
               className={`text-sm font-bold tabular-nums ${
                 draft.targetMode === "income"
-                  ? "text-[#1b5e20]"
-                  : "text-[#9e1c1c]"
+                  ? "text-success"
+                  : "text-danger"
               }`}
             >
               {formatBRL(parsedAmount)}
@@ -994,8 +994,8 @@ function SwipeableNotificationCard({
                 onClick={onToggleEdit}
                 className={`w-7 h-7 rounded-lg border flex items-center justify-center cursor-pointer ${
                   isEditing
-                    ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
-                    : "bg-[#f8faf8] border-[#d5ded8] text-[#4e6153] hover:bg-[#eff3f0]"
+                    ? "bg-brand-bg border-brand text-white"
+                    : "bg-surface-soft border-border text-content-muted hover:bg-surface-raised"
                 }`}
                 title="Editar valor ou data"
               >
@@ -1006,9 +1006,9 @@ function SwipeableNotificationCard({
         </div>
 
         {/* Row 2: Compact Notification Text + Impact Preview + Quick Tag Selector */}
-        <div className="mt-1.5 text-xs text-[#37473b] line-clamp-2">
+        <div className="mt-1.5 text-xs text-content-muted line-clamp-2">
           {notification.title ? (
-            <strong className="text-[#141f17]">{notification.title}: </strong>
+            <strong className="text-content">{notification.title}: </strong>
           ) : null}
           {cleanMacroDroidPlaceholders(notification.message) ||
             "(Texto da notificação não enviado pelo MacroDroid — use {notification})"}
@@ -1018,7 +1018,7 @@ function SwipeableNotificationCard({
             onPointerDown={(e) => e.stopPropagation()}
             className="mt-1.5 flex flex-wrap items-center justify-between gap-2"
           >
-            <div className="text-[11px] font-semibold text-[#526657]">
+            <div className="text-[11px] font-semibold text-content-muted">
               {impactSummary}
             </div>
 
@@ -1043,7 +1043,7 @@ function SwipeableNotificationCard({
                       }
                     }}
                     placeholder="Nova tag..."
-                    className="h-7 w-28 min-w-0 px-2 rounded-md border border-[#2d6a3e] bg-white text-[11px] text-[#141f17]"
+                    className="h-7 w-28 min-w-0 px-2 rounded-md border border-brand bg-surface text-[11px] text-content"
                   />
                   <button
                     type="button"
@@ -1055,14 +1055,14 @@ function SwipeableNotificationCard({
                         setIsCreatingInlineTag(false);
                       })
                     }
-                    className="h-7 px-2 rounded-md bg-[#2d6a3e] text-white text-[11px] font-bold shrink-0 cursor-pointer"
+                    className="h-7 px-2 rounded-md bg-brand-bg text-white text-[11px] font-bold shrink-0 cursor-pointer"
                   >
                     OK
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsCreatingInlineTag(false)}
-                    className="h-7 px-1.5 rounded-md border border-[#cfd8d2] text-[11px] text-[#526657] shrink-0 cursor-pointer"
+                    className="h-7 px-1.5 rounded-md border border-border text-[11px] text-content-muted shrink-0 cursor-pointer"
                   >
                     ✕
                   </button>
@@ -1074,7 +1074,7 @@ function SwipeableNotificationCard({
                     onChange={(e) =>
                       onUpdateDraft({ category: e.target.value })
                     }
-                    className="h-7 max-w-[170px] min-w-0 px-2 rounded-md border border-[#cfd8d2] bg-[#f8faf8] text-[11px] font-semibold text-[#141f17]"
+                    className="h-7 max-w-[170px] min-w-0 px-2 rounded-md border border-border bg-surface-soft text-[11px] font-semibold text-content"
                   >
                     <option value="">Sem tag</option>
                     {availableTags.map((tag) => (
@@ -1086,7 +1086,7 @@ function SwipeableNotificationCard({
                   <button
                     type="button"
                     onClick={() => setIsCreatingInlineTag(true)}
-                    className="h-7 px-2 rounded-md border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[11px] font-bold text-[#2d6a3e] flex items-center gap-0.5 shrink-0 cursor-pointer"
+                    className="h-7 px-2 rounded-md border border-border bg-surface-soft hover:bg-surface-raised text-[11px] font-bold text-brand flex items-center gap-0.5 shrink-0 cursor-pointer"
                     title="Cadastrar nova tag"
                   >
                     <Plus className="w-3 h-3" />
@@ -1102,9 +1102,9 @@ function SwipeableNotificationCard({
         {isPending && isEditing && (
           <div
             onPointerDown={(e) => e.stopPropagation()}
-            className="mt-2.5 pt-2.5 border-t border-[#e4ebe6] space-y-2"
+            className="mt-2.5 pt-2.5 border-t border-border-soft space-y-2"
           >
-            <div className="grid grid-cols-3 gap-1 bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8]">
+            <div className="grid grid-cols-3 gap-1 bg-surface-raised p-0.5 rounded-lg border border-border">
               {(
                 [
                   { id: "daily_add", label: "Diário", icon: Plus },
@@ -1121,8 +1121,8 @@ function SwipeableNotificationCard({
                     onClick={() => onUpdateDraft({ targetMode: opt.id })}
                     className={`py-1 px-1.5 rounded text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
                       active
-                        ? "bg-white text-[#141f17] shadow-2xs"
-                        : "text-[#4e6153]"
+                        ? "bg-surface text-content shadow-2xs"
+                        : "text-content-muted"
                     }`}
                   >
                     <Icon className="w-3 h-3 shrink-0" />
@@ -1139,18 +1139,18 @@ function SwipeableNotificationCard({
                 value={draft.amountStr}
                 onChange={(e) => onUpdateDraft({ amountStr: e.target.value })}
                 placeholder="Valor (R$)"
-                className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-right text-xs font-bold text-[#141f17]"
+                className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-border text-right text-xs font-bold text-content"
               />
               <input
                 type="date"
                 value={draft.date}
                 onChange={(e) => onUpdateDraft({ date: e.target.value })}
-                className="w-full min-w-0 h-9 px-2 rounded-lg border border-[#c5d1c8] text-xs font-semibold text-[#141f17]"
+                className="w-full min-w-0 h-9 px-2 rounded-lg border border-border text-xs font-semibold text-content"
               />
               <select
                 value={draft.category}
                 onChange={(e) => onUpdateDraft({ category: e.target.value })}
-                className="col-span-2 sm:col-span-1 w-full min-w-0 h-9 px-2 rounded-lg border border-[#c5d1c8] bg-white text-xs text-[#141f17]"
+                className="col-span-2 sm:col-span-1 w-full min-w-0 h-9 px-2 rounded-lg border border-border bg-surface text-xs text-content"
               >
                 <option value="">Tag / Categoria</option>
                 {availableTags.map((tag) => (
@@ -1167,7 +1167,7 @@ function SwipeableNotificationCard({
                     onUpdateDraft({ description: e.target.value })
                   }
                   placeholder="Descrição"
-                  className="flex-1 w-full min-w-0 h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-xs text-[#141f17]"
+                  className="flex-1 w-full min-w-0 h-9 px-2.5 rounded-lg border border-border text-xs text-content"
                 />
                 {draft.targetMode === "expense_fixed" && (
                   <button
@@ -1182,8 +1182,8 @@ function SwipeableNotificationCard({
                     }
                     className={`h-9 px-2 rounded-lg border text-[11px] font-semibold flex items-center gap-1 shrink-0 cursor-pointer ${
                       draft.paymentMethod === "credit_card"
-                        ? "bg-[#2d6a3e] text-white border-[#2d6a3e]"
-                        : "bg-[#eff3f0] text-[#4e6153] border-[#d5ded8]"
+                        ? "bg-brand-bg text-white border-brand"
+                        : "bg-surface-raised text-content-muted border-border"
                     }`}
                   >
                     <CreditCard className="w-3 h-3" />
@@ -1207,7 +1207,7 @@ function SwipeableNotificationCard({
               type="button"
               disabled={isBusy}
               onClick={onReject}
-              className="h-9 px-3 rounded-lg border border-[#ef9a9a] bg-[#ffebee] hover:bg-[#ffcdd2] text-[#9e1c1c] text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
+              className="h-9 px-3 rounded-lg border border-danger-border bg-danger-soft hover:bg-danger-soft text-danger text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
               <span>Recusar</span>
@@ -1217,7 +1217,7 @@ function SwipeableNotificationCard({
               type="button"
               disabled={isBusy || parsedAmount <= 0}
               onClick={onApprove}
-              className="h-9 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
+              className="h-9 px-3 rounded-lg bg-brand-bg hover:bg-brand-strong-bg disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
             >
               {isBusy ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1230,12 +1230,12 @@ function SwipeableNotificationCard({
         ) : (
           <div
             onPointerDown={(e) => e.stopPropagation()}
-            className="flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-[#e4ebe6] text-xs"
+            className="flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-border-soft text-xs"
           >
             <span
               className={`px-2 py-0.5 rounded font-bold text-[11px] ${
                 notification.status === "processed"
-                  ? "bg-[#e8f5e9] text-[#1b5e20]"
+                  ? "bg-success-soft text-success"
                   : "bg-[#eeeeee] text-[#616161]"
               }`}
             >
@@ -1249,7 +1249,7 @@ function SwipeableNotificationCard({
                 type="button"
                 disabled={isBusy}
                 onClick={onRevertApproved}
-                className="px-2.5 py-1 rounded-lg border border-[#ef9a9a] bg-[#ffebee] hover:bg-[#ffcdd2] text-[11px] font-bold text-[#9e1c1c] flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1 rounded-lg border border-danger-border bg-danger-soft hover:bg-danger-soft text-[11px] font-bold text-danger flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>Estornar lançamento</span>
@@ -1259,7 +1259,7 @@ function SwipeableNotificationCard({
                 type="button"
                 disabled={isBusy}
                 onClick={onReopen}
-                className="px-2.5 py-1 rounded-lg border border-[#cfd8d2] bg-white hover:bg-[#eff3f0] text-[11px] font-semibold text-[#4e6153] flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1 rounded-lg border border-border bg-surface hover:bg-surface-raised text-[11px] font-semibold text-content-muted flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>Mover p/ Pendentes</span>

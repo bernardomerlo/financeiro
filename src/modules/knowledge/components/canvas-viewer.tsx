@@ -70,7 +70,7 @@ export function CanvasViewer({ rawJson }: { rawJson: string }) {
 
   if (!parsed) {
     return (
-      <div className="p-4 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] text-xs text-[#526657]">
+      <div className="p-4 rounded-xl border border-border bg-surface-soft text-xs text-content-muted">
         Não foi possível interpretar este arquivo Canvas.
       </div>
     );
@@ -79,14 +79,14 @@ export function CanvasViewer({ rawJson }: { rawJson: string }) {
   return (
     <div className="space-y-2 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-semibold text-[#526657]">
+        <span className="font-semibold text-content-muted">
           {parsed.nodes.length} nós • {parsed.edges.length} conexões
         </span>
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.25, Number((z - 0.1).toFixed(2))))}
-            className="h-7 px-2 rounded-lg border border-[#cfd8d2] bg-white hover:bg-[#eff3f0] cursor-pointer flex items-center gap-1"
+            className="h-7 px-2 rounded-lg border border-border bg-surface hover:bg-surface-raised cursor-pointer flex items-center gap-1"
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
@@ -96,14 +96,14 @@ export function CanvasViewer({ rawJson }: { rawJson: string }) {
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(1.4, Number((z + 0.1).toFixed(2))))}
-            className="h-7 px-2 rounded-lg border border-[#cfd8d2] bg-white hover:bg-[#eff3f0] cursor-pointer flex items-center gap-1"
+            className="h-7 px-2 rounded-lg border border-border bg-surface hover:bg-surface-raised cursor-pointer flex items-center gap-1"
           >
             <ZoomIn className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      <div className="w-full h-[65dvh] sm:h-[520px] overflow-auto rounded-xl border border-[#cfd8d2] bg-[#f8faf8] p-2">
+      <div className="w-full h-[65dvh] sm:h-[520px] overflow-auto rounded-xl border border-border bg-surface-soft p-2">
         <div
           style={{
             width: parsed.width * zoom,
@@ -166,8 +166,8 @@ export function CanvasViewer({ rawJson }: { rawJson: string }) {
                   }}
                   className={`rounded-lg border p-2 text-xs overflow-auto ${
                     isGroup
-                      ? "border-dashed border-[#8fa395] font-extrabold text-[#1b5e20]"
-                      : "border-[#cfd8d2] shadow-2xs text-[#141f17]"
+                      ? "border-dashed border-border font-extrabold text-success"
+                      : "border-border shadow-2xs text-content"
                   }`}
                 >
                   <div className="whitespace-pre-wrap break-words">

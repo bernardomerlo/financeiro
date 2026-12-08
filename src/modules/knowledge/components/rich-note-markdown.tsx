@@ -23,7 +23,7 @@ function renderInlineRichText(text: string): React.ReactNode[] {
             key={idx}
             src={`/uploads/knowledge/${encodeURIComponent(inner)}`}
             alt={inner}
-            className="my-2 max-w-full rounded-xl border border-[#cfd8d2] bg-white shadow-2xs"
+            className="my-2 max-w-full rounded-xl border border-border bg-surface shadow-2xs"
             loading="lazy"
           />
         );
@@ -31,7 +31,7 @@ function renderInlineRichText(text: string): React.ReactNode[] {
       return (
         <span
           key={idx}
-          className="inline-flex items-center max-w-full break-words px-1.5 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] text-[11px] text-[#526657]"
+          className="inline-flex items-center max-w-full break-words px-1.5 py-0.5 rounded bg-surface-raised border border-border text-[11px] text-content-muted"
         >
           {inner}
         </span>
@@ -52,8 +52,8 @@ function renderInlineRichText(text: string): React.ReactNode[] {
         <NavLink
           key={idx}
           href={href}
-          spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] inline"
-          className="inline-flex items-center gap-1 max-w-full break-words px-1.5 py-0.2 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-semibold hover:underline"
+          spinnerClassName="w-3 h-3 animate-spin text-brand inline"
+          className="inline-flex items-center gap-1 max-w-full break-words px-1.5 py-0.2 rounded bg-success-soft border border-success-border text-success font-semibold hover:underline"
         >
           <span>{label}</span>
         </NavLink>
@@ -70,8 +70,8 @@ function renderInlineRichText(text: string): React.ReactNode[] {
             <NavLink
               key={idx}
               href={href}
-              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] inline"
-              className="inline-flex items-center gap-1 max-w-full break-words px-1.5 py-0.2 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-semibold hover:underline"
+              spinnerClassName="w-3 h-3 animate-spin text-brand inline"
+              className="inline-flex items-center gap-1 max-w-full break-words px-1.5 py-0.2 rounded bg-success-soft border border-success-border text-success font-semibold hover:underline"
             >
               <span>{label}</span>
             </NavLink>
@@ -84,7 +84,7 @@ function renderInlineRichText(text: string): React.ReactNode[] {
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="text-[#0369a1] underline hover:text-[#0284c7] break-all"
+            className="text-info underline hover:text-info break-all"
           >
             {label}
           </a>
@@ -100,7 +100,7 @@ function renderInlineRichText(text: string): React.ReactNode[] {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="text-[#0369a1] underline hover:text-[#0284c7] break-all"
+          className="text-info underline hover:text-info break-all"
         >
           {part}
         </a>
@@ -109,7 +109,7 @@ function renderInlineRichText(text: string): React.ReactNode[] {
 
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={idx} className="font-bold text-[#141f17]">
+        <strong key={idx} className="font-bold text-content">
           {part.slice(2, -2)}
         </strong>
       );
@@ -119,7 +119,7 @@ function renderInlineRichText(text: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="px-1 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] font-mono text-[11.5px] text-[#141f17] break-all"
+          className="px-1 py-0.5 rounded bg-surface-raised border border-border font-mono text-[11.5px] text-content break-all"
         >
           {part.slice(1, -1)}
         </code>
@@ -140,7 +140,7 @@ function CopyableCodeBlock({
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="my-2 rounded-xl border border-[#cfd8d2] bg-[#141f17] text-[#e8f0ea] overflow-hidden">
+    <div className="my-2 rounded-xl border border-border bg-[#141f17] text-[#e8f0ea] overflow-hidden">
       <div className="px-3 py-1.5 bg-[#1f2e24] border-b border-[#2c4032] flex items-center justify-between">
         <span className="text-[10px] font-bold uppercase tracking-wider text-[#9ad69f]">
           {lang === "chess" ? "♟️ Xadrez / PGN" : lang || "código"}
@@ -178,7 +178,7 @@ export function RichNoteMarkdown({
   onToggleCheckboxLine?: (absoluteLineIdx: number, nextChecked: boolean) => void;
 }) {
   if (!content.trim()) {
-    return <p className="text-xs italic text-[#526657]">{emptyText}</p>;
+    return <p className="text-xs italic text-content-muted">{emptyText}</p>;
   }
 
   const lines = content.replace(/\r\n/g, "\n").split("\n");
@@ -221,7 +221,7 @@ export function RichNoteMarkdown({
       blocks.push(
         <div
           key={`math_${i}`}
-          className="my-2 px-3 py-2.5 rounded-lg border border-[#d5ded8] bg-[#f8faf8] font-mono text-xs text-[#141f17] overflow-x-auto text-center"
+          className="my-2 px-3 py-2.5 rounded-lg border border-border bg-surface-soft font-mono text-xs text-content overflow-x-auto text-center"
         >
           {mathLines.join(" ").replace(/\\:/g, " ").trim()}
         </div>
@@ -255,26 +255,26 @@ export function RichNoteMarkdown({
       blocks.push(
         <div
           key={`tbl_${i}`}
-          className="my-2 overflow-x-auto rounded-xl border border-[#cfd8d2]"
+          className="my-2 overflow-x-auto rounded-xl border border-border"
         >
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-[#f4f6f4] border-b border-[#d8e0da]">
+              <tr className="bg-app border-b border-border">
                 {headers.map((h, hi) => (
                   <th
                     key={hi}
-                    className="px-3 py-2 font-extrabold text-[#141f17]"
+                    className="px-3 py-2 font-extrabold text-content"
                   >
                     {renderInlineRichText(h)}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#eff3f0] bg-white">
+            <tbody className="divide-y divide-[#eff3f0] bg-surface">
               {rows.map((row, ri) => (
                 <tr key={ri}>
                   {headers.map((_, ci) => (
-                    <td key={ci} className="px-3 py-1.5 text-[#37473b]">
+                    <td key={ci} className="px-3 py-1.5 text-content-muted">
                       {renderInlineRichText(row[ci] ?? "")}
                     </td>
                   ))}
@@ -293,7 +293,7 @@ export function RichNoteMarkdown({
     }
 
     if (/^---+$/.test(trimmed)) {
-      blocks.push(<hr key={`hr_${i}`} className="my-2.5 border-[#d8e0da]" />);
+      blocks.push(<hr key={`hr_${i}`} className="my-2.5 border-border" />);
       continue;
     }
 
@@ -318,7 +318,7 @@ export function RichNoteMarkdown({
                 ? { width: `${explicitW}px`, maxWidth: "100%" }
                 : undefined
             }
-            className="max-w-full rounded-xl border border-[#cfd8d2] bg-white shadow-2xs"
+            className="max-w-full rounded-xl border border-border bg-surface shadow-2xs"
             loading="lazy"
           />
         </div>
@@ -342,8 +342,8 @@ export function RichNoteMarkdown({
           key={`qt_${i}`}
           className={`my-2 p-3 rounded-xl border-l-4 text-xs sm:text-sm space-y-1 min-w-0 break-words ${
             isWarning
-              ? "bg-[#fff3cd]/60 border-[#d97706] text-[#5c4300]"
-              : "bg-[#e8f5e9]/60 border-[#2d6a3e] text-[#141f17]"
+              ? "bg-warning-soft/60 border-[#d97706] text-warning"
+              : "bg-success-soft/60 border-brand text-content"
           }`}
         >
           {calloutM && (
@@ -367,7 +367,7 @@ export function RichNoteMarkdown({
       blocks.push(
         <div
           key={`h_${i}`}
-          className={`font-extrabold text-[#141f17] pt-2 min-w-0 break-words ${
+          className={`font-extrabold text-content pt-2 min-w-0 break-words ${
             lvl === 1 ? "text-lg" : lvl === 2 ? "text-base" : "text-sm"
           }`}
         >
@@ -395,18 +395,18 @@ export function RichNoteMarkdown({
               onToggleCheckboxLine?.(absLine, !done);
             }}
             className={`mt-0.5 inline-flex items-center justify-center w-4 h-4 rounded border text-[10px] shrink-0 transition-colors ${
-              onToggleCheckboxLine ? "cursor-pointer hover:border-[#2d6a3e]" : ""
+              onToggleCheckboxLine ? "cursor-pointer hover:border-brand" : ""
             } ${
               done
-                ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
-                : "bg-white border-[#8fa395]"
+                ? "bg-brand-bg border-brand text-white"
+                : "bg-surface border-border"
             }`}
           >
             {done ? "✓" : ""}
           </button>
           <span
             className={`min-w-0 flex-1 break-words ${
-              done ? "line-through text-[#526657]" : "text-[#141f17]"
+              done ? "line-through text-content-muted" : "text-content"
             }`}
           >
             {renderInlineRichText(taskMatch[3])}
@@ -425,8 +425,8 @@ export function RichNoteMarkdown({
           style={{ paddingLeft: `${indent}px` }}
           className="flex items-start gap-2 text-xs sm:text-sm min-w-0"
         >
-          <span className="text-[#2d6a3e] font-bold mt-0.5 shrink-0">•</span>
-          <span className="flex-1 min-w-0 break-words text-[#141f17]">
+          <span className="text-brand font-bold mt-0.5 shrink-0">•</span>
+          <span className="flex-1 min-w-0 break-words text-content">
             {renderInlineRichText(bulletMatch[2])}
           </span>
         </div>
@@ -437,7 +437,7 @@ export function RichNoteMarkdown({
     blocks.push(
       <p
         key={`p_${i}`}
-        className="text-xs sm:text-sm text-[#141f17] leading-relaxed min-w-0 break-words"
+        className="text-xs sm:text-sm text-content leading-relaxed min-w-0 break-words"
       >
         {renderInlineRichText(line)}
       </p>

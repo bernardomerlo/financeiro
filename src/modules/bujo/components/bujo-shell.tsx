@@ -77,7 +77,7 @@ function BujoShellInner({
   }
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17] overflow-x-clip">
+    <div className="min-h-dvh flex flex-col bg-app text-content overflow-x-clip">
       <TopNavbar />
 
       <main
@@ -85,11 +85,11 @@ function BujoShellInner({
         className="flex-1 max-w-7xl w-full min-w-0 mx-auto px-3 py-4 pb-16 space-y-3"
       >
         {/* BuJo Module Sub-Navigation */}
-        <div className="bg-white rounded-xl border border-[#cfd8d2] p-2.5 shadow-2xs flex flex-wrap items-center justify-between gap-2 min-w-0">
+        <div className="bg-surface rounded-xl border border-border p-2.5 shadow-2xs flex flex-wrap items-center justify-between gap-2 min-w-0">
           <div className="flex items-center gap-2 flex-wrap min-w-0 max-w-full">
             <div className="hidden sm:flex items-center gap-1.5 px-2 shrink-0">
-              <BookOpenCheck className="w-4 h-4 text-[#2d6a3e] shrink-0" />
-              <span className="text-xs font-extrabold text-[#141f17] whitespace-nowrap">
+              <BookOpenCheck className="w-4 h-4 text-brand shrink-0" />
+              <span className="text-xs font-extrabold text-content whitespace-nowrap">
                 Bullet Journal
               </span>
             </div>
@@ -116,7 +116,7 @@ function BujoShellInner({
               }}
             >
               <ScrollableRail
-                fadeColorClass="from-white"
+                fadeColorClass="from-surface"
                 showArrows
                 className="max-w-full"
               >
@@ -164,7 +164,7 @@ function BujoShellInner({
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.92 }}
                   transition={{ duration: 0.14, ease: "easeOut" }}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#e8f5e9] border border-[#a5d6a7] text-[11px] font-bold text-[#1b5e20] shrink-0 whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-success-soft border border-success-border text-[11px] font-bold text-success shrink-0 whitespace-nowrap"
                 >
                   <Loader2 className="w-3 h-3 animate-spin shrink-0" />
                   <span>Carregando...</span>
@@ -177,7 +177,7 @@ function BujoShellInner({
                 value={refDate}
                 onChange={(e) => handlePickDate(e.target.value)}
                 aria-label="Ir para outra data"
-                className="h-9 sm:h-8 px-2 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] text-xs font-semibold text-[#141f17] min-w-0 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+                className="h-9 sm:h-8 px-2 rounded-lg border border-border bg-surface-soft text-xs font-semibold text-content min-w-0 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 title="Ir para outra data"
               />
             )}
@@ -189,8 +189,8 @@ function BujoShellInner({
                   e.preventDefault();
                 }
               }}
-              spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
-              className="h-9 sm:h-8 px-2.5 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-xs font-bold text-[#2d6a3e] flex items-center gap-1 shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+              spinnerClassName="w-3 h-3 animate-spin text-brand shrink-0"
+              className="h-9 sm:h-8 px-2.5 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised text-xs font-bold text-brand flex items-center gap-1 shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <span>Hoje</span>
             </NavLink>

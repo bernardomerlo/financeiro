@@ -39,7 +39,7 @@ export function NavTabs({
     <LayoutGroup id={layoutId}>
       <nav
         aria-label={ariaLabel}
-        className={`inline-flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] ${className}`}
+        className={`inline-flex items-center bg-surface-raised p-0.5 rounded-lg border border-border ${className}`}
       >
         {items.map((item) => {
           const badgeValue =
@@ -64,24 +64,24 @@ export function NavTabs({
               icon={
                 item.icon ? (
                   <span
-                    className="relative z-10 inline-flex items-center justify-center w-3.5 h-3.5 shrink-0 text-[#2d6a3e]"
+                    className="relative z-10 inline-flex items-center justify-center w-3.5 h-3.5 shrink-0 text-brand"
                     aria-hidden="true"
                   >
                     {item.icon}
                   </span>
                 ) : undefined
               }
-              spinnerClassName="w-3.5 h-3.5 animate-spin text-[#2d6a3e] shrink-0 relative z-10"
-              className={`relative isolate px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] focus-visible:ring-inset ${
+              spinnerClassName="w-3.5 h-3.5 animate-spin text-brand shrink-0 relative z-10"
+              className={`relative isolate px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset ${
                 item.active
-                  ? "text-[#141f17]"
-                  : "text-[#4e6153] hover:text-[#141f17] active:bg-white/60"
+                  ? "text-content"
+                  : "text-content-muted hover:text-content active:bg-surface-glass/60"
               } ${itemClassName}`}
             >
               {item.active && (
                 <TabPill
                   layoutId={layoutId}
-                  className="absolute inset-0 -z-10 rounded-md bg-white shadow-2xs border border-[#cfd8d2]/80"
+                  className="absolute inset-0 -z-10 rounded-md bg-surface shadow-2xs border border-border/80"
                 />
               )}
               <span className="relative z-10">{item.label}</span>
@@ -93,7 +93,7 @@ export function NavTabs({
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0, opacity: 0 }}
                     transition={SPRING_SNAPPY}
-                    className="relative z-10 min-w-[16px] h-4 px-1.5 rounded-full bg-[#1b5e20] text-white text-[10px] font-bold flex items-center justify-center tabular-nums leading-none"
+                    className="relative z-10 min-w-[16px] h-4 px-1.5 rounded-full bg-brand-strong-bg text-white text-[10px] font-bold flex items-center justify-center tabular-nums leading-none"
                   >
                     {badgeValue}
                   </motion.span>

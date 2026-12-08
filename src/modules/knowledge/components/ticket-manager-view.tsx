@@ -249,7 +249,7 @@ export function TicketManagerView({
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="bg-white rounded-2xl border border-[#cfd8d2] p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3 min-w-0 max-w-full">
+      <div className="bg-surface rounded-2xl border border-border p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3 min-w-0 max-w-full">
         <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
           <SegmentedTabs<ManagerViewType>
             size="sm"
@@ -290,20 +290,20 @@ export function TicketManagerView({
 
           {activeView === "gantt" && (
             <div className="flex items-center gap-1.5">
-              <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8]">
+              <div className="flex items-center bg-surface-raised p-0.5 rounded-lg border border-border">
                 {(["day", "week"] as const).map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => setGanttScale(s)}
                     className={`relative px-2 py-1 rounded text-[11px] font-bold cursor-pointer transition-colors ${
-                      ganttScale === s ? "text-[#141f17]" : "text-[#526657]"
+                      ganttScale === s ? "text-content" : "text-content-muted"
                     }`}
                   >
                     {ganttScale === s && (
                       <TabPill
                         layoutId="ticket-gantt-scale-pill"
-                        className="absolute inset-0 rounded bg-white shadow-2xs"
+                        className="absolute inset-0 rounded bg-surface shadow-2xs"
                       />
                     )}
                     <span className="relative z-10">
@@ -317,8 +317,8 @@ export function TicketManagerView({
                 onClick={() => setShowSegments((v) => !v)}
                 className={`h-7 px-2.5 rounded-lg border text-[11px] font-bold cursor-pointer ${
                   showSegments
-                    ? "bg-[#e8f5e9] border-[#a5d6a7] text-[#1b5e20]"
-                    : "bg-[#f8faf8] border-[#cfd8d2] text-[#526657]"
+                    ? "bg-success-soft border-success-border text-success"
+                    : "bg-surface-soft border-border text-content-muted"
                 }`}
               >
                 Segmentos #History
@@ -329,20 +329,20 @@ export function TicketManagerView({
 
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0">
           <div className="relative w-full sm:w-56">
-            <Search className="w-3.5 h-3.5 text-[#526657] absolute left-2.5 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-content-muted absolute left-2.5 top-2.5" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar chamado..."
-              className="w-full h-8 pl-8 pr-2.5 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] text-xs focus:outline-none focus:bg-white focus:border-[#2d6a3e]"
+              className="w-full h-8 pl-8 pr-2.5 rounded-xl border border-border bg-surface-soft text-xs focus:outline-none focus:bg-surface focus:border-brand"
             />
           </div>
 
           <select
             value={systemFilter}
             onChange={(e) => setSystemFilter(e.target.value)}
-            className="h-8 max-w-full min-w-0 px-2.5 rounded-xl border border-[#cfd8d2] bg-white text-xs font-semibold text-[#141f17]"
+            className="h-8 max-w-full min-w-0 px-2.5 rounded-xl border border-border bg-surface text-xs font-semibold text-content"
           >
             <option value="all">Todos sistemas</option>
             {systemsList.map((s) => (
@@ -352,7 +352,7 @@ export function TicketManagerView({
             ))}
           </select>
 
-          <label className="h-8 px-2.5 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] flex items-center gap-1.5 text-xs font-semibold text-[#37473b] cursor-pointer">
+          <label className="h-8 px-2.5 rounded-xl border border-border bg-surface-soft flex items-center gap-1.5 text-xs font-semibold text-content-muted cursor-pointer">
             <input
               type="checkbox"
               checked={showDone}
@@ -365,7 +365,7 @@ export function TicketManagerView({
           <button
             type="button"
             onClick={() => onOpenNewTicket("todo")}
-            className="h-8 px-3 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            className="h-8 px-3 rounded-xl bg-brand-bg hover:bg-brand-strong-bg text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Novo Chamado</span>
@@ -411,8 +411,8 @@ export function TicketManagerView({
                 }}
                 className={`rounded-2xl border p-3 flex flex-col gap-2.5 min-h-[420px] transition-colors ${
                   isOver
-                    ? "bg-[#e8f5e9]/70 border-[#2d6a3e]"
-                    : "bg-[#f8faf8] border-[#cfd8d2]"
+                    ? "bg-success-soft/70 border-brand"
+                    : "bg-surface-soft border-border"
                 }`}
               >
                 <div className="flex items-center justify-between px-1">
@@ -421,10 +421,10 @@ export function TicketManagerView({
                       className="w-2.5 h-2.5 rounded-full"
                       style={{ backgroundColor: meta.color }}
                     />
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17]">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-content">
                       {meta.shortLabel}
                     </h3>
-                    <span className="px-2 py-0.5 rounded-full bg-white border border-[#d8e0da] text-[10px] font-bold text-[#526657] tabular-nums">
+                    <span className="px-2 py-0.5 rounded-full bg-surface border border-border text-[10px] font-bold text-content-muted tabular-nums">
                       {colTickets.length}
                     </span>
                   </div>
@@ -432,7 +432,7 @@ export function TicketManagerView({
                     type="button"
                     onClick={() => onOpenNewTicket(stageId)}
                     title={`Criar chamado em ${meta.shortLabel}`}
-                    className="w-6 h-6 rounded-lg hover:bg-white border border-transparent hover:border-[#cfd8d2] text-[#526657] flex items-center justify-center cursor-pointer"
+                    className="w-6 h-6 rounded-lg hover:bg-surface border border-transparent hover:border-border text-content-muted flex items-center justify-center cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -458,22 +458,22 @@ export function TicketManagerView({
                             setDraggedId(null);
                             setDragOverStage(null);
                           }}
-                          className="bg-white rounded-xl border border-[#cfd8d2] hover:border-[#2d6a3e] p-3 shadow-2xs space-y-2 cursor-grab active:cursor-grabbing"
+                          className="bg-surface rounded-xl border border-border hover:border-brand p-3 shadow-2xs space-y-2 cursor-grab active:cursor-grabbing"
                         >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="px-1.5 py-0.2 rounded bg-[#eff3f0] border border-[#d5ded8] text-[9.5px] font-extrabold uppercase text-[#37473b]">
+                              <span className="px-1.5 py-0.2 rounded bg-surface-raised border border-border text-[9.5px] font-extrabold uppercase text-content-muted">
                                 {t.kind}
                               </span>
                               <NavLink
                                 href={`/notas/${t.note.slug}`}
-                                className="text-xs font-extrabold text-[#141f17] hover:text-[#2d6a3e] hover:underline"
+                                className="text-xs font-extrabold text-content hover:text-brand hover:underline"
                               >
                                 <span>{t.note.title}</span>
                               </NavLink>
                             </div>
-                            <div className="text-[11px] font-semibold text-[#526657] truncate mt-0.5">
+                            <div className="text-[11px] font-semibold text-content-muted truncate mt-0.5">
                               {t.systemLabel}
                             </div>
                           </div>
@@ -484,7 +484,7 @@ export function TicketManagerView({
                               target="_blank"
                               rel="noopener noreferrer"
                               title="Abrir no Azure / CSS"
-                              className="p-1 rounded-md hover:bg-[#eff3f0] text-[#0369a1] shrink-0"
+                              className="p-1 rounded-md hover:bg-surface-raised text-info shrink-0"
                             >
                               <ExternalLink className="w-3.5 h-3.5" />
                             </a>
@@ -492,18 +492,18 @@ export function TicketManagerView({
                         </div>
 
                         {t.note.excerpt && (
-                          <p className="text-[11px] text-[#4e6153] line-clamp-2 leading-relaxed">
+                          <p className="text-[11px] text-content-muted line-clamp-2 leading-relaxed">
                             {t.note.excerpt}
                           </p>
                         )}
 
-                        <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-[#526657] tabular-nums">
-                          <span className="px-1.5 py-0.5 rounded bg-[#f8faf8] border border-[#e4ebe6]">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-content-muted tabular-nums">
+                          <span className="px-1.5 py-0.5 rounded bg-surface-soft border border-border-soft">
                             📅 {formatBrShort(t.startDate)}
                             {t.stage === "done" ? ` → ${formatBrShort(t.endDate)}` : ""}
                           </span>
                           {t.stage !== "done" && (
-                            <span className="px-1.5 py-0.5 rounded bg-[#fff3cd]/70 border border-[#ffe69c] font-bold text-[#7c5800]">
+                            <span className="px-1.5 py-0.5 rounded bg-warning-soft/70 border border-warning-border font-bold text-warning">
                               ⏳ {t.currentStatusDays}d em {meta.shortLabel}
                             </span>
                           )}
@@ -516,11 +516,11 @@ export function TicketManagerView({
 
                         {/* Mini History Chips */}
                         {t.history.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-[#eff3f0]">
+                          <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-border-soft">
                             {t.history.slice(-4).map((h, i) => (
                               <React.Fragment key={`${h.date}_${i}`}>
                                 {i > 0 && (
-                                  <span className="text-[9px] text-[#8fa395]">→</span>
+                                  <span className="text-[9px] text-content-subtle">→</span>
                                 )}
                                 <span
                                   className="px-1.5 py-0.2 rounded text-[9px] font-bold text-white"
@@ -537,7 +537,7 @@ export function TicketManagerView({
                         )}
 
                         {/* 1-Click Stage Buttons */}
-                        <div className="flex flex-wrap items-center justify-between gap-1 pt-1.5 border-t border-[#eff3f0]">
+                        <div className="flex flex-wrap items-center justify-between gap-1 pt-1.5 border-t border-border-soft">
                           <div className="flex flex-wrap items-center gap-1">
                             {TICKET_STAGE_ORDER.map((s) => (
                               <button
@@ -548,7 +548,7 @@ export function TicketManagerView({
                                 className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold cursor-pointer transition-colors ${
                                   t.stage === s
                                     ? "text-white cursor-default"
-                                    : "bg-[#f4f6f4] hover:bg-[#e5ebe7] text-[#4e6153]"
+                                    : "bg-app hover:bg-surface-raised text-content-muted"
                                 }`}
                                 style={
                                   t.stage === s
@@ -569,7 +569,7 @@ export function TicketManagerView({
                                 void onTransitionStatus(t.note.id, nextStage)
                               }
                               title={`Avançar para ${TICKET_STAGES[nextStage].shortLabel}`}
-                              className="px-1.5 py-0.5 rounded bg-[#e8f5e9] hover:bg-[#d5ebd7] text-[#1b5e20] text-[10px] font-bold flex items-center gap-0.5 cursor-pointer"
+                              className="px-1.5 py-0.5 rounded bg-success-soft hover:bg-success-soft text-success text-[10px] font-bold flex items-center gap-0.5 cursor-pointer"
                             >
                               <span>Avançar</span>
                               <ArrowRight className="w-2.5 h-2.5" />
@@ -595,17 +595,17 @@ export function TicketManagerView({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.18, ease: EASE_FLUID }}
-          className="bg-white rounded-2xl border border-[#cfd8d2] overflow-hidden shadow-2xs"
+          className="bg-surface rounded-2xl border border-border overflow-hidden shadow-2xs"
         >
           {!ganttData ? (
-            <div className="p-10 text-center text-xs text-[#526657]">
+            <div className="p-10 text-center text-xs text-content-muted">
               Nenhum chamado encontrado para exibir no Gantt.
             </div>
           ) : (
             <div className="flex flex-col lg:flex-row">
               {/* Left Table */}
-              <div className="lg:w-80 shrink-0 border-b lg:border-b-0 lg:border-r border-[#d8e0da]">
-                <div className="h-12 px-3 bg-[#f8faf8] border-b border-[#d8e0da] flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-[#526657]">
+              <div className="lg:w-80 shrink-0 border-b lg:border-b-0 lg:border-r border-border">
+                <div className="h-12 px-3 bg-surface-soft border-b border-border flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-content-muted">
                   <span>Sistema / Chamado</span>
                   <span>Status</span>
                 </div>
@@ -624,22 +624,22 @@ export function TicketManagerView({
                               return next;
                             })
                           }
-                          className="w-full h-9 px-3 bg-[#f4f6f4] border-b border-[#e4ebe6] flex items-center justify-between text-xs font-extrabold text-[#141f17] hover:bg-[#eaf0ec] cursor-pointer"
+                          className="w-full h-9 px-3 bg-app border-b border-border-soft flex items-center justify-between text-xs font-extrabold text-content hover:bg-surface-raised cursor-pointer"
                         >
                           <span className="flex items-center gap-1.5 truncate">
                             {isCollapsed ? (
-                              <ChevronRight className="w-3.5 h-3.5 text-[#526657]" />
+                              <ChevronRight className="w-3.5 h-3.5 text-content-muted" />
                             ) : (
-                              <ChevronDown className="w-3.5 h-3.5 text-[#526657]" />
+                              <ChevronDown className="w-3.5 h-3.5 text-content-muted" />
                             )}
                             {isCollapsed ? (
-                              <Folder className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                              <Folder className="w-3.5 h-3.5 text-brand" />
                             ) : (
-                              <FolderOpen className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                              <FolderOpen className="w-3.5 h-3.5 text-brand" />
                             )}
                             <span className="truncate">{grp.system}</span>
                           </span>
-                          <span className="text-[10px] font-bold text-[#526657]">
+                          <span className="text-[10px] font-bold text-content-muted">
                             {grp.rows.length}
                           </span>
                         </button>
@@ -648,7 +648,7 @@ export function TicketManagerView({
                           grp.rows.map(({ ticket, isChild }) => (
                             <div
                               key={ticket.note.id}
-                              className="h-10 px-3 border-b border-[#eff3f0] flex items-center justify-between gap-2 text-xs hover:bg-[#f8faf8]"
+                              className="h-10 px-3 border-b border-border-soft flex items-center justify-between gap-2 text-xs hover:bg-surface-soft"
                             >
                               <div
                                 className={`min-w-0 flex items-center gap-1 ${
@@ -656,11 +656,11 @@ export function TicketManagerView({
                                 }`}
                               >
                                 {isChild && (
-                                  <span className="text-[#8fa395] font-mono">└</span>
+                                  <span className="text-content-subtle font-mono">└</span>
                                 )}
                                 <NavLink
                                   href={`/notas/${ticket.note.slug}`}
-                                  className="font-bold text-[#141f17] hover:text-[#2d6a3e] hover:underline truncate"
+                                  className="font-bold text-content hover:text-brand hover:underline truncate"
                                 >
                                   <span>{ticket.note.title}</span>
                                 </NavLink>
@@ -695,17 +695,17 @@ export function TicketManagerView({
               <div className="flex-1 min-w-0 w-full overflow-x-auto thin-scroll">
                 <div style={{ width: ganttData.totalWidth }}>
                   {/* Header */}
-                  <div className="h-12 bg-[#f8faf8] border-b border-[#d8e0da] flex">
+                  <div className="h-12 bg-surface-soft border-b border-border flex">
                     {ganttData.days.map((d, idx) => (
                       <div
                         key={d.iso}
                         style={{ width: ganttData.colWidth }}
-                        className={`shrink-0 border-r border-[#eff3f0] flex flex-col items-center justify-center text-[10px] ${
+                        className={`shrink-0 border-r border-border-soft flex flex-col items-center justify-center text-[10px] ${
                           d.isToday
-                            ? "bg-[#e8f5e9] font-extrabold text-[#1b5e20]"
+                            ? "bg-success-soft font-extrabold text-success"
                             : d.isWeekend
-                            ? "bg-[#f4f6f4] text-[#8a9a8f]"
-                            : "text-[#526657]"
+                            ? "bg-app text-content-subtle"
+                            : "text-content-muted"
                         }`}
                         title={d.iso}
                       >
@@ -743,7 +743,7 @@ export function TicketManagerView({
                       const isCollapsed = collapsedSystems.has(grp.system);
                       return (
                         <React.Fragment key={grp.system}>
-                          <div className="h-9 bg-[#f4f6f4]/70 border-b border-[#e4ebe6]" />
+                          <div className="h-9 bg-app/70 border-b border-border-soft" />
 
                           {!isCollapsed &&
                             grp.rows.map(({ ticket }) => {
@@ -767,7 +767,7 @@ export function TicketManagerView({
                               return (
                                 <div
                                   key={ticket.note.id}
-                                  className="h-10 border-b border-[#eff3f0] relative flex items-center"
+                                  className="h-10 border-b border-border-soft relative flex items-center"
                                 >
                                   <NavLink
                                     href={`/notas/${ticket.note.slug}`}
@@ -835,11 +835,11 @@ export function TicketManagerView({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.18, ease: EASE_FLUID }}
-          className="bg-white rounded-2xl border border-[#cfd8d2] overflow-x-auto shadow-2xs"
+          className="bg-surface rounded-2xl border border-border overflow-x-auto shadow-2xs"
         >
           <table className="w-full min-w-[720px] text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-[#f8faf8] border-b border-[#d8e0da] text-[11px] font-extrabold uppercase tracking-wider text-[#526657]">
+              <tr className="bg-surface-soft border-b border-border text-[11px] font-extrabold uppercase tracking-wider text-content-muted">
                 {[
                   { id: "title", label: "Chamado / Sistema" },
                   { id: "status", label: "Status (1 clique)" },
@@ -855,7 +855,7 @@ export function TicketManagerView({
                           setSortAsc(true);
                         }
                       }}
-                      className="hover:text-[#141f17] cursor-pointer font-extrabold"
+                      className="hover:text-content cursor-pointer font-extrabold"
                     >
                       {col.label}
                     </button>
@@ -872,7 +872,7 @@ export function TicketManagerView({
                         setSortAsc(false);
                       }
                     }}
-                    className="hover:text-[#141f17] cursor-pointer font-extrabold"
+                    className="hover:text-content cursor-pointer font-extrabold"
                   >
                     Duração
                   </button>
@@ -883,15 +883,15 @@ export function TicketManagerView({
             </thead>
             <tbody className="divide-y divide-[#eff3f0]">
               {sortedTableTickets.map((t) => (
-                <tr key={t.note.id} className="hover:bg-[#f8faf8]">
+                <tr key={t.note.id} className="hover:bg-surface-soft">
                   <td className="px-3.5 py-2.5">
                     <NavLink
                       href={`/notas/${t.note.slug}`}
-                      className="font-extrabold text-[#141f17] hover:text-[#2d6a3e] hover:underline block"
+                      className="font-extrabold text-content hover:text-brand hover:underline block"
                     >
                       <span>{t.note.title}</span>
                     </NavLink>
-                    <span className="text-[11px] text-[#526657]">
+                    <span className="text-[11px] text-content-muted">
                       {t.systemLabel}
                     </span>
                   </td>
@@ -905,7 +905,7 @@ export function TicketManagerView({
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer transition-colors ${
                             t.stage === s
                               ? "text-white border-transparent"
-                              : "bg-white border-[#d8e0da] text-[#526657] hover:bg-[#eff3f0]"
+                              : "bg-surface border-border text-content-muted hover:bg-surface-raised"
                           }`}
                           style={
                             t.stage === s
@@ -918,10 +918,10 @@ export function TicketManagerView({
                       ))}
                     </div>
                   </td>
-                  <td className="px-3.5 py-2.5 tabular-nums text-[#37473b]">
+                  <td className="px-3.5 py-2.5 tabular-nums text-content-muted">
                     {t.startDate}
                   </td>
-                  <td className="px-3.5 py-2.5 tabular-nums text-[#37473b]">
+                  <td className="px-3.5 py-2.5 tabular-nums text-content-muted">
                     {t.stage === "done" ? t.endDate : "—"}
                   </td>
                   <td className="px-3.5 py-2.5 tabular-nums font-bold">
@@ -930,14 +930,14 @@ export function TicketManagerView({
                   <td className="px-3.5 py-2.5">
                     <div className="flex flex-wrap items-center gap-1">
                       {t.history.length === 0 ? (
-                        <span className="text-[11px] text-[#8a9a8f]">
+                        <span className="text-[11px] text-content-subtle">
                           Sem histórico ainda
                         </span>
                       ) : (
                         t.history.map((h, i) => (
                           <React.Fragment key={i}>
                             {i > 0 && (
-                              <span className="text-[10px] text-[#8fa395]">→</span>
+                              <span className="text-[10px] text-content-subtle">→</span>
                             )}
                             <span
                               className="px-1.5 py-0.5 rounded text-[10px] font-bold text-white"
@@ -963,7 +963,7 @@ export function TicketManagerView({
                         href={t.note.properties.externalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[#0369a1] font-semibold hover:underline"
+                        className="inline-flex items-center gap-1 text-info font-semibold hover:underline"
                       >
                         <span>Abrir</span>
                         <ExternalLink className="w-3 h-3" />
@@ -985,40 +985,40 @@ export function TicketManagerView({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.18, ease: EASE_FLUID }}
-          className="bg-white rounded-2xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3"
+          className="bg-surface rounded-2xl border border-border p-4 shadow-2xs space-y-3"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => shiftCalMonth(-1)}
-                className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised flex items-center justify-center cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => setCalMonth(todayIso.slice(0, 7))}
-                className="h-8 px-3 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-xs font-bold cursor-pointer"
+                className="h-8 px-3 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised text-xs font-bold cursor-pointer"
               >
                 Hoje
               </button>
               <button
                 type="button"
                 onClick={() => shiftCalMonth(1)}
-                className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised flex items-center justify-center cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
-            <h3 className="text-sm font-extrabold text-[#141f17] tabular-nums">
+            <h3 className="text-sm font-extrabold text-content tabular-nums">
               {calMonth}
             </h3>
           </div>
 
           <div className="overflow-x-auto thin-scroll -mx-1 px-1">
             <div className="min-w-[540px] sm:min-w-0 space-y-1.5">
-              <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-[#526657]">
+              <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-content-muted">
                 {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((w) => (
                   <div key={w} className="py-1">
                     {w}
@@ -1034,7 +1034,7 @@ export function TicketManagerView({
                         return (
                           <div
                             key={ci}
-                            className="min-h-[96px] rounded-xl bg-[#f8faf8]/50 border border-[#eff3f0]"
+                            className="min-h-[96px] rounded-xl bg-surface-soft/50 border border-border-soft"
                           />
                         );
                       }
@@ -1047,11 +1047,11 @@ export function TicketManagerView({
                           key={cell.iso}
                           className={`min-h-[96px] min-w-0 overflow-hidden rounded-xl border p-1.5 flex flex-col gap-1 ${
                             isToday
-                              ? "border-[#2d6a3e] bg-[#e8f5e9]/35"
-                              : "border-[#e4ebe6] bg-white"
+                              ? "border-brand bg-success-soft/35"
+                              : "border-border-soft bg-surface"
                           }`}
                         >
-                          <div className="text-[11px] font-extrabold text-[#37473b] tabular-nums">
+                          <div className="text-[11px] font-extrabold text-content-muted tabular-nums">
                             {cell.dayNum}
                           </div>
                           <div className="space-y-1 overflow-hidden min-w-0">
@@ -1068,7 +1068,7 @@ export function TicketManagerView({
                               </NavLink>
                             ))}
                             {dayTickets.length > 3 && (
-                              <div className="text-[9.5px] font-bold text-[#526657] px-1">
+                              <div className="text-[9.5px] font-bold text-content-muted px-1">
                                 +{dayTickets.length - 3} mais
                               </div>
                             )}
@@ -1101,8 +1101,8 @@ export function TicketManagerView({
           />
 
           {/* Recent Status Transitions */}
-          <div className="bg-white rounded-2xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17]">
+          <div className="bg-surface rounded-2xl border border-border p-4 shadow-2xs space-y-3">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-content">
               Linha do Tempo Recente (# History)
             </h3>
             <div className="divide-y divide-[#eff3f0] text-xs">
@@ -1112,12 +1112,12 @@ export function TicketManagerView({
                   className="py-2 flex flex-wrap items-center justify-between gap-2"
                 >
                   <div className="flex flex-wrap items-center gap-2 min-w-0">
-                    <span className="px-2 py-0.5 rounded bg-[#f4f6f4] border border-[#e4ebe6] font-mono text-[11px] font-bold text-[#37473b] shrink-0">
+                    <span className="px-2 py-0.5 rounded bg-app border border-border-soft font-mono text-[11px] font-bold text-content-muted shrink-0">
                       {tr.date}
                     </span>
                     <NavLink
                       href={`/notas/${tr.ticketSlug}`}
-                      className="font-extrabold text-[#141f17] hover:text-[#2d6a3e] hover:underline break-words"
+                      className="font-extrabold text-content hover:text-brand hover:underline break-words"
                     >
                       <span>{tr.ticketTitle}</span>
                     </NavLink>
@@ -1133,7 +1133,7 @@ export function TicketManagerView({
                         >
                           {TICKET_STAGES[tr.fromStage].shortLabel}
                         </span>
-                        <span className="text-[#526657]">→</span>
+                        <span className="text-content-muted">→</span>
                       </>
                     )}
                     <span

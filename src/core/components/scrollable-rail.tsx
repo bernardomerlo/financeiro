@@ -19,7 +19,7 @@ export function ScrollableRail({
   className = "",
   railClassName = "overflow-x-auto no-scrollbar",
   contentClassName = "flex items-center w-max min-w-full",
-  fadeColorClass = "from-white",
+  fadeColorClass = "from-surface",
   showArrows = false,
   stepPx = 180,
   scrollContainerRef,
@@ -100,7 +100,7 @@ export function ScrollableRail({
           onClick={() => scrollByDirection(-1)}
           aria-label="Rolar abas para a esquerda"
           title="Rolar abas para a esquerda"
-          className="h-7 w-7 shrink-0 rounded-md border border-[#cfd8d2] bg-white/95 hover:bg-white active:bg-[#eff3f0] text-[#37473b] hover:text-[#141f17] shadow-2xs flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+          className="h-7 w-7 shrink-0 rounded-md border border-border bg-surface-glass hover:bg-surface active:bg-surface-raised text-content-muted hover:text-content shadow-2xs flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
@@ -137,7 +137,7 @@ export function ScrollableRail({
           onClick={() => scrollByDirection(1)}
           aria-label="Rolar abas para a direita"
           title="Rolar abas para a direita"
-          className="h-7 w-7 shrink-0 rounded-md border border-[#cfd8d2] bg-white/95 hover:bg-white active:bg-[#eff3f0] text-[#37473b] hover:text-[#141f17] shadow-2xs flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+          className="h-7 w-7 shrink-0 rounded-md border border-border bg-surface-glass hover:bg-surface active:bg-surface-raised text-content-muted hover:text-content shadow-2xs flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
         </button>

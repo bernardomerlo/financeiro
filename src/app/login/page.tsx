@@ -80,28 +80,28 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-dvh flex items-center justify-center bg-[#f4f6f4] p-4 select-none overflow-x-clip">
+    <div className="min-h-dvh flex items-center justify-center bg-app p-4 select-none overflow-x-clip">
       <motion.div
         initial={{ opacity: 0, y: 12, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={SPRING_GENTLE}
-        className="w-full max-w-xs bg-white rounded-xl border border-[#cfd8d2] shadow-lg overflow-hidden"
+        className="w-full max-w-xs bg-surface rounded-xl border border-border shadow-lg overflow-hidden"
       >
-        <div className="px-4 py-3 border-b border-[#d8e0da] bg-[#eff3f0] flex items-center justify-between">
+        <div className="px-4 py-3 border-b border-border bg-surface-raised flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded bg-[#2d6a3e] text-white flex items-center justify-center">
+            <span className="w-6 h-6 rounded bg-brand-bg text-white flex items-center justify-center">
               <Lock className="w-3.5 h-3.5" />
             </span>
-            <h1 className="text-sm font-bold text-[#141f17]">Personal Hub</h1>
+            <h1 className="text-sm font-bold text-content">Personal Hub</h1>
           </div>
-          <span className="text-[11px] font-semibold text-[#526657]">20h Cache</span>
+          <span className="text-[11px] font-semibold text-content-muted">20h Cache</span>
         </div>
 
         <form onSubmit={handleSubmit} className="p-4 space-y-3.5">
           <div>
             <label
               htmlFor="cf-password"
-              className="block text-xs font-semibold text-[#141f17] mb-1.5"
+              className="block text-xs font-semibold text-content mb-1.5"
             >
               Senha
             </label>
@@ -117,16 +117,16 @@ export default function LoginPage() {
                   if (error) setError("");
                 }}
                 placeholder="••••••••••••"
-                className={`w-full h-10 pl-3 pr-9 rounded-lg border text-base sm:text-sm font-medium text-[#141f17] focus:outline-none focus:ring-2 ${
+                className={`w-full h-10 pl-3 pr-9 rounded-lg border text-base sm:text-sm font-medium text-content focus:outline-none focus:ring-2 ${
                   error
                     ? "border-[#cc0000] focus:ring-[#cc0000]"
-                    : "border-[#c5d1c8] focus:ring-[#2d6a3e]"
+                    : "border-border focus:ring-brand"
                 }`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-2.5 p-1 text-[#526657] hover:text-[#141f17] cursor-pointer"
+                className="absolute right-2.5 p-1 text-content-muted hover:text-content cursor-pointer"
                 tabIndex={-1}
                 aria-label="Mostrar ou ocultar senha"
               >
@@ -160,7 +160,7 @@ export default function LoginPage() {
             whileTap={{ scale: 0.98 }}
             transition={SPRING_SNAPPY}
             disabled={isLoading || !password}
-            className="w-full h-9 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            className="w-full h-9 rounded-lg bg-brand-bg hover:bg-brand-strong-bg disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />

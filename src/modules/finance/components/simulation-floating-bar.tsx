@@ -78,7 +78,7 @@ export function SimulationFloatingBar({ simulationImpact }: SimulationFloatingBa
                   type="button"
                   whileTap={{ scale: 0.92 }}
                   onClick={toggleIncludeSimulations}
-                  className="h-8 lg:h-7 px-2 rounded bg-white/10 hover:bg-white/20 text-white flex items-center gap-1 cursor-pointer"
+                  className="h-8 lg:h-7 px-2 rounded bg-surface-glass/10 hover:bg-surface/20 text-white flex items-center gap-1 cursor-pointer"
                   aria-label={includeSimulations ? "Ocultar simulação" : "Mostrar simulação"}
                 >
                   {includeSimulations ? (
@@ -93,7 +93,7 @@ export function SimulationFloatingBar({ simulationImpact }: SimulationFloatingBa
                   whileTap={{ scale: 0.94 }}
                   onClick={handleDiscard}
                   disabled={isSaving}
-                  className="h-8 lg:h-7 px-2.5 rounded bg-white/10 hover:bg-[#cc0000] text-white flex items-center gap-1 cursor-pointer"
+                  className="h-8 lg:h-7 px-2.5 rounded bg-surface-glass/10 hover:bg-[#cc0000] text-white flex items-center gap-1 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Descartar</span>

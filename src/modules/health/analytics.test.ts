@@ -50,6 +50,7 @@ describe("health analytics (RN-25, RN-31)", () => {
 
   it("enforces >= 21d history guardrail and RN-31 intensity weights for ACWR", () => {
     expect(getExerciseIntensityWeight("RUNNING")).toBe(1.4);
+    expect(getExerciseIntensityWeight("Stationary Biking")).toBe(1.4);
     expect(getExerciseIntensityWeight("WEIGHT_TRAINING")).toBe(1.0);
     expect(getExerciseIntensityWeight("WALKING")).toBe(0.5);
 

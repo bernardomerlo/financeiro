@@ -75,6 +75,8 @@ interface CashflowState {
   ) => void;
   stageDailyOverride: (date: string, amount: number, note?: string) => void;
   stageDeleteTransaction: (id: string) => void;
+  stageDeleteInstallmentGroup: (groupId: string) => void;
+  stageDeleteTransactionIds: (ids: string[]) => void;
   removeStagedSimulation: (id: string) => void;
   discardAllStagedChanges: () => void;
   applyTemporaryDailyTargetInMemory: (newTarget: number, startDate: string, endDate: string) => void;
@@ -290,6 +292,35 @@ export const useCashflowStore = create<CashflowState>((set, get) => ({
       }
       return {
         stagedDeletedTxIds: [...state.stagedDeletedTxIds, id],
+      };
+    }),
+
+  stageDeleteInstallmentGroup: (groupId) =>
+    set((state) => ({
+      stagedTransactions: state.stagedTransactions.filter(
+        (t) => t.installmentGroupId !== groupId
+      ),
+      stagedDeletedTxIds: Array.from(
+        new Set([
+          ...state.stagedDeletedTxIds,
+          ...state.dbTransactions
+            .filter((t) => t.installmentGroupId === groupId)
+            .map((t) => t.id),
+        ])
+      ),
+    })),
+
+  stageDeleteTransactionIds: (ids) =>
+    set((state) => {
+      const idSet = new Set(ids);
+      const dbIdsToStage = ids.filter((id) => !id.startsWith("sim_"));
+      return {
+        stagedTransactions: state.stagedTransactions.filter(
+          (t) => !idSet.has(t.id)
+        ),
+        stagedDeletedTxIds: Array.from(
+          new Set([...state.stagedDeletedTxIds, ...dbIdsToStage])
+        ),
       };
     }),
 

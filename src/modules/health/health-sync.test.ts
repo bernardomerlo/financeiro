@@ -92,4 +92,14 @@ describe("health-sync parser & contract compatibility (automacao_samsung_health)
     expect(classifyExerciseCategory("WEIGHT_MACHINE")).toBe("gym");
     expect(classifyExerciseCategory("CYCLING")).toBe("cardio");
   });
+
+  it("classifies Stationary Biking and variants as cardio", () => {
+    expect(classifyExerciseCategory("STATIONARY_BIKING")).toBe("cardio");
+    expect(classifyExerciseCategory("Stationary Biking")).toBe("cardio");
+    expect(classifyExerciseCategory("BIKING_STATIONARY")).toBe("cardio");
+    expect(classifyExerciseCategory("EXERCISE_TYPE_BIKING_STATIONARY")).toBe("cardio");
+    expect(classifyExerciseCategory("SPINNING")).toBe("cardio");
+    expect(formatExerciseTypeLabel("STATIONARY_BIKING")).toBe("Stationary Biking");
+    expect(formatExerciseTypeLabel("Stationary Biking")).toBe("Stationary Biking");
+  });
 });

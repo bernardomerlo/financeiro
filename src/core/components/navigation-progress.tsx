@@ -108,7 +108,7 @@ export function NavigationProgress() {
           aria-label="Carregando navegação"
         >
           {/* Top 3px animated emerald progress bar */}
-          <div className="h-[3px] w-full bg-[#e8f5e9]/70 overflow-hidden">
+          <div className="h-[3px] w-full bg-success-soft/70 overflow-hidden">
             <motion.div
               className="h-full bg-gradient-to-r from-[#2d6a3e] via-[#49af5d] to-[#1b5e20]"
               initial={{ width: "0%" }}
@@ -129,7 +129,7 @@ export function NavigationProgress() {
                 transition={{ duration: 0.16, ease: "easeOut" }}
                 className="flex justify-center pt-2 px-3"
               >
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141f17]/92 text-white text-[11px] font-bold shadow-lg border border-[#2d6a3e]/60 backdrop-blur-xs">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141f17]/92 text-white text-[11px] font-bold shadow-lg border border-brand/60 backdrop-blur-xs">
                   <Loader2 className="w-3 h-3 animate-spin text-[#7bc96f]" />
                   <span>Carregando...</span>
                 </div>

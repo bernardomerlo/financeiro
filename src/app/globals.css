@@ -1,9 +1,124 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-app: var(--app-background);
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--surface-soft);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-inset: var(--surface-inset);
+  --color-content: var(--content);
+  --color-content-muted: var(--content-muted);
+  --color-content-subtle: var(--content-subtle);
+  --color-border: var(--border);
+  --color-border-soft: var(--border-soft);
+  --color-brand: var(--brand);
+  --color-brand-bg: var(--brand-bg);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-strong-bg: var(--brand-strong-bg);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-border: var(--brand-border);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-border: var(--success-border);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-border: var(--danger-border);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-border: var(--info-border);
+  --color-purple: var(--purple);
+  --color-purple-soft: var(--purple-soft);
+  --color-purple-border: var(--purple-border);
+  --color-indigo: var(--indigo);
+  --color-indigo-soft: var(--indigo-soft);
+  --color-indigo-border: var(--indigo-border);
+  --color-surface-glass: var(--surface-glass);
+}
+
 @layer base {
   :root {
     --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --topbar-h: 48px;
+    color-scheme: light;
+    --app-background: #f4f6f4;
+    --surface: #ffffff;
+    --surface-soft: #f8faf8;
+    --surface-raised: #eff3f0;
+    --surface-inset: #e4ebe6;
+    --content: #141f17;
+    --content-muted: #526657;
+    --content-subtle: #718276;
+    --border: #cfd8d2;
+    --border-soft: #e4ebe6;
+    --brand: #2d6a3e;
+    --brand-bg: #2d6a3e;
+    --brand-strong: #1b5e20;
+    --brand-strong-bg: #1b5e20;
+    --brand-soft: #e8f5e9;
+    --brand-border: #a5d6a7;
+    --success: #1b5e20;
+    --success-soft: #e8f5e9;
+    --success-border: #a5d6a7;
+    --danger: #9e1c1c;
+    --danger-soft: #ffebee;
+    --danger-border: #ef9a9a;
+    --warning: #7c5800;
+    --warning-soft: #fff3cd;
+    --warning-border: #ffe69c;
+    --info: #0369a1;
+    --info-soft: #e0f2fe;
+    --info-border: #bae6fd;
+    --purple: #6b21a8;
+    --purple-soft: #f3e8ff;
+    --purple-border: #d8b4fe;
+    --indigo: #3730a3;
+    --indigo-soft: #f5f7ff;
+    --indigo-border: #c7d2fe;
+    --surface-glass: rgb(255 255 255 / 92%);
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --app-background: #101611;
+    --surface: #18221b;
+    --surface-soft: #1d2921;
+    --surface-raised: #243229;
+    --surface-inset: #2a3930;
+    --content: #e8f0ea;
+    --content-muted: #bdcabe;
+    --content-subtle: #9aab9e;
+    --border: #405046;
+    --border-soft: #334138;
+    --brand: #8bc99a;
+    --brand-bg: #2b6238;
+    --brand-strong: #a4ddb0;
+    --brand-strong-bg: #2b6238;
+    --brand-soft: #203b28;
+    --brand-border: #41694a;
+    --success: #9cdda8;
+    --success-soft: #203b28;
+    --success-border: #41694a;
+    --danger: #ffaaaa;
+    --danger-soft: #422426;
+    --danger-border: #754044;
+    --warning: #f0cf82;
+    --warning-soft: #40351e;
+    --warning-border: #705b2d;
+    --info: #8cccf1;
+    --info-soft: #1a3542;
+    --info-border: #31596d;
+    --purple: #d8b4fe;
+    --purple-soft: #322342;
+    --purple-border: #654a81;
+    --indigo: #b8b2ff;
+    --indigo-soft: #252943;
+    --indigo-border: #525788;
+    --surface-glass: rgb(24 34 27 / 92%);
   }
 
   @media (min-width: 1024px) {
@@ -21,8 +136,8 @@
   body {
     margin: 0;
     padding: 0;
-    background-color: #f4f6f4;
-    color: #141f17;
+    background-color: var(--app-background);
+    color: var(--content);
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
@@ -66,7 +181,7 @@
 }
 
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: #c5d1c8;
+  background: var(--border);
   border-radius: 3px;
 }
 

@@ -95,13 +95,13 @@ export function KanbanBoardView({
       {columns.map((col, colIdx) => (
         <div
           key={col.name}
-          className="w-64 shrink-0 rounded-xl border border-[#cfd8d2] bg-[#f8faf8] p-2.5 flex flex-col gap-2"
+          className="w-64 shrink-0 rounded-xl border border-border bg-surface-soft p-2.5 flex flex-col gap-2"
         >
           <div className="flex items-center justify-between px-1">
-            <h3 className="text-xs font-extrabold text-[#141f17]">
+            <h3 className="text-xs font-extrabold text-content">
               {col.name}
             </h3>
-            <span className="px-1.5 py-0.5 rounded-full bg-white border border-[#d5ded8] text-[10px] font-bold text-[#526657] tabular-nums">
+            <span className="px-1.5 py-0.5 rounded-full bg-surface border border-border text-[10px] font-bold text-content-muted tabular-nums">
               {col.cards.length}
             </span>
           </div>
@@ -116,7 +116,7 @@ export function KanbanBoardView({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.96 }}
                   transition={SPRING_GENTLE}
-                  className="p-2 rounded-lg bg-white border border-[#d5ded8] shadow-2xs space-y-1.5 text-xs"
+                  className="p-2 rounded-lg bg-surface border border-border shadow-2xs space-y-1.5 text-xs"
                 >
                   <div className="flex items-start gap-1.5">
                     <motion.button
@@ -126,8 +126,8 @@ export function KanbanBoardView({
                       onClick={() => handleToggleDone(colIdx, cardIdx)}
                       className={`mt-0.5 w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                         card.done
-                          ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
-                          : "bg-white border-[#8fa395]"
+                          ? "bg-brand-bg border-brand text-white"
+                          : "bg-surface border-border"
                       }`}
                     >
                       {card.done && <Check className="w-2.5 h-2.5" />}
@@ -135,22 +135,22 @@ export function KanbanBoardView({
                     <span
                       className={`flex-1 min-w-0 break-words transition-colors ${
                         card.done
-                          ? "line-through text-[#526657]"
-                          : "text-[#141f17] font-medium"
+                          ? "line-through text-content-muted"
+                          : "text-content font-medium"
                       }`}
                     >
                       {card.title}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between pt-1 border-t border-[#eff3f0]">
+                  <div className="flex items-center justify-between pt-1 border-t border-border-soft">
                     <div className="flex items-center gap-1">
                       <motion.button
                         type="button"
                         whileTap={{ scale: 0.86 }}
                         disabled={colIdx === 0}
                         onClick={() => handleMoveCard(colIdx, cardIdx, -1)}
-                        className="p-0.5 rounded hover:bg-[#eff3f0] disabled:opacity-30 cursor-pointer"
+                        className="p-0.5 rounded hover:bg-surface-raised disabled:opacity-30 cursor-pointer"
                         title="Mover para coluna anterior"
                       >
                         <ChevronLeft className="w-3.5 h-3.5" />
@@ -160,7 +160,7 @@ export function KanbanBoardView({
                         whileTap={{ scale: 0.86 }}
                         disabled={colIdx === columns.length - 1}
                         onClick={() => handleMoveCard(colIdx, cardIdx, 1)}
-                        className="p-0.5 rounded hover:bg-[#eff3f0] disabled:opacity-30 cursor-pointer"
+                        className="p-0.5 rounded hover:bg-surface-raised disabled:opacity-30 cursor-pointer"
                         title="Mover para próxima coluna"
                       >
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -170,7 +170,7 @@ export function KanbanBoardView({
                       type="button"
                       whileTap={{ scale: 0.86 }}
                       onClick={() => handleDeleteCard(colIdx, cardIdx)}
-                      className="p-0.5 text-[#526657] hover:text-[#9e1c1c] cursor-pointer"
+                      className="p-0.5 text-content-muted hover:text-danger cursor-pointer"
                       title="Remover card"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -195,11 +195,11 @@ export function KanbanBoardView({
                 setDraftByCol((d) => ({ ...d, [colIdx]: e.target.value }))
               }
               placeholder="+ Card..."
-              className="flex-1 min-w-0 w-full h-7 px-2 rounded-lg border border-[#c5d1c8] bg-white text-[11px]"
+              className="flex-1 min-w-0 w-full h-7 px-2 rounded-lg border border-border bg-surface text-[11px]"
             />
             <button
               type="submit"
-              className="h-7 w-7 rounded-lg bg-[#2d6a3e] text-white flex items-center justify-center shrink-0 cursor-pointer"
+              className="h-7 w-7 rounded-lg bg-brand-bg text-white flex items-center justify-center shrink-0 cursor-pointer"
               title="Adicionar card"
             >
               <Plus className="w-3.5 h-3.5" />

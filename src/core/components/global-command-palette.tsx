@@ -236,18 +236,18 @@ export function GlobalCommandPalette() {
   if (isLoginPage) return null;
 
   const renderIcon = (item: { kind: string; href: string }) => {
-    if (item.kind === "note") return <FileText className="w-4 h-4 text-[#2d6a3e]" />;
+    if (item.kind === "note") return <FileText className="w-4 h-4 text-brand" />;
     if (item.kind === "book") return <BookOpen className="w-4 h-4 text-indigo-600" />;
     if (item.kind === "album") return <Disc3 className="w-4 h-4 text-[#1db954]" />;
     if (item.kind === "bujo_day") return <CalendarCheck className="w-4 h-4 text-amber-600" />;
-    if (item.href === "/") return <Home className="w-4 h-4 text-[#2d6a3e]" />;
-    if (item.href.startsWith("/bujo")) return <CalendarCheck className="w-4 h-4 text-[#2d6a3e]" />;
-    if (item.href.startsWith("/notas")) return <Layers className="w-4 h-4 text-[#2d6a3e]" />;
-    if (item.href.startsWith("/biblioteca")) return <BookOpen className="w-4 h-4 text-[#2d6a3e]" />;
+    if (item.href === "/") return <Home className="w-4 h-4 text-brand" />;
+    if (item.href.startsWith("/bujo")) return <CalendarCheck className="w-4 h-4 text-brand" />;
+    if (item.href.startsWith("/notas")) return <Layers className="w-4 h-4 text-brand" />;
+    if (item.href.startsWith("/biblioteca")) return <BookOpen className="w-4 h-4 text-brand" />;
     if (item.href.startsWith("/musica")) return <Disc3 className="w-4 h-4 text-[#1db954]" />;
-    if (item.href.startsWith("/financeiro/insights")) return <BarChart3 className="w-4 h-4 text-[#2d6a3e]" />;
-    if (item.href.startsWith("/financeiro")) return <Wallet className="w-4 h-4 text-[#2d6a3e]" />;
-    return <Activity className="w-4 h-4 text-[#2d6a3e]" />;
+    if (item.href.startsWith("/financeiro/insights")) return <BarChart3 className="w-4 h-4 text-brand" />;
+    if (item.href.startsWith("/financeiro")) return <Wallet className="w-4 h-4 text-brand" />;
+    return <Activity className="w-4 h-4 text-brand" />;
   };
 
   return (
@@ -268,14 +268,14 @@ export function GlobalCommandPalette() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: -6 }}
             transition={SPRING_SNAPPY}
-            className="w-full max-w-xl bg-white rounded-2xl border border-[#cfd8d2] shadow-2xl overflow-hidden"
+            className="w-full max-w-xl bg-surface rounded-2xl border border-border shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-        <div className="flex items-center gap-2.5 px-3.5 py-2.5 border-b border-[#e5ebe7] bg-[#f8faf8]">
+        <div className="flex items-center gap-2.5 px-3.5 py-2.5 border-b border-border-soft bg-surface-soft">
           {loading ? (
-            <Loader2 className="w-4 h-4 animate-spin text-[#2d6a3e] shrink-0" />
+            <Loader2 className="w-4 h-4 animate-spin text-brand shrink-0" />
           ) : (
-            <Search className="w-4 h-4 text-[#526657] shrink-0" />
+            <Search className="w-4 h-4 text-content-muted shrink-0" />
           )}
           <input
             ref={inputRef}
@@ -284,15 +284,15 @@ export function GlobalCommandPalette() {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleInputKeyDown}
             placeholder="Buscar notas, livros, dias do BuJo ou ir para módulo..."
-            className="flex-1 min-w-0 bg-transparent text-sm text-[#141f17] placeholder:text-[#7c8e81] focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent text-sm text-content placeholder:text-content-subtle focus:outline-none"
           />
-          <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-white border border-[#d8e0da] text-[10px] font-bold text-[#526657]">
+          <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-surface border border-border text-[10px] font-bold text-content-muted">
             ESC
           </kbd>
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="p-1 rounded-lg hover:bg-[#e5ebe7] text-[#526657] cursor-pointer shrink-0"
+            className="p-1 rounded-lg hover:bg-surface-raised text-content-muted cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -300,7 +300,7 @@ export function GlobalCommandPalette() {
 
         <div className="max-h-[55dvh] sm:max-h-[60vh] overflow-y-auto p-2 space-y-1">
           {combinedItems.length === 0 ? (
-            <div className="py-8 text-center text-xs text-[#526657]">
+            <div className="py-8 text-center text-xs text-content-muted">
               {loading
                 ? "Buscando em todo o Hub..."
                 : "Nenhum resultado encontrado para essa busca."}
@@ -316,24 +316,24 @@ export function GlobalCommandPalette() {
                   onClick={() => handleSelect(item.href)}
                   className={`w-full px-3 py-2 rounded-xl text-left flex items-center justify-between gap-2.5 transition-colors cursor-pointer ${
                     active
-                      ? "bg-[#e8f5e9] border border-[#a5d6a7]"
-                      : "hover:bg-[#f4f6f4] border border-transparent"
+                      ? "bg-success-soft border border-success-border"
+                      : "hover:bg-app border border-transparent"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-white border border-[#e5ebe7] flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-surface border border-border-soft flex items-center justify-center shrink-0">
                       {renderIcon(item)}
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-extrabold text-[#141f17] truncate">
+                      <div className="text-xs font-extrabold text-content truncate">
                         {item.title}
                       </div>
-                      <div className="text-[11px] text-[#526657] truncate">
+                      <div className="text-[11px] text-content-muted truncate">
                         {item.subtitle}
                       </div>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold text-[#526657] uppercase tracking-wider shrink-0">
+                  <span className="text-[10px] font-bold text-content-muted uppercase tracking-wider shrink-0">
                     {item.kind === "note"
                       ? "Nota"
                       : item.kind === "book"
@@ -348,7 +348,7 @@ export function GlobalCommandPalette() {
           )}
         </div>
 
-        <div className="px-3.5 py-2 border-t border-[#e5ebe7] bg-[#f8faf8] flex flex-wrap items-center justify-between gap-1 text-[10px] font-semibold text-[#526657]">
+        <div className="px-3.5 py-2 border-t border-border-soft bg-surface-soft flex flex-wrap items-center justify-between gap-1 text-[10px] font-semibold text-content-muted">
           <span>↑ ↓ navegar • Enter abrir</span>
           <span>Atalho: Ctrl + K</span>
         </div>

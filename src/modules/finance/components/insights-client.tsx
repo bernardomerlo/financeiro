@@ -987,7 +987,7 @@ export function InsightsClient({
   );
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
+    <div className="min-h-dvh flex flex-col bg-app text-content">
       <TopNavbar />
       <FinanceSubBar
         currentBalance={currentBalance}
@@ -1002,19 +1002,19 @@ export function InsightsClient({
         className="max-w-[1640px] w-full min-w-0 mx-auto px-3 sm:px-4 py-4 pb-20 space-y-4 flex-1"
       >
         {/* Top Executive Header & Multi-Dashboard Navigation Bar */}
-        <div className="bg-white rounded-2xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3 min-w-0">
+        <div className="bg-surface rounded-2xl border border-border p-3.5 shadow-2xs space-y-3 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-base font-extrabold text-[#141f17] tracking-tight break-words">
+                <h1 className="text-base font-extrabold text-content tracking-tight break-words">
                   Financial Intelligence Hub • {activeMonthCol.title}
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20] whitespace-nowrap shrink-0 tabular-nums">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-soft border border-success-border text-[10px] font-bold text-success whitespace-nowrap shrink-0 tabular-nums">
                   <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
                   <span>Score {metrics.healthScore}/100</span>
                 </span>
               </div>
-              <p className="text-[11px] text-[#526657]">
+              <p className="text-[11px] text-content-muted">
                 Clique em qualquer gráfico, barra, dia ou lançamento para inspecionar ou editar diretamente
               </p>
             </div>
@@ -1022,7 +1022,7 @@ export function InsightsClient({
             <button
               type="button"
               onClick={handleSimulateSuggestedTarget}
-              className="h-8 px-3 rounded-lg bg-[#fdf6e2] hover:bg-[#faeec9] active:bg-[#f5e3ac] border border-[#d9c27e] text-[#5c4300] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+              className="h-8 px-3 rounded-lg bg-warning-soft hover:bg-warning-soft active:bg-warning-soft border border-warning-border text-warning text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <FlaskConical className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Simular Meta Sugerida:</span>
@@ -1046,16 +1046,16 @@ export function InsightsClient({
         {/* HERO KPI ROW (Always Visible Across Dashboards — Shadcn / Horizon UI Style) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           {/* KPI 1: Saldo Final Projetado & MoM */}
-          <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between min-w-0">
+          <div className="bg-surface p-3.5 rounded-2xl border border-border shadow-2xs flex flex-col justify-between min-w-0">
             <div className="flex items-center justify-between gap-2 min-h-[24px] min-w-0">
-              <span className="text-[11px] font-bold text-[#526657] uppercase tracking-wider whitespace-nowrap truncate">
+              <span className="text-[11px] font-bold text-content-muted uppercase tracking-wider whitespace-nowrap truncate">
                 Projeção Fim Mês
               </span>
               <span
                 className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap shrink-0 tabular-nums ${
                   metrics.balanceMoMDelta >= 0
-                    ? "bg-[#e8f5e9] text-[#1b5e20]"
-                    : "bg-[#ffebee] text-[#9e1c1c]"
+                    ? "bg-success-soft text-success"
+                    : "bg-danger-soft text-danger"
                 }`}
               >
                 {metrics.balanceMoMDelta >= 0 ? (
@@ -1066,30 +1066,30 @@ export function InsightsClient({
                 <span>{formatBRL(metrics.balanceMoMDelta, true)}</span>
               </span>
             </div>
-            <div className="text-xl font-extrabold text-[#141f17] tabular-nums leading-tight mt-1.5">
+            <div className="text-xl font-extrabold text-content tabular-nums leading-tight mt-1.5">
               {formatBRL(projectedEndOfMonth)}
             </div>
-            <div className="flex items-center justify-between gap-2 text-[11px] text-[#526657] tabular-nums mt-1 pt-1.5 border-t border-[#eff3f0]">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-content-muted tabular-nums mt-1 pt-1.5 border-t border-border-soft">
               <span className="truncate">Hoje: {formatBRL(currentBalance)}</span>
-              <span className="font-semibold text-[#2d6a3e] whitespace-nowrap shrink-0">
+              <span className="font-semibold text-brand whitespace-nowrap shrink-0">
                 {metrics.cashRunwayDays}d autonomia
               </span>
             </div>
           </div>
 
           {/* KPI 2: Resultado Líquido & Taxa de Poupança */}
-          <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between min-w-0">
+          <div className="bg-surface p-3.5 rounded-2xl border border-border shadow-2xs flex flex-col justify-between min-w-0">
             <div className="flex items-center justify-between gap-2 min-h-[24px] min-w-0">
-              <span className="text-[11px] font-bold text-[#526657] uppercase tracking-wider whitespace-nowrap truncate">
+              <span className="text-[11px] font-bold text-content-muted uppercase tracking-wider whitespace-nowrap truncate">
                 Resultado do Mês
               </span>
               <span
                 className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap shrink-0 tabular-nums ${
                   metrics.savingsRatePct >= 15
-                    ? "bg-[#e8f5e9] text-[#1b5e20]"
+                    ? "bg-success-soft text-success"
                     : metrics.savingsRatePct >= 0
-                    ? "bg-[#fff3cd] text-[#7c5800]"
-                    : "bg-[#ffebee] text-[#9e1c1c]"
+                    ? "bg-warning-soft text-warning"
+                    : "bg-danger-soft text-danger"
                 }`}
               >
                 Poupança: {metrics.savingsRatePct}%
@@ -1097,12 +1097,12 @@ export function InsightsClient({
             </div>
             <div
               className={`text-xl font-extrabold tabular-nums leading-tight mt-1.5 ${
-                metrics.monthNetFlow >= 0 ? "text-[#1b5e20]" : "text-[#9e1c1c]"
+                metrics.monthNetFlow >= 0 ? "text-success" : "text-danger"
               }`}
             >
               {formatBRL(metrics.monthNetFlow, true)}
             </div>
-            <div className="flex items-center justify-between gap-2 text-[11px] text-[#526657] tabular-nums mt-1 pt-1.5 border-t border-[#eff3f0]">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-content-muted tabular-nums mt-1 pt-1.5 border-t border-border-soft">
               <span className="truncate">Entr: {formatBRL(metrics.monthIncome)}</span>
               <span className="whitespace-nowrap shrink-0">
                 Saíd: {formatBRL(metrics.monthTotalOut)}
@@ -1111,9 +1111,9 @@ export function InsightsClient({
           </div>
 
           {/* KPI 3: Média Diária Real vs Meta */}
-          <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between min-w-0">
+          <div className="bg-surface p-3.5 rounded-2xl border border-border shadow-2xs flex flex-col justify-between min-w-0">
             <div className="flex items-center justify-between gap-2 min-h-[24px] min-w-0">
-              <span className="text-[11px] font-bold text-[#526657] uppercase tracking-wider whitespace-nowrap truncate">
+              <span className="text-[11px] font-bold text-content-muted uppercase tracking-wider whitespace-nowrap truncate">
                 Ritmo Diário ({metrics.effectiveDaysCount}d)
               </span>
               <button
@@ -1121,10 +1121,10 @@ export function InsightsClient({
                 onClick={() => setSettingsModalOpen(true)}
                 title="Alterar meta diária e configurações"
                 aria-label={`Alterar meta diária atual de ${formatBRL(metrics.targetPerDay)}`}
-                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap shrink-0 tabular-nums cursor-pointer hover:brightness-95 active:scale-[0.98] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] ${
+                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap shrink-0 tabular-nums cursor-pointer hover:brightness-95 active:scale-[0.98] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   metrics.averageActualDaily <= metrics.targetPerDay
-                    ? "bg-[#e8f5e9] text-[#1b5e20]"
-                    : "bg-[#ffebee] text-[#9e1c1c]"
+                    ? "bg-success-soft text-success"
+                    : "bg-danger-soft text-danger"
                 }`}
               >
                 <SlidersHorizontal
@@ -1137,14 +1137,14 @@ export function InsightsClient({
             <div
               className={`text-xl font-extrabold tabular-nums leading-tight mt-1.5 ${
                 metrics.averageActualDaily <= metrics.targetPerDay
-                  ? "text-[#1b5e20]"
-                  : "text-[#9e1c1c]"
+                  ? "text-success"
+                  : "text-danger"
               }`}
             >
               {formatBRL(metrics.averageActualDaily)}
-              <span className="text-xs font-semibold text-[#526657]">/dia</span>
+              <span className="text-xs font-semibold text-content-muted">/dia</span>
             </div>
-            <div className="flex items-center justify-between gap-2 text-[11px] text-[#526657] tabular-nums mt-1 pt-1.5 border-t border-[#eff3f0]">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-content-muted tabular-nums mt-1 pt-1.5 border-t border-border-soft">
               <span className="truncate">Úteis: {formatBRL(metrics.weekdayAvg)}</span>
               <span className="whitespace-nowrap shrink-0">
                 FDS: {formatBRL(metrics.weekendAvg)}
@@ -1153,12 +1153,12 @@ export function InsightsClient({
           </div>
 
           {/* KPI 4: Economia Acumulada na Meta & Streak */}
-          <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between min-w-0">
+          <div className="bg-surface p-3.5 rounded-2xl border border-border shadow-2xs flex flex-col justify-between min-w-0">
             <div className="flex items-center justify-between gap-2 min-h-[24px] min-w-0">
-              <span className="text-[11px] font-bold text-[#526657] uppercase tracking-wider whitespace-nowrap truncate">
+              <span className="text-[11px] font-bold text-content-muted uppercase tracking-wider whitespace-nowrap truncate">
                 Balanço da Meta
               </span>
-              <span className="px-1.5 py-0.5 rounded-md bg-[#eff3f0] text-[#141f17] text-[10px] font-bold whitespace-nowrap shrink-0 tabular-nums">
+              <span className="px-1.5 py-0.5 rounded-md bg-surface-raised text-content text-[10px] font-bold whitespace-nowrap shrink-0 tabular-nums">
                 {metrics.daysWithinTarget}/{metrics.effectiveDaysCount}d (
                 {metrics.adherencePct}%)
               </span>
@@ -1166,13 +1166,13 @@ export function InsightsClient({
             <div
               className={`text-xl font-extrabold tabular-nums leading-tight mt-1.5 ${
                 metrics.netSavingsToDate >= 0
-                  ? "text-[#1b5e20]"
-                  : "text-[#9e1c1c]"
+                  ? "text-success"
+                  : "text-danger"
               }`}
             >
               {formatBRL(metrics.netSavingsToDate, true)}
             </div>
-            <div className="flex items-center justify-between gap-2 text-[11px] text-[#526657] tabular-nums mt-1 pt-1.5 border-t border-[#eff3f0]">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-content-muted tabular-nums mt-1 pt-1.5 border-t border-border-soft">
               <span className="truncate">🔥 Streak: {metrics.currentStreak}d</span>
               <span className="whitespace-nowrap shrink-0">
                 Zero gasto: {metrics.zeroSpendDaysCount}d
@@ -1188,16 +1188,16 @@ export function InsightsClient({
               metrics.lowestDay &&
               setSelectedDayForDetail(metrics.lowestDay.date, "expense_daily")
             }
-            className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between text-left w-full min-w-0 cursor-pointer hover:border-[#2d6a3e] active:bg-[#f7faf8] disabled:cursor-default disabled:hover:border-[#cfd8d2] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+            className="bg-surface p-3.5 rounded-2xl border border-border shadow-2xs flex flex-col justify-between text-left w-full min-w-0 cursor-pointer hover:border-brand active:bg-surface-soft disabled:cursor-default disabled:hover:border-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             <span className="flex items-center justify-between gap-2 min-h-[24px] w-full min-w-0">
-              <span className="text-[11px] font-bold text-[#526657] uppercase tracking-wider whitespace-nowrap truncate">
+              <span className="text-[11px] font-bold text-content-muted uppercase tracking-wider whitespace-nowrap truncate">
                 Vale de Liquidez
               </span>
               <span
                 className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap shrink-0 tabular-nums ${
                   metrics.lowestDay?.liquidity.badgeClass ||
-                  "bg-[#eff3f0] text-[#141f17]"
+                  "bg-surface-raised text-content"
                 }`}
               >
                 Dia{" "}
@@ -1206,16 +1206,16 @@ export function InsightsClient({
                   : "-"}
               </span>
             </span>
-            <span className="block text-xl font-extrabold text-[#141f17] tabular-nums leading-tight mt-1.5">
+            <span className="block text-xl font-extrabold text-content tabular-nums leading-tight mt-1.5">
               {metrics.lowestDay
                 ? formatBRL(metrics.lowestDay.projectedBalance)
                 : "-"}
             </span>
-            <span className="flex items-center justify-between gap-2 w-full text-[11px] text-[#526657] mt-1 pt-1.5 border-t border-[#eff3f0]">
+            <span className="flex items-center justify-between gap-2 w-full text-[11px] text-content-muted mt-1 pt-1.5 border-t border-border-soft">
               <span className="truncate">
                 Faixa: {metrics.lowestDay?.liquidity.label || "Seguro"}
               </span>
-              <span className="text-[#2d6a3e] font-semibold whitespace-nowrap shrink-0">
+              <span className="text-brand font-semibold whitespace-nowrap shrink-0">
                 Ver dia →
               </span>
             </span>
@@ -1230,17 +1230,17 @@ export function InsightsClient({
             {/* Row A: Financial Health Score Radial Card (4 cols) + 90-Day Waterline Trajectory (8 cols) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
               {/* Financial Health Score Gauge Card (Vision UI / Horizon Style) */}
-              <div className="lg:col-span-4 bg-white p-4 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between">
+              <div className="lg:col-span-4 bg-surface p-4 rounded-2xl border border-border shadow-2xs flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                    <h2 className="text-xs font-extrabold text-content uppercase tracking-wider">
                       Score de Saúde Financeira
                     </h2>
-                    <p className="text-[11px] text-[#526657]">
+                    <p className="text-[11px] text-content-muted">
                       Índice composto de liquidez, meta e poupança
                     </p>
                   </div>
-                  <Award className="w-4 h-4 text-[#2d6a3e]" />
+                  <Award className="w-4 h-4 text-brand" />
                 </div>
 
                 {/* Radial SVG Gauge */}
@@ -1278,10 +1278,10 @@ export function InsightsClient({
                       />
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                      <span className="text-2xl font-extrabold text-[#141f17] tabular-nums leading-none">
+                      <span className="text-2xl font-extrabold text-content tabular-nums leading-none">
                         {metrics.healthScore}
                       </span>
-                      <span className="text-[10px] font-bold text-[#526657] uppercase mt-0.5">
+                      <span className="text-[10px] font-bold text-content-muted uppercase mt-0.5">
                         / 100 pts
                       </span>
                     </div>
@@ -1291,14 +1291,14 @@ export function InsightsClient({
                   <div className="flex-1 w-full min-w-0 space-y-2 text-[11px]">
                     <div>
                       <div className="flex justify-between font-semibold">
-                        <span className="text-[#526657]">Disciplina Meta</span>
-                        <span className="text-[#141f17] tabular-nums">
+                        <span className="text-content-muted">Disciplina Meta</span>
+                        <span className="text-content tabular-nums">
                           {metrics.healthPillars.adherenceScore}/30
                         </span>
                       </div>
-                      <div className="h-1.5 w-full rounded-full bg-[#eff3f0] overflow-hidden mt-0.5">
+                      <div className="h-1.5 w-full rounded-full bg-surface-raised overflow-hidden mt-0.5">
                         <div
-                          className="h-full bg-[#2d6a3e] rounded-full"
+                          className="h-full bg-brand-bg rounded-full"
                           style={{
                             width: `${
                               (metrics.healthPillars.adherenceScore / 30) * 100
@@ -1310,12 +1310,12 @@ export function InsightsClient({
 
                     <div>
                       <div className="flex justify-between font-semibold">
-                        <span className="text-[#526657]">Colchão Liquidez</span>
-                        <span className="text-[#141f17] tabular-nums">
+                        <span className="text-content-muted">Colchão Liquidez</span>
+                        <span className="text-content tabular-nums">
                           {metrics.healthPillars.liquidityScore}/25
                         </span>
                       </div>
-                      <div className="h-1.5 w-full rounded-full bg-[#eff3f0] overflow-hidden mt-0.5">
+                      <div className="h-1.5 w-full rounded-full bg-surface-raised overflow-hidden mt-0.5">
                         <div
                           className="h-full bg-[#0284c7] rounded-full"
                           style={{
@@ -1329,12 +1329,12 @@ export function InsightsClient({
 
                     <div>
                       <div className="flex justify-between font-semibold">
-                        <span className="text-[#526657]">Taxa Poupança</span>
-                        <span className="text-[#141f17] tabular-nums">
+                        <span className="text-content-muted">Taxa Poupança</span>
+                        <span className="text-content tabular-nums">
                           {metrics.healthPillars.savingsScore}/25
                         </span>
                       </div>
-                      <div className="h-1.5 w-full rounded-full bg-[#eff3f0] overflow-hidden mt-0.5">
+                      <div className="h-1.5 w-full rounded-full bg-surface-raised overflow-hidden mt-0.5">
                         <div
                           className="h-full bg-[#7c3aed] rounded-full"
                           style={{
@@ -1348,12 +1348,12 @@ export function InsightsClient({
 
                     <div>
                       <div className="flex justify-between font-semibold">
-                        <span className="text-[#526657]">Folga Acumulada</span>
-                        <span className="text-[#141f17] tabular-nums">
+                        <span className="text-content-muted">Folga Acumulada</span>
+                        <span className="text-content tabular-nums">
                           {metrics.healthPillars.budgetCushionScore}/20
                         </span>
                       </div>
-                      <div className="h-1.5 w-full rounded-full bg-[#eff3f0] overflow-hidden mt-0.5">
+                      <div className="h-1.5 w-full rounded-full bg-surface-raised overflow-hidden mt-0.5">
                         <div
                           className="h-full bg-[#d97706] rounded-full"
                           style={{
@@ -1369,9 +1369,9 @@ export function InsightsClient({
                 </div>
 
                 {/* Bottom Status Strip */}
-                <div className="pt-2 border-t border-[#eff3f0] flex items-center justify-between text-[11px]">
-                  <span className="text-[#526657]">Comprometimento Renda:</span>
-                  <span className="font-bold text-[#141f17] tabular-nums">
+                <div className="pt-2 border-t border-border-soft flex items-center justify-between text-[11px]">
+                  <span className="text-content-muted">Comprometimento Renda:</span>
+                  <span className="font-bold text-content tabular-nums">
                     {Number(
                       (
                         metrics.fixedShareOfIncomePct +
@@ -1384,34 +1384,34 @@ export function InsightsClient({
               </div>
 
               {/* 90-Day Waterline Trajectory (8 cols) */}
-              <div className="lg:col-span-8 bg-white p-4 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between">
+              <div className="lg:col-span-8 bg-surface p-4 rounded-2xl border border-border shadow-2xs flex flex-col justify-between">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <div>
-                    <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                    <h2 className="text-xs font-extrabold text-content uppercase tracking-wider">
                       Linha d&apos;Água Trimestral (90 Dias)
                     </h2>
-                    <p className="text-[11px] text-[#526657]">
+                    <p className="text-[11px] text-content-muted">
                       Passe o mouse para inspecionar e clique para abrir o dia
                     </p>
                   </div>
 
                   {hoveredCurveDay ? (
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 bg-[#eff3f0] px-2.5 py-1 rounded-lg border border-[#d5ded8] text-xs tabular-nums">
-                      <span className="font-bold text-[#141f17]">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 bg-surface-raised px-2.5 py-1 rounded-lg border border-border text-xs tabular-nums">
+                      <span className="font-bold text-content">
                         {formatFullDate(hoveredCurveDay.date)}
                       </span>
                       {hoveredCurveDay.dailyAmount > 0 && (
-                        <span className="text-[#7c5800] font-semibold">
+                        <span className="text-warning font-semibold">
                           Diário: {formatBRL(hoveredCurveDay.dailyAmount)}
                         </span>
                       )}
                       {hoveredCurveDay.fixedExpenseTotal > 0 && (
-                        <span className="text-[#9e1c1c] font-semibold">
+                        <span className="text-danger font-semibold">
                           Saída: {formatBRL(hoveredCurveDay.fixedExpenseTotal)}
                         </span>
                       )}
                       {hoveredCurveDay.incomeTotal > 0 && (
-                        <span className="text-[#1b5e20] font-semibold">
+                        <span className="text-success font-semibold">
                           Entr: +{formatBRL(hoveredCurveDay.incomeTotal)}
                         </span>
                       )}
@@ -1423,15 +1423,15 @@ export function InsightsClient({
                     </div>
                   ) : (
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold">
-                      <span className="flex items-center gap-1 text-[#1b5e20]">
+                      <span className="flex items-center gap-1 text-success">
                         <span className="w-2.5 h-0.5 bg-[#6aa84f] inline-block" />
                         <span>Zona Segura (R$ 3k)</span>
                       </span>
-                      <span className="flex items-center gap-1 text-[#8c3d00]">
+                      <span className="flex items-center gap-1 text-warning">
                         <span className="w-2.5 h-0.5 bg-[#e68a00] inline-block" />
                         <span>Alerta (R$ 1,5k)</span>
                       </span>
-                      <span className="font-bold text-[#2d6a3e]">
+                      <span className="font-bold text-brand">
                         Fim Trimestre:{" "}
                         {formatBRL(
                           projection.quarterEndRow?.projectedBalance ?? 0
@@ -1515,7 +1515,7 @@ export function InsightsClient({
 
                     <polyline
                       fill="none"
-                      stroke="#2d6a3e"
+                      stroke="var(--brand)"
                       strokeWidth="2.4"
                       points={svgCurve.projectedPoints}
                     />
@@ -1533,7 +1533,7 @@ export function InsightsClient({
                                 y1={0}
                                 x2={x}
                                 y2={svgCurve.height}
-                                stroke="#141f17"
+                                stroke="var(--content)"
                                 strokeDasharray="2 2"
                                 strokeWidth="1"
                               />
@@ -1541,7 +1541,7 @@ export function InsightsClient({
                                 cx={x}
                                 cy={svgCurve.toY(d.projectedBalance)}
                                 r={4.5}
-                                fill="#2d6a3e"
+                                fill="var(--brand)"
                                 stroke="#ffffff"
                                 strokeWidth="2"
                               />
@@ -1565,12 +1565,12 @@ export function InsightsClient({
                   </svg>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-2 text-[10px] font-semibold text-[#526657] pt-1.5 border-t border-[#eff3f0]">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-2 text-[10px] font-semibold text-content-muted pt-1.5 border-t border-border-soft">
                   <span>
                     {prevMonthCol.title} (Fim:{" "}
                     {formatBRL(prevMonthCol.endingBalance)})
                   </span>
-                  <span className="text-[#1b5e20] font-bold sm:text-center">
+                  <span className="text-success font-bold sm:text-center">
                     {activeMonthCol.title} (Fim:{" "}
                     {formatBRL(activeMonthCol.endingBalance)})
                   </span>
@@ -1585,27 +1585,27 @@ export function InsightsClient({
             {/* Row B: 4 Actionable Smart Optimization Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
               {/* Card 1 */}
-              <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between gap-2.5">
+              <div className="bg-surface p-3.5 rounded-2xl border border-border shadow-2xs flex flex-col justify-between gap-2.5">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#141f17] flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                    <span className="text-xs font-bold text-content flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-brand" />
                       <span>Ritmo Dias Úteis x FDS</span>
                     </span>
-                    <span className="text-[10px] font-bold text-[#1b5e20] bg-[#e8f5e9] px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] font-bold text-success bg-success-soft px-1.5 py-0.5 rounded">
                       +R$ 484/mês
                     </span>
                   </div>
                   <div className="mt-2 space-y-1 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-[#526657]">Média Seg-Sex:</span>
-                      <span className="font-semibold text-[#141f17]">
+                      <span className="text-content-muted">Média Seg-Sex:</span>
+                      <span className="font-semibold text-content">
                         {formatBRL(metrics.weekdayAvg)}/dia
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#526657]">Média Sáb-Dom:</span>
-                      <span className="font-semibold text-[#7c5800]">
+                      <span className="text-content-muted">Média Sáb-Dom:</span>
+                      <span className="font-semibold text-warning">
                         {formatBRL(metrics.weekendAvg)}/dia
                       </span>
                     </div>
@@ -1614,9 +1614,9 @@ export function InsightsClient({
                 <button
                   type="button"
                   onClick={handleSimulateWeekdayPatternInDecember}
-                  className="w-full h-8 px-2.5 rounded-lg bg-[#eff3f0] hover:bg-[#dce6df] text-[#141f17] border border-[#cfd8d2] text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                  className="w-full h-8 px-2.5 rounded-lg bg-surface-raised hover:bg-surface-inset text-content border border-border text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors"
                 >
-                  <FlaskConical className="w-3 h-3 text-[#2d6a3e]" />
+                  <FlaskConical className="w-3 h-3 text-brand" />
                   <span>
                     Projetar R$ 28 / R$ 50 em{" "}
                     {nextMonthCol.title.split(" ")[0]}
@@ -1625,14 +1625,14 @@ export function InsightsClient({
               </div>
 
               {/* Card 2 */}
-              <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between gap-2.5">
+              <div className="bg-surface p-3.5 rounded-2xl border border-border shadow-2xs flex flex-col justify-between gap-2.5">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#141f17] flex items-center gap-1.5">
+                    <span className="text-xs font-bold text-content flex items-center gap-1.5">
                       <AlertTriangle className="w-3.5 h-3.5 text-[#e68a00]" />
                       <span>Proteção Pré-Salário</span>
                     </span>
-                    <span className="text-[10px] font-bold text-[#8c3d00] bg-[#fff3e0] px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] font-bold text-warning bg-warning-soft px-1.5 py-0.5 rounded">
                       {metrics.lowestDay
                         ? formatShortDate(metrics.lowestDay.date)
                         : "-"}
@@ -1640,18 +1640,18 @@ export function InsightsClient({
                   </div>
                   <div className="mt-2 space-y-1 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-[#526657]">Piso projetado:</span>
-                      <span className="font-semibold text-[#8c3d00]">
+                      <span className="text-content-muted">Piso projetado:</span>
+                      <span className="font-semibold text-warning">
                         {metrics.lowestDay
                           ? formatBRL(metrics.lowestDay.projectedBalance)
                           : "-"}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#526657]">
+                      <span className="text-content-muted">
                         Margem p/ faixa R$ 1,5k:
                       </span>
-                      <span className="font-semibold text-[#141f17]">
+                      <span className="font-semibold text-content">
                         {formatBRL(metrics.deficitToYellowZone)}
                       </span>
                     </div>
@@ -1660,7 +1660,7 @@ export function InsightsClient({
                 <button
                   type="button"
                   onClick={handleSimulatePreSalaryProtection}
-                  className="w-full h-8 px-2.5 rounded-lg bg-[#fdf6e2] hover:bg-[#faeec9] text-[#5c4300] border border-[#d9c27e] text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                  className="w-full h-8 px-2.5 rounded-lg bg-warning-soft hover:bg-warning-soft text-warning border border-warning-border text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors"
                 >
                   <FlaskConical className="w-3 h-3" />
                   <span>Simular R$ 15/dia nos dias críticos</span>
@@ -1668,29 +1668,29 @@ export function InsightsClient({
               </div>
 
               {/* Card 3 */}
-              <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between gap-2.5">
+              <div className="bg-surface p-3.5 rounded-2xl border border-border shadow-2xs flex flex-col justify-between gap-2.5">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#141f17] flex items-center gap-1.5">
-                      <PiggyBank className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                    <span className="text-xs font-bold text-content flex items-center gap-1.5">
+                      <PiggyBank className="w-3.5 h-3.5 text-brand" />
                       <span>Capacidade de Aporte</span>
                     </span>
-                    <span className="text-[10px] font-bold text-[#1b5e20] bg-[#e8f5e9] px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] font-bold text-success bg-success-soft px-1.5 py-0.5 rounded">
                       Colchão R$ 2k
                     </span>
                   </div>
                   <div className="mt-2 space-y-1 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-[#526657]">Aporte seguro:</span>
-                      <span className="font-bold text-[#1b5e20]">
+                      <span className="text-content-muted">Aporte seguro:</span>
+                      <span className="font-bold text-success">
                         {formatBRL(metrics.safeInvestmentNextMonth)}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#526657]">
+                      <span className="text-content-muted">
                         Superávit Trimestre:
                       </span>
-                      <span className="font-semibold text-[#141f17]">
+                      <span className="font-semibold text-content">
                         {formatBRL(
                           (projection.quarterEndRow?.projectedBalance ?? 0) -
                             activeSettings.initialBalance,
@@ -1704,9 +1704,9 @@ export function InsightsClient({
                   type="button"
                   disabled={metrics.safeInvestmentNextMonth <= 0}
                   onClick={handleSimulateNextMonthAporte}
-                  className="w-full h-8 px-2.5 rounded-lg bg-[#eff3f0] hover:bg-[#dce6df] text-[#141f17] border border-[#cfd8d2] text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-50"
+                  className="w-full h-8 px-2.5 rounded-lg bg-surface-raised hover:bg-surface-inset text-content border border-border text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-50"
                 >
-                  <FlaskConical className="w-3 h-3 text-[#2d6a3e]" />
+                  <FlaskConical className="w-3 h-3 text-brand" />
                   <span>
                     Simular Aporte de{" "}
                     {formatBRL(metrics.safeInvestmentNextMonth)}
@@ -1715,20 +1715,20 @@ export function InsightsClient({
               </div>
 
               {/* Card 4 */}
-              <div className="bg-white p-3.5 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between gap-2">
+              <div className="bg-surface p-3.5 rounded-2xl border border-border shadow-2xs flex flex-col justify-between gap-2">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#141f17] flex items-center gap-1.5">
-                      <TrendingDown className="w-3.5 h-3.5 text-[#9e1c1c]" />
+                    <span className="text-xs font-bold text-content flex items-center gap-1.5">
+                      <TrendingDown className="w-3.5 h-3.5 text-danger" />
                       <span>Maiores Estouros</span>
                     </span>
-                    <span className="text-[10px] font-bold text-[#9e1c1c] bg-[#ffebee] px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] font-bold text-danger bg-danger-soft px-1.5 py-0.5 rounded">
                       Top 3: +{formatBRL(metrics.top3OutliersExcess)}
                     </span>
                   </div>
                   <div className="mt-2 space-y-1">
                     {metrics.outlierDays.length === 0 ? (
-                      <div className="text-[11px] text-[#526657] py-2">
+                      <div className="text-[11px] text-content-muted py-2">
                         Nenhum dia estourou a meta até agora.
                       </div>
                     ) : (
@@ -1739,12 +1739,12 @@ export function InsightsClient({
                           onClick={() =>
                             setSelectedDayForDetail(od.date, "expense_daily")
                           }
-                          className="w-full flex items-center justify-between text-xs px-1.5 py-0.5 rounded hover:bg-[#eff3f0] cursor-pointer"
+                          className="w-full flex items-center justify-between text-xs px-1.5 py-0.5 rounded hover:bg-surface-raised cursor-pointer"
                         >
-                          <span className="font-medium text-[#526657]">
+                          <span className="font-medium text-content-muted">
                             {formatFullDate(od.date)}
                           </span>
-                          <span className="font-bold text-[#9e1c1c]">
+                          <span className="font-bold text-danger">
                             {formatBRL(od.dailyAmount)}
                           </span>
                         </button>
@@ -1758,20 +1758,20 @@ export function InsightsClient({
             {/* Row C in Overview: Quick Bento Preview of Category Breakdown + Daily Bar Chart + 3-Month Summary */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
               {/* Mini Category Donut & Top Tags (5 cols) */}
-              <div className="lg:col-span-5 bg-white p-4 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between">
+              <div className="lg:col-span-5 bg-surface p-4 rounded-2xl border border-border shadow-2xs flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-2">
                   <div>
-                    <h3 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                    <h3 className="text-xs font-extrabold text-content uppercase tracking-wider">
                       Distribuição por Tags ({activeMonthCol.title})
                     </h3>
-                    <p className="text-[11px] text-[#526657]">
+                    <p className="text-[11px] text-content-muted">
                       Saídas + Diário agrupados por categoria
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setActiveTab("categories")}
-                    className="text-[11px] font-bold text-[#2d6a3e] hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-brand hover:underline cursor-pointer"
                   >
                     Ver Pareto →
                   </button>
@@ -1800,22 +1800,22 @@ export function InsightsClient({
                           setSelectedTagFilter(item.tag);
                           setActiveTab("categories");
                         }}
-                        className="w-full flex items-center justify-between gap-2 text-xs px-2 py-1 rounded-lg hover:bg-[#eff3f0] transition-colors cursor-pointer"
+                        className="w-full flex items-center justify-between gap-2 text-xs px-2 py-1 rounded-lg hover:bg-surface-raised transition-colors cursor-pointer"
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
                           <span
                             className="w-2.5 h-2.5 rounded-full shrink-0"
                             style={{ backgroundColor: item.color }}
                           />
-                          <span className="font-semibold text-[#141f17] truncate">
+                          <span className="font-semibold text-content truncate">
                             {item.tag}
                           </span>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0 tabular-nums">
-                          <span className="font-bold text-[#141f17]">
+                          <span className="font-bold text-content">
                             {formatBRL(item.total)}
                           </span>
-                          <span className="text-[10px] font-semibold text-[#526657] w-9 text-right">
+                          <span className="text-[10px] font-semibold text-content-muted w-9 text-right">
                             {item.sharePct}%
                           </span>
                         </div>
@@ -1824,24 +1824,24 @@ export function InsightsClient({
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#eff3f0] flex items-center justify-between text-[11px] text-[#526657]">
+                <div className="pt-2 border-t border-border-soft flex items-center justify-between text-[11px] text-content-muted">
                   <span>
                     {tagAnalytics.totalTransactionsCount} lançamentos analisados
                   </span>
-                  <span className="font-bold text-[#141f17]">
+                  <span className="font-bold text-content">
                     Total: {formatBRL(tagAnalytics.grandTotal)}
                   </span>
                 </div>
               </div>
 
               {/* Daily Deviation Bar Chart (7 cols) */}
-              <div className="lg:col-span-7 bg-white p-4 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between">
+              <div className="lg:col-span-7 bg-surface p-4 rounded-2xl border border-border shadow-2xs flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-2">
                   <div>
-                    <h3 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                    <h3 className="text-xs font-extrabold text-content uppercase tracking-wider">
                       Gasto Diário vs. Teto ({activeMonthCol.title})
                     </h3>
-                    <p className="text-[11px] text-[#526657]">
+                    <p className="text-[11px] text-content-muted">
                       Verde: dentro da meta • Laranja: acima de{" "}
                       {formatBRL(metrics.targetPerDay)} • Clique na barra para
                       editar o dia
@@ -1850,7 +1850,7 @@ export function InsightsClient({
                   <button
                     type="button"
                     onClick={() => setActiveTab("heatmap")}
-                    className="text-[11px] font-bold text-[#2d6a3e] hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-brand hover:underline cursor-pointer"
                   >
                     Mapa de Calor →
                   </button>
@@ -1859,7 +1859,7 @@ export function InsightsClient({
                 <div className="overflow-x-auto thin-scroll -mx-1 px-1">
                   <div className="relative h-44 pt-5 pb-1 flex items-end gap-1 min-w-[520px] sm:min-w-0 select-none">
                     <div
-                      className="absolute left-0 right-0 border-t border-dashed border-[#2d6a3e] pointer-events-none z-10"
+                      className="absolute left-0 right-0 border-t border-dashed border-brand pointer-events-none z-10"
                       style={{
                         bottom: `${Math.min(
                           90,
@@ -1893,9 +1893,9 @@ export function InsightsClient({
                           <div
                             className={`w-full rounded-t transition-all group-hover:opacity-85 ${
                               d.isToday
-                                ? "bg-[#1b5e20] ring-2 ring-[#2d6a3e]"
+                                ? "bg-brand-strong-bg ring-2 ring-brand"
                                 : d.isFuture
-                                ? "bg-[#e3ebe5] border border-dashed border-[#6e8574]"
+                                ? "bg-surface-raised border border-dashed border-[#6e8574]"
                                 : isOver
                                 ? "bg-[#e68a00]"
                                 : d.dailyAmount === 0
@@ -1907,8 +1907,8 @@ export function InsightsClient({
                           <span
                             className={`mt-1 text-[9px] ${
                               d.isToday
-                                ? "font-bold text-[#1b5e20]"
-                                : "text-[#526657]"
+                                ? "font-bold text-success"
+                                : "text-content-muted"
                             }`}
                           >
                             {String(d.dayOfMonth).padStart(2, "0")}
@@ -1922,23 +1922,23 @@ export function InsightsClient({
             </div>
 
             {/* Compact Shortcut to Central BI 360° (RN-22: cross-module analytics migrated to /insights) */}
-            <div className="bg-gradient-to-r from-[#f6fbf7] to-[#eef6f0] rounded-2xl border border-[#b7dfc2] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-gradient-to-r from-[#f6fbf7] to-[#eef6f0] rounded-2xl border border-success-border p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#2d6a3e] text-white flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-brand-bg text-white flex items-center justify-center shrink-0">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-extrabold text-[#141f17]">
+                  <div className="text-xs font-extrabold text-content">
                     Análises Cruzadas (Sono × Gastos, Vitality Score & Data Health) agora vivem na Central BI 360°
                   </div>
-                  <p className="text-[11px] text-[#4e6153]">
+                  <p className="text-[11px] text-content-muted">
                     Explore correlações com defasagem temporal (Spearman ρ), alertas compostos e auditoria de dados em todos os módulos do Hub.
                   </p>
                 </div>
               </div>
               <NavLink
                 href="/insights"
-                className="h-9 px-4 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors"
+                className="h-9 px-4 rounded-xl bg-brand-bg hover:bg-brand-strong-bg text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors"
               >
                 <span>Abrir Central BI 360°</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1991,10 +1991,10 @@ export function InsightsClient({
         {activeTab === "categories" && (
           <div className="space-y-4">
             {/* Filters Bar */}
-            <div className="bg-white p-3 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-wrap items-center justify-between gap-2">
+            <div className="bg-surface p-3 rounded-2xl border border-border shadow-2xs flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
-                <span className="text-xs font-bold text-[#141f17] flex items-center gap-1 shrink-0">
-                  <Filter className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                <span className="text-xs font-bold text-content flex items-center gap-1 shrink-0">
+                  <Filter className="w-3.5 h-3.5 text-brand" />
                   <span>Período:</span>
                 </span>
                 <SegmentedTabs<"month" | "quarter">
@@ -2033,7 +2033,7 @@ export function InsightsClient({
                 <button
                   type="button"
                   onClick={() => setSelectedTagFilter(null)}
-                  className="h-7 px-2.5 rounded-lg bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] text-xs font-bold flex items-center gap-1 cursor-pointer"
+                  className="h-7 px-2.5 rounded-lg bg-success-soft border border-success-border text-success text-xs font-bold flex items-center gap-1 cursor-pointer"
                 >
                   <span>Filtro ativo: {selectedTagFilter}</span>
                   <span>✕</span>
@@ -2043,17 +2043,17 @@ export function InsightsClient({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
               {/* Left: Donut Chart + Pareto 80/20 Ranking (6 cols) */}
-              <div className="lg:col-span-6 bg-white p-4 rounded-2xl border border-[#cfd8d2] shadow-2xs space-y-4">
+              <div className="lg:col-span-6 bg-surface p-4 rounded-2xl border border-border shadow-2xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                    <h2 className="text-xs font-extrabold text-content uppercase tracking-wider">
                       Curva de Pareto 80/20 por Tag / Categoria
                     </h2>
-                    <p className="text-[11px] text-[#526657]">
+                    <p className="text-[11px] text-content-muted">
                       Clique em uma tag para filtrar os lançamentos ao lado
                     </p>
                   </div>
-                  <span className="text-xs font-extrabold text-[#141f17] tabular-nums">
+                  <span className="text-xs font-extrabold text-content tabular-nums">
                     Total: {formatBRL(tagAnalytics.grandTotal)}
                   </span>
                 </div>
@@ -2072,7 +2072,7 @@ export function InsightsClient({
 
                   <div className="flex-1 w-full space-y-2">
                     {tagAnalytics.breakdown.length === 0 ? (
-                      <div className="text-xs text-[#526657] text-center py-6">
+                      <div className="text-xs text-content-muted text-center py-6">
                         Nenhum gasto encontrado para este filtro.
                       </div>
                     ) : (
@@ -2091,8 +2091,8 @@ export function InsightsClient({
                             }
                             className={`w-full p-2 rounded-xl border text-left transition-all cursor-pointer ${
                               isSelected
-                                ? "bg-[#eef6f0] border-[#2d6a3e] ring-1 ring-[#2d6a3e]"
-                                : "bg-[#f8faf8] border-[#e4ebe6] hover:border-[#b9c7bd]"
+                                ? "bg-success-soft border-brand ring-1 ring-brand"
+                                : "bg-surface-soft border-border-soft hover:border-border"
                             }`}
                           >
                             <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
@@ -2101,25 +2101,25 @@ export function InsightsClient({
                                   className="w-3 h-3 rounded-full shrink-0"
                                   style={{ backgroundColor: item.color }}
                                 />
-                                <span className="font-bold text-[#141f17] truncate">
+                                <span className="font-bold text-content truncate">
                                   {item.tag}
                                 </span>
-                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-white border border-[#d5ded8] text-[#526657] font-semibold shrink-0">
+                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-surface border border-border text-content-muted font-semibold shrink-0">
                                   {item.count}x • Méd{" "}
                                   {formatBRL(item.avgTicket)}
                                 </span>
                               </div>
                               <div className="text-right tabular-nums shrink-0">
-                                <span className="font-extrabold text-[#141f17]">
+                                <span className="font-extrabold text-content">
                                   {formatBRL(item.total)}
                                 </span>
-                                <span className="ml-1.5 text-[11px] font-bold text-[#2d6a3e]">
+                                <span className="ml-1.5 text-[11px] font-bold text-brand">
                                   ({item.sharePct}%)
                                 </span>
                               </div>
                             </div>
 
-                            <div className="mt-1.5 h-1.5 w-full rounded-full bg-[#e4ebe6] overflow-hidden">
+                            <div className="mt-1.5 h-1.5 w-full rounded-full bg-surface-inset overflow-hidden">
                               <div
                                 className="h-full rounded-full transition-all"
                                 style={{
@@ -2137,32 +2137,32 @@ export function InsightsClient({
               </div>
 
               {/* Right: Top Transactions & Merchants Explorer (6 cols) */}
-              <div className="lg:col-span-6 bg-white p-4 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between space-y-3">
+              <div className="lg:col-span-6 bg-surface p-4 rounded-2xl border border-border shadow-2xs flex flex-col justify-between space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                    <h2 className="text-xs font-extrabold text-content uppercase tracking-wider">
                       Ranking de Lançamentos ({tagAnalytics.filteredItems.length})
                     </h2>
-                    <p className="text-[11px] text-[#526657]">
+                    <p className="text-[11px] text-content-muted">
                       Maiores gastos individuais • Clique para editar no dia
                     </p>
                   </div>
 
                   <div className="relative w-full sm:w-48">
-                    <Search className="w-3.5 h-3.5 text-[#526657] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-content-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={txSearchQuery}
                       onChange={(e) => setTxSearchQuery(e.target.value)}
                       placeholder="Buscar descrição ou tag..."
-                      className="w-full h-8 pl-8 pr-2.5 rounded-lg border border-[#c5d1c8] text-xs text-[#141f17]"
+                      className="w-full h-8 pl-8 pr-2.5 rounded-lg border border-border text-xs text-content"
                     />
                   </div>
                 </div>
 
-                <div className="max-h-[370px] overflow-y-auto thin-scroll divide-y divide-[#eff3f0] border border-[#e4ebe6] rounded-xl">
+                <div className="max-h-[370px] overflow-y-auto thin-scroll divide-y divide-[#eff3f0] border border-border-soft rounded-xl">
                   {tagAnalytics.filteredItems.length === 0 ? (
-                    <div className="p-8 text-center text-xs text-[#526657]">
+                    <div className="p-8 text-center text-xs text-content-muted">
                       Nenhum lançamento encontrado.
                     </div>
                   ) : (
@@ -2173,37 +2173,37 @@ export function InsightsClient({
                         onClick={() =>
                           setSelectedDayForDetail(item.date, item.type)
                         }
-                        className="w-full px-3 py-2.5 flex items-center justify-between gap-2 hover:bg-[#f4f8f5] text-left transition-colors cursor-pointer"
+                        className="w-full px-3 py-2.5 flex items-center justify-between gap-2 hover:bg-surface-soft text-left transition-colors cursor-pointer"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span
                               className={`px-1.5 py-0.2 rounded text-[10px] font-bold uppercase ${
                                 item.type === "expense_daily"
-                                  ? "bg-[#fff3cd] text-[#7c5800]"
-                                  : "bg-[#ffebee] text-[#9e1c1c]"
+                                  ? "bg-warning-soft text-warning"
+                                  : "bg-danger-soft text-danger"
                               }`}
                             >
                               {item.type === "expense_daily"
                                 ? "Diário"
                                 : "Saída"}
                             </span>
-                            <span className="text-xs font-bold text-[#141f17] truncate">
+                            <span className="text-xs font-bold text-content truncate">
                               {item.title}
                               {item.installmentLabel
                                 ? ` (${item.installmentLabel})`
                                 : ""}
                             </span>
-                            <span className="px-1.5 py-0.2 rounded bg-[#eff3f0] border border-[#d5ded8] text-[10px] font-semibold text-[#4e6153]">
+                            <span className="px-1.5 py-0.2 rounded bg-surface-raised border border-border text-[10px] font-semibold text-content-muted">
                               {item.tag}
                             </span>
                           </div>
-                          <div className="text-[11px] text-[#526657] mt-0.5">
+                          <div className="text-[11px] text-content-muted mt-0.5">
                             {formatFullDate(item.date)}
                           </div>
                         </div>
 
-                        <span className="text-xs font-extrabold text-[#9e1c1c] tabular-nums shrink-0">
+                        <span className="text-xs font-extrabold text-danger tabular-nums shrink-0">
                           - {formatBRL(item.amount)}
                         </span>
                       </button>
@@ -2222,13 +2222,13 @@ export function InsightsClient({
           <div className="space-y-4">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
               {/* Calendar Heatmap Matrix (7 cols) */}
-              <div className="lg:col-span-7 bg-white p-4 rounded-2xl border border-[#cfd8d2] shadow-2xs space-y-3">
+              <div className="lg:col-span-7 bg-surface p-4 rounded-2xl border border-border shadow-2xs space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                    <h2 className="text-xs font-extrabold text-content uppercase tracking-wider">
                       Mapa de Calor Diário • {activeMonthCol.title}
                     </h2>
-                    <p className="text-[11px] text-[#526657]">
+                    <p className="text-[11px] text-content-muted">
                       Intensidade de gasto por dia do mês • Clique em qualquer
                       dia para editar
                     </p>
@@ -2236,16 +2236,16 @@ export function InsightsClient({
 
                   {/* Legend */}
                   <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
-                    <span className="px-1.5 py-0.5 rounded bg-[#d1fae5] text-[#065f46]">
+                    <span className="px-1.5 py-0.5 rounded bg-success-soft text-success">
                       R$ 0
                     </span>
-                    <span className="px-1.5 py-0.5 rounded bg-[#dcfce7] text-[#166534]">
+                    <span className="px-1.5 py-0.5 rounded bg-success-soft text-success">
                       ≤ Meta
                     </span>
-                    <span className="px-1.5 py-0.5 rounded bg-[#fef3c7] text-[#92400e]">
+                    <span className="px-1.5 py-0.5 rounded bg-warning-soft text-warning">
                       &gt; Meta
                     </span>
-                    <span className="px-1.5 py-0.5 rounded bg-[#fee2e2] text-[#991b1b]">
+                    <span className="px-1.5 py-0.5 rounded bg-danger-soft text-danger">
                       Estouro
                     </span>
                   </div>
@@ -2254,7 +2254,7 @@ export function InsightsClient({
                 {/* 7-Column Calendar Header + Cells (scroll contained on mobile) */}
                 <div className="overflow-x-auto thin-scroll -mx-1 px-1">
                   <div className="min-w-[460px] sm:min-w-0 space-y-1.5">
-                    <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-[#526657]">
+                    <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-content-muted">
                       {WEEKDAY_LABELS.map((w) => (
                         <div key={w} className="py-1">
                           {w}
@@ -2268,7 +2268,7 @@ export function InsightsClient({
                           return (
                             <div
                               key={cell.key}
-                              className="h-16 rounded-xl bg-[#f8faf8] border border-dashed border-[#e4ebe6]"
+                              className="h-16 rounded-xl bg-surface-soft border border-dashed border-border-soft"
                             />
                           );
                         }
@@ -2277,25 +2277,25 @@ export function InsightsClient({
                           d.dailyTarget > 0 ? d.dailyAmount / d.dailyTarget : 0;
 
                         let boxClass =
-                          "bg-white border-[#d5ded8] text-[#141f17]";
+                          "bg-surface border-border text-content";
                         if (d.isFuture) {
                           boxClass =
-                            "bg-[#f8faf8] border-dashed border-[#c5d1c8] text-[#526657]";
+                            "bg-surface-soft border-dashed border-border text-content-muted";
                         } else if (d.dailyAmount === 0) {
                           boxClass =
-                            "bg-[#d1fae5] border-[#6ee7b7] text-[#065f46]";
+                            "bg-success-soft border-[#6ee7b7] text-success";
                         } else if (ratio <= 0.75) {
                           boxClass =
-                            "bg-[#dcfce7] border-[#86efac] text-[#166534]";
+                            "bg-success-soft border-[#86efac] text-success";
                         } else if (ratio <= 1) {
                           boxClass =
                             "bg-[#f0fdf4] border-[#bbf7d0] text-[#15803d]";
                         } else if (ratio <= 1.5) {
                           boxClass =
-                            "bg-[#fef3c7] border-[#fde68a] text-[#92400e]";
+                            "bg-warning-soft border-warning-border text-warning";
                         } else {
                           boxClass =
-                            "bg-[#fee2e2] border-[#fca5a5] text-[#991b1b]";
+                            "bg-danger-soft border-danger-border text-danger";
                         }
 
                         return (
@@ -2307,7 +2307,7 @@ export function InsightsClient({
                             }
                             className={`h-16 min-w-0 overflow-hidden p-1.5 rounded-xl border flex flex-col justify-between text-left transition-transform hover:scale-[1.03] cursor-pointer ${boxClass} ${
                               d.isToday
-                                ? "ring-2 ring-[#1b5e20] shadow-sm"
+                                ? "ring-2 ring-brand-strong-bg shadow-sm"
                                 : ""
                             }`}
                           >
@@ -2316,7 +2316,7 @@ export function InsightsClient({
                                 {String(d.dayOfMonth).padStart(2, "0")}
                               </span>
                               {d.isToday && (
-                                <span className="px-1 py-0.2 rounded bg-[#1b5e20] text-white text-[8px] font-bold shrink-0">
+                                <span className="px-1 py-0.2 rounded bg-brand-strong-bg text-white text-[8px] font-bold shrink-0">
                                   HOJE
                                 </span>
                               )}
@@ -2333,12 +2333,12 @@ export function InsightsClient({
               </div>
 
               {/* 7-Day Weekday Profile & Streaks (5 cols) */}
-              <div className="lg:col-span-5 bg-white p-4 rounded-2xl border border-[#cfd8d2] shadow-2xs flex flex-col justify-between space-y-4">
+              <div className="lg:col-span-5 bg-surface p-4 rounded-2xl border border-border shadow-2xs flex flex-col justify-between space-y-4">
                 <div>
-                  <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                  <h2 className="text-xs font-extrabold text-content uppercase tracking-wider">
                     Perfil por Dia da Semana (Seg a Dom)
                   </h2>
-                  <p className="text-[11px] text-[#526657]">
+                  <p className="text-[11px] text-content-muted">
                     Média histórica de gasto diário em cada dia da semana
                   </p>
                 </div>
@@ -2358,26 +2358,26 @@ export function InsightsClient({
                     return (
                       <div key={w.label} className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-[#141f17] flex items-center gap-1.5">
+                          <span className="font-bold text-content flex items-center gap-1.5">
                             <span className="w-8">{w.label}</span>
                             {w.isWeekend && (
-                              <span className="px-1.5 py-0.2 rounded bg-[#fff3cd] text-[#7c5800] text-[9.5px] font-bold">
+                              <span className="px-1.5 py-0.2 rounded bg-warning-soft text-warning text-[9.5px] font-bold">
                                 FDS
                               </span>
                             )}
                           </span>
                           <span
                             className={`font-extrabold tabular-nums ${
-                              isOver ? "text-[#9e1c1c]" : "text-[#1b5e20]"
+                              isOver ? "text-danger" : "text-success"
                             }`}
                           >
                             {formatBRL(w.avg)}/dia
                           </span>
                         </div>
-                        <div className="h-2 w-full rounded-full bg-[#eff3f0] overflow-hidden">
+                        <div className="h-2 w-full rounded-full bg-surface-raised overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
-                              isOver ? "bg-[#e68a00]" : "bg-[#2d6a3e]"
+                              isOver ? "bg-[#e68a00]" : "bg-brand-bg"
                             }`}
                             style={{ width: `${Math.max(4, pct)}%` }}
                           />
@@ -2388,28 +2388,28 @@ export function InsightsClient({
                 </div>
 
                 {/* Discipline & Streak Badges */}
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#eff3f0] text-center">
-                  <div className="p-2 rounded-xl bg-[#eff3f0] border border-[#d5ded8]">
-                    <div className="text-[10px] font-bold text-[#526657] uppercase">
+                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border-soft text-center">
+                  <div className="p-2 rounded-xl bg-surface-raised border border-border">
+                    <div className="text-[10px] font-bold text-content-muted uppercase">
                       Melhor Streak
                     </div>
-                    <div className="text-sm font-extrabold text-[#1b5e20] mt-0.5">
+                    <div className="text-sm font-extrabold text-success mt-0.5">
                       {metrics.bestStreak} dias
                     </div>
                   </div>
-                  <div className="p-2 rounded-xl bg-[#eff3f0] border border-[#d5ded8]">
-                    <div className="text-[10px] font-bold text-[#526657] uppercase">
+                  <div className="p-2 rounded-xl bg-surface-raised border border-border">
+                    <div className="text-[10px] font-bold text-content-muted uppercase">
                       Mais Econômico
                     </div>
-                    <div className="text-sm font-extrabold text-[#141f17] mt-0.5">
+                    <div className="text-sm font-extrabold text-content mt-0.5">
                       {metrics.lowestSpendDow?.label || "-"}
                     </div>
                   </div>
-                  <div className="p-2 rounded-xl bg-[#eff3f0] border border-[#d5ded8]">
-                    <div className="text-[10px] font-bold text-[#526657] uppercase">
+                  <div className="p-2 rounded-xl bg-surface-raised border border-border">
+                    <div className="text-[10px] font-bold text-content-muted uppercase">
                       Maior Gasto
                     </div>
-                    <div className="text-sm font-extrabold text-[#9e1c1c] mt-0.5">
+                    <div className="text-sm font-extrabold text-danger mt-0.5">
                       {metrics.highestSpendDow?.label || "-"}
                     </div>
                   </div>
@@ -2441,26 +2441,26 @@ export function InsightsClient({
                 return (
                   <div
                     key={mCol.yearMonth}
-                    className={`bg-white p-4 rounded-2xl border shadow-2xs space-y-3 ${
+                    className={`bg-surface p-4 rounded-2xl border shadow-2xs space-y-3 ${
                       mCol.isCurrentMonth
-                        ? "border-[#2d6a3e] ring-1 ring-[#2d6a3e]"
-                        : "border-[#cfd8d2]"
+                        ? "border-brand ring-1 ring-brand"
+                        : "border-border"
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <div>
-                        <span className="text-[10px] font-bold text-[#2d6a3e] uppercase">
+                        <span className="text-[10px] font-bold text-brand uppercase">
                           {mCol.roleLabel}
                         </span>
-                        <h3 className="text-sm font-extrabold text-[#141f17]">
+                        <h3 className="text-sm font-extrabold text-content">
                           {mCol.title}
                         </h3>
                       </div>
                       <span
                         className={`px-2 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${
                           net >= 0
-                            ? "bg-[#e8f5e9] text-[#1b5e20]"
-                            : "bg-[#ffebee] text-[#9e1c1c]"
+                            ? "bg-success-soft text-success"
+                            : "bg-danger-soft text-danger"
                         }`}
                       >
                         {formatBRL(net, true)}
@@ -2471,14 +2471,14 @@ export function InsightsClient({
                     <div className="space-y-2 text-xs tabular-nums">
                       <div>
                         <div className="flex justify-between font-semibold">
-                          <span className="text-[#526657]">Entradas</span>
-                          <span className="text-[#1b5e20] font-bold">
+                          <span className="text-content-muted">Entradas</span>
+                          <span className="text-success font-bold">
                             {formatBRL(mCol.totalIncome)}
                           </span>
                         </div>
-                        <div className="h-2 rounded-full bg-[#eff3f0] overflow-hidden mt-0.5">
+                        <div className="h-2 rounded-full bg-surface-raised overflow-hidden mt-0.5">
                           <div
-                            className="h-full bg-[#2d6a3e] rounded-full"
+                            className="h-full bg-brand-bg rounded-full"
                             style={{
                               width: `${
                                 (mCol.totalIncome / maxBar) * 100
@@ -2490,12 +2490,12 @@ export function InsightsClient({
 
                       <div>
                         <div className="flex justify-between font-semibold">
-                          <span className="text-[#526657]">Saídas Fixas</span>
-                          <span className="text-[#9e1c1c] font-bold">
+                          <span className="text-content-muted">Saídas Fixas</span>
+                          <span className="text-danger font-bold">
                             {formatBRL(mCol.totalFixedExpense)}
                           </span>
                         </div>
-                        <div className="h-2 rounded-full bg-[#eff3f0] overflow-hidden mt-0.5">
+                        <div className="h-2 rounded-full bg-surface-raised overflow-hidden mt-0.5">
                           <div
                             className="h-full bg-[#e06666] rounded-full"
                             style={{
@@ -2509,12 +2509,12 @@ export function InsightsClient({
 
                       <div>
                         <div className="flex justify-between font-semibold">
-                          <span className="text-[#526657]">Gasto Diário</span>
-                          <span className="text-[#7c5800] font-bold">
+                          <span className="text-content-muted">Gasto Diário</span>
+                          <span className="text-warning font-bold">
                             {formatBRL(mCol.totalDailySpend)}
                           </span>
                         </div>
-                        <div className="h-2 rounded-full bg-[#eff3f0] overflow-hidden mt-0.5">
+                        <div className="h-2 rounded-full bg-surface-raised overflow-hidden mt-0.5">
                           <div
                             className="h-full bg-[#f59e0b] rounded-full"
                             style={{
@@ -2527,11 +2527,11 @@ export function InsightsClient({
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-[#eff3f0] flex items-center justify-between text-xs">
-                      <span className="text-[#526657] font-medium">
+                    <div className="pt-2 border-t border-border-soft flex items-center justify-between text-xs">
+                      <span className="text-content-muted font-medium">
                         Saldo Fim do Mês:
                       </span>
-                      <span className="font-extrabold text-[#141f17] tabular-nums">
+                      <span className="font-extrabold text-content tabular-nums">
                         {formatBRL(mCol.endingBalance)}
                       </span>
                     </div>
@@ -2543,20 +2543,20 @@ export function InsightsClient({
             {/* Row 2: 50/30/20 Income Allocation Benchmark + Weekly Burn-Rate */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
               {/* 50/30/20 Benchmark (6 cols) */}
-              <div className="lg:col-span-6 bg-white p-4 rounded-2xl border border-[#cfd8d2] shadow-2xs space-y-3">
+              <div className="lg:col-span-6 bg-surface p-4 rounded-2xl border border-border shadow-2xs space-y-3">
                 <div>
-                  <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                  <h2 className="text-xs font-extrabold text-content uppercase tracking-wider">
                     Alocação da Renda (Benchmark 50 / 30 / 20) •{" "}
                     {activeMonthCol.title}
                   </h2>
-                  <p className="text-[11px] text-[#526657]">
+                  <p className="text-[11px] text-content-muted">
                     Como cada R$ 100 de Entrada está distribuído entre Saídas,
                     Diário e Poupança
                   </p>
                 </div>
 
                 {/* Stacked Bar */}
-                <div className="h-5 w-full rounded-xl bg-[#eff3f0] overflow-hidden flex border border-[#cfd8d2]">
+                <div className="h-5 w-full rounded-xl bg-surface-raised overflow-hidden flex border border-border">
                   <div
                     className="h-full bg-[#e06666] transition-all"
                     style={{
@@ -2579,7 +2579,7 @@ export function InsightsClient({
                   />
                   {metrics.savingsRatePct > 0 && (
                     <div
-                      className="h-full bg-[#2d6a3e] transition-all"
+                      className="h-full bg-brand-bg transition-all"
                       style={{
                         width: `${Math.min(
                           100,
@@ -2592,38 +2592,38 @@ export function InsightsClient({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                  <div className="p-2.5 rounded-xl bg-[#ffebee]/60 border border-[#ef9a9a]">
-                    <div className="text-[10px] font-bold text-[#9e1c1c] uppercase">
+                  <div className="p-2.5 rounded-xl bg-danger-soft/60 border border-danger-border">
+                    <div className="text-[10px] font-bold text-danger uppercase">
                       Saídas Fixas (Ideal ≤ 50%)
                     </div>
-                    <div className="text-base font-extrabold text-[#141f17] tabular-nums mt-0.5">
+                    <div className="text-base font-extrabold text-content tabular-nums mt-0.5">
                       {metrics.fixedShareOfIncomePct}%
                     </div>
-                    <div className="text-[11px] text-[#526657] tabular-nums">
+                    <div className="text-[11px] text-content-muted tabular-nums">
                       {formatBRL(metrics.monthFixedOut)}
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-[#fff3cd]/60 border border-[#ffe69c]">
-                    <div className="text-[10px] font-bold text-[#7c5800] uppercase">
+                  <div className="p-2.5 rounded-xl bg-warning-soft/60 border border-warning-border">
+                    <div className="text-[10px] font-bold text-warning uppercase">
                       Diário Variável (Ideal ≤ 30%)
                     </div>
-                    <div className="text-base font-extrabold text-[#141f17] tabular-nums mt-0.5">
+                    <div className="text-base font-extrabold text-content tabular-nums mt-0.5">
                       {metrics.dailyShareOfIncomePct}%
                     </div>
-                    <div className="text-[11px] text-[#526657] tabular-nums">
+                    <div className="text-[11px] text-content-muted tabular-nums">
                       {formatBRL(metrics.monthDailyOut)}
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-[#e8f5e9]/70 border border-[#a5d6a7]">
-                    <div className="text-[10px] font-bold text-[#1b5e20] uppercase">
+                  <div className="p-2.5 rounded-xl bg-success-soft/70 border border-success-border">
+                    <div className="text-[10px] font-bold text-success uppercase">
                       Margem Livre (Ideal ≥ 20%)
                     </div>
-                    <div className="text-base font-extrabold text-[#1b5e20] tabular-nums mt-0.5">
+                    <div className="text-base font-extrabold text-success tabular-nums mt-0.5">
                       {metrics.savingsRatePct}%
                     </div>
-                    <div className="text-[11px] text-[#526657] tabular-nums">
+                    <div className="text-[11px] text-content-muted tabular-nums">
                       {formatBRL(metrics.monthNetFlow, true)}
                     </div>
                   </div>
@@ -2631,12 +2631,12 @@ export function InsightsClient({
               </div>
 
               {/* Weekly Burn-Rate (6 cols) */}
-              <div className="lg:col-span-6 bg-white p-4 rounded-2xl border border-[#cfd8d2] shadow-2xs space-y-3">
+              <div className="lg:col-span-6 bg-surface p-4 rounded-2xl border border-border shadow-2xs space-y-3">
                 <div>
-                  <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                  <h2 className="text-xs font-extrabold text-content uppercase tracking-wider">
                     Velocidade de Gasto por Semana • {activeMonthCol.title}
                   </h2>
-                  <p className="text-[11px] text-[#526657]">
+                  <p className="text-[11px] text-content-muted">
                     Comparativo entre o orçamento semanal permitido e o gasto
                     diário acumulado
                   </p>
@@ -2646,27 +2646,27 @@ export function InsightsClient({
                   {metrics.weeklyBreakdown.map((w) => (
                     <div
                       key={w.id}
-                      className="p-2 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] flex flex-wrap items-center justify-between gap-2 min-w-0"
+                      className="p-2 rounded-xl bg-surface-soft border border-border-soft flex flex-wrap items-center justify-between gap-2 min-w-0"
                     >
                       <div className="min-w-0">
-                        <div className="font-bold text-[#141f17]">
+                        <div className="font-bold text-content">
                           {w.label}
                         </div>
-                        <div className="text-[11px] text-[#526657]">
+                        <div className="text-[11px] text-content-muted">
                           Média: {formatBRL(w.avgDaily)}/dia • Teto sem:{" "}
                           {formatBRL(w.budgetAllowed)}
                         </div>
                       </div>
 
                       <div className="text-right shrink-0">
-                        <div className="font-extrabold text-[#141f17]">
+                        <div className="font-extrabold text-content">
                           Diário: {formatBRL(w.dailySum)}
                         </div>
                         <div
                           className={`text-[11px] font-bold ${
                             w.diffFromTarget >= 0
-                              ? "text-[#1b5e20]"
-                              : "text-[#9e1c1c]"
+                              ? "text-success"
+                              : "text-danger"
                           }`}
                         >
                           {w.diffFromTarget >= 0 ? "Economia: " : "Excesso: "}
@@ -2687,17 +2687,17 @@ export function InsightsClient({
         {activeTab === "audit" && (
           <div className="space-y-4">
             {/* Interactive What-If Simulator Card */}
-            <div className="bg-white p-4 rounded-2xl border border-[#cfd8d2] shadow-2xs space-y-3">
+            <div className="bg-surface p-4 rounded-2xl border border-border shadow-2xs space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
-                    <FlaskConical className="w-4 h-4 text-[#2d6a3e]" />
+                  <h2 className="text-xs font-extrabold text-content uppercase tracking-wider flex items-center gap-1.5">
+                    <FlaskConical className="w-4 h-4 text-brand" />
                     <span>
                       Simulador de Stress-Test (Dias Restantes de{" "}
                       {activeMonthCol.title})
                     </span>
                   </h2>
-                  <p className="text-[11px] text-[#526657]">
+                  <p className="text-[11px] text-content-muted">
                     Ajuste o teto diário para os{" "}
                     <strong>{metrics.futureDays.length} dias futuros</strong> do
                     mês e veja o efeito imediato no saldo final
@@ -2709,7 +2709,7 @@ export function InsightsClient({
                   <button
                     type="button"
                     onClick={discardAllStagedChanges}
-                    className="h-8 px-3 rounded-lg border border-[#ef9a9a] bg-[#ffebee] text-[#9e1c1c] text-xs font-bold flex items-center gap-1 cursor-pointer"
+                    className="h-8 px-3 rounded-lg border border-danger-border bg-danger-soft text-danger text-xs font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Limpar Simulações Ativas</span>
@@ -2717,13 +2717,13 @@ export function InsightsClient({
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-[#f8faf8] p-3.5 rounded-xl border border-[#e4ebe6]">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-surface-soft p-3.5 rounded-xl border border-border-soft">
                 <div className="md:col-span-6 space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#526657]">
+                    <span className="font-semibold text-content-muted">
                       Novo Teto Diário Simulado:
                     </span>
-                    <span className="text-base font-extrabold text-[#2d6a3e] tabular-nums">
+                    <span className="text-base font-extrabold text-brand tabular-nums">
                       {formatBRL(effectiveSliderValue)}/dia
                     </span>
                   </div>
@@ -2738,7 +2738,7 @@ export function InsightsClient({
                     }
                     className="w-full accent-[#2d6a3e] cursor-pointer"
                   />
-                  <div className="flex justify-between text-[10px] font-semibold text-[#526657]">
+                  <div className="flex justify-between text-[10px] font-semibold text-content-muted">
                     <span>R$ 0 (Zero)</span>
                     <span>Meta Atual ({formatBRL(metrics.targetPerDay)})</span>
                     <span>R$ 150/dia</span>
@@ -2747,19 +2747,19 @@ export function InsightsClient({
 
                 <div className="md:col-span-6 flex flex-wrap items-center justify-between gap-3">
                   <div className="space-y-0.5 tabular-nums">
-                    <div className="text-[11px] text-[#526657]">
+                    <div className="text-[11px] text-content-muted">
                       Impacto nos {metrics.futureDays.length} dias restantes:
                     </div>
                     <div
                       className={`text-sm font-extrabold ${
                         sliderProjectedDelta >= 0
-                          ? "text-[#1b5e20]"
-                          : "text-[#9e1c1c]"
+                          ? "text-success"
+                          : "text-danger"
                       }`}
                     >
                       {formatBRL(sliderProjectedDelta, true)} no Fim do Mês
                     </div>
-                    <div className="text-xs font-bold text-[#141f17]">
+                    <div className="text-xs font-bold text-content">
                       Novo Saldo Fim Mês:{" "}
                       {formatBRL(
                         Number(
@@ -2774,7 +2774,7 @@ export function InsightsClient({
                   <button
                     type="button"
                     onClick={handleApplyCustomSliderSimulation}
-                    className="h-9 px-4 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                    className="h-9 px-4 rounded-xl bg-brand-bg hover:bg-brand-strong-bg text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
                   >
                     <FlaskConical className="w-3.5 h-3.5" />
                     <span>Aplicar na Planilha</span>
@@ -2784,10 +2784,10 @@ export function InsightsClient({
             </div>
 
             {/* Full Daily Audit Table */}
-            <div className="bg-white rounded-2xl border border-[#cfd8d2] shadow-2xs overflow-hidden">
-              <div className="p-3 border-b border-[#e4ebe6] flex flex-wrap items-center justify-between gap-2">
+            <div className="bg-surface rounded-2xl border border-border shadow-2xs overflow-hidden">
+              <div className="p-3 border-b border-border-soft flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                  <h3 className="text-xs font-extrabold text-content uppercase tracking-wider">
                     Auditoria Diária: Poderia Gastar x Gastou (
                     {filteredAuditRows.length} dias)
                   </h3>
@@ -2813,7 +2813,7 @@ export function InsightsClient({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[680px] text-left border-collapse text-xs tabular-nums">
                   <thead>
-                    <tr className="bg-[#eff3f0] border-b border-[#cfd8d2] text-[11px] font-bold text-[#141f17]">
+                    <tr className="bg-surface-raised border-b border-border text-[11px] font-bold text-content">
                       <th className="py-2 px-3 whitespace-nowrap">Data</th>
                       <th className="py-2 px-3 text-right whitespace-nowrap">Meta (Dia)</th>
                       <th className="py-2 px-3 text-right whitespace-nowrap">Gasto (Dia)</th>
@@ -2855,21 +2855,21 @@ export function InsightsClient({
                             value: formatBRL(day.dailyAmount),
                             className: `text-right font-semibold ${
                               day.dailyAmount > day.dailyTarget
-                                ? "text-[#9e1c1c]"
-                                : "text-[#141f17]"
+                                ? "text-danger"
+                                : "text-content"
                             }`,
                             scope: "expense_daily",
                           },
                           {
                             value: formatBRL(dayDiff, true),
                             className: `text-right font-semibold ${
-                              dayDiff >= 0 ? "text-[#1b5e20]" : "text-[#9e1c1c]"
+                              dayDiff >= 0 ? "text-success" : "text-danger"
                             }`,
                             scope: "expense_daily",
                           },
                           {
                             value: formatBRL(runningAllowed),
-                            className: "text-right text-[#4e6153]",
+                            className: "text-right text-content-muted",
                             scope: "expense_daily",
                           },
                           {
@@ -2881,8 +2881,8 @@ export function InsightsClient({
                             value: formatBRL(cumulativeDiff, true),
                             className: `text-right font-bold ${
                               cumulativeDiff >= 0
-                                ? "text-[#1b5e20]"
-                                : "text-[#9e1c1c]"
+                                ? "text-success"
+                                : "text-danger"
                             }`,
                             scope: "expense_daily",
                           },
@@ -2904,8 +2904,8 @@ export function InsightsClient({
                               day.isToday
                                 ? "bg-[#bdd7c5] font-bold"
                                 : day.isPast
-                                ? "bg-[#dce6df]"
-                                : "bg-white"
+                                ? "bg-surface-inset"
+                                : "bg-surface"
                             }`}
                           >
                             <td
@@ -3045,15 +3045,15 @@ function DonutChartSvg({
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3 pointer-events-none">
         {activeItem ? (
           <>
-            <span className="text-[10px] font-bold text-[#526657] truncate max-w-[85px]">
+            <span className="text-[10px] font-bold text-content-muted truncate max-w-[85px]">
               {activeItem.tag}
             </span>
-            <span className="text-xs font-extrabold text-[#141f17] tabular-nums leading-tight">
+            <span className="text-xs font-extrabold text-content tabular-nums leading-tight">
               {activeItem.sharePct}%
             </span>
           </>
         ) : (
-          <span className="text-[10px] font-bold text-[#526657]">Sem dados</span>
+          <span className="text-[10px] font-bold text-content-muted">Sem dados</span>
         )}
       </div>
     </div>

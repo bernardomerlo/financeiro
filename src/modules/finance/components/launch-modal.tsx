@@ -14,6 +14,7 @@ import {
   Loader2,
   Pencil,
   Trash2,
+  Ban,
   Plus,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -34,8 +35,14 @@ import {
   createTagAction,
   deleteTransactionAction,
   fetchInitialCashflowData,
+  setRecurringOccurrenceStatusAction,
   updateTransactionAction,
 } from "@/app/actions";
+import {
+  getActiveRecurringRulesForDate,
+  resolveRecurringDeleteTarget,
+} from "../recurring-delete-utils";
+import { DeleteSeriesButton } from "./delete-series-button";
 
 interface LaunchModalProps {
   currentEndOfMonthBalance: number;
@@ -52,6 +59,8 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
     dbTransactions,
     stagedTransactions,
     stagedDeletedTxIds,
+    recurringRules,
+    recurringOccurrences,
     addStagedSimulation,
     updateStagedSimulation,
     stageDeleteTransaction,
@@ -154,14 +163,24 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
     launchModalPresetType,
   ]);
 
-  const dayTransactions = useMemo(() => {
+  const allActiveTransactions = useMemo(() => {
     const deletedSet = new Set(stagedDeletedTxIds);
-    const all = [
+    return [
       ...dbTransactions.filter((t) => !deletedSet.has(t.id)),
       ...stagedTransactions,
     ];
-    return all.filter((t) => t.date === date && t.amount > 0);
-  }, [dbTransactions, stagedTransactions, stagedDeletedTxIds, date]);
+  }, [dbTransactions, stagedTransactions, stagedDeletedTxIds]);
+
+  const dayTransactions = useMemo(
+    () => allActiveTransactions.filter((t) => t.date === date && t.amount > 0),
+    [allActiveTransactions, date]
+  );
+
+  const dayRecurringRules = useMemo(
+    () =>
+      getActiveRecurringRulesForDate(date, recurringRules, recurringOccurrences),
+    [date, recurringRules, recurringOccurrences]
+  );
 
   const dayDailyTransactions = useMemo(
     () => dayTransactions.filter((t) => t.type === "expense_daily"),
@@ -314,6 +333,25 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
     }
   }
 
+  async function handleSkipRecurringForMonth(ruleId: string, yearMonth: string) {
+    setDeletingTxId(`skip_${ruleId}`);
+    try {
+      await setRecurringOccurrenceStatusAction({
+        ruleId,
+        yearMonth,
+        status: "skipped",
+      });
+      const fresh = await fetchInitialCashflowData();
+      hydrateFromServer(fresh);
+      toast.info("Conta fixa ignorada neste mês.");
+    } catch (err) {
+      console.error(err);
+      toast.error("Erro ao ignorar conta fixa.");
+    } finally {
+      setDeletingTxId(null);
+    }
+  }
+
   async function handleDeleteTransaction(tx: TransactionRecord) {
     if (tx.isInMemory || tx.id.startsWith("sim_")) {
       stageDeleteTransaction(tx.id);
@@ -411,26 +449,26 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={SPRING_SHEET}
-            className="relative bg-white w-full lg:max-w-md rounded-t-2xl lg:rounded-xl shadow-2xl border-t lg:border border-[#cfd8d2] overflow-hidden z-10 pb-safe"
+            className="relative bg-surface w-full lg:max-w-md rounded-t-2xl lg:rounded-xl shadow-2xl border-t lg:border border-border overflow-hidden z-10 pb-safe"
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-launch-title"
           >
-            <div className="flex lg:hidden justify-center pt-2 pb-1 bg-[#eff3f0]">
+            <div className="flex lg:hidden justify-center pt-2 pb-1 bg-surface-raised">
               <span className="w-10 h-1 rounded-full bg-[#b9c7bd]" />
             </div>
 
             {/* Header: Displays the clicked date (no date picker inside modal - RN-01) */}
-            <div className="px-4 py-3 border-b border-[#d8e0da] flex items-center justify-between gap-2 bg-[#eff3f0]">
+            <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-2 bg-surface-raised">
               <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                 <h2
                   id="modal-launch-title"
-                  className="text-sm font-bold text-[#141f17]"
+                  className="text-sm font-bold text-content"
                 >
                   Dia {formatFullDate(date)}
                 </h2>
                 {dayDailyTransactions.length > 0 && (
-                  <span className="px-2 py-0.5 rounded-md bg-[#fff3cd] border border-[#ffe69c] text-[11px] font-bold text-[#7c5800] tabular-nums shrink-0">
+                  <span className="px-2 py-0.5 rounded-md bg-warning-soft border border-warning-border text-[11px] font-bold text-warning tabular-nums shrink-0">
                     Diário: {formatBRL(dayDailySum)}
                   </span>
                 )}
@@ -438,7 +476,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
               <button
                 type="button"
                 onClick={closeLaunchModal}
-                className="w-8 h-8 rounded-lg text-[#526657] hover:bg-white flex items-center justify-center shrink-0 cursor-pointer"
+                className="w-8 h-8 rounded-lg text-content-muted hover:bg-surface flex items-center justify-center shrink-0 cursor-pointer"
                 aria-label="Fechar modal"
               >
                 <X className="w-4 h-4" />
@@ -449,23 +487,23 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
               {/* 1. LISTA DE TRANSAÇÕES DO DIA (COM EDIÇÃO INLINE - RN-04, RN-07) */}
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#141f17]">
+                  <span className="text-xs font-bold text-content">
                     Transações em {formatFullDate(date)} ({dayTransactions.length})
                   </span>
                   {dayTransactions.length > 0 && (
-                    <span className="text-[11px] text-[#526657]">
+                    <span className="text-[11px] text-content-muted">
                       Clique em Editar para alterar no próprio item
                     </span>
                   )}
                 </div>
 
                 {dayTransactions.length === 0 ? (
-                  <div className="p-3 rounded-xl border border-dashed border-[#cfd8d2] bg-[#f8faf8] text-center space-y-0.5">
-                    <div className="text-xs font-semibold text-[#4e6153]">
+                  <div className="p-3 rounded-xl border border-dashed border-border bg-surface-soft text-center space-y-0.5">
+                    <div className="text-xs font-semibold text-content-muted">
                       Nenhuma transação lançada neste dia.
                     </div>
                     {isFutureDate && (
-                      <div className="text-[11px] text-[#526657]">
+                      <div className="text-[11px] text-content-muted">
                         Projeção atual usa a Meta Diária ({formatBRL(settings.dailySpendingTarget)}).
                       </div>
                     )}
@@ -474,12 +512,16 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                   <div className="space-y-2">
                     {dayTransactions.map((tx) => {
                       const isEditingThis = editingTxId === tx.id;
+                      const seriesTarget = resolveRecurringDeleteTarget(
+                        tx,
+                        allActiveTransactions
+                      );
                       const badgeStyle =
                         tx.type === "income"
-                          ? "bg-[#e8f5e9] text-[#1b5e20]"
+                          ? "bg-success-soft text-success"
                           : tx.type === "expense_daily"
-                          ? "bg-[#fff3cd] text-[#7c5800]"
-                          : "bg-[#ffebee] text-[#9e1c1c]";
+                          ? "bg-warning-soft text-warning"
+                          : "bg-danger-soft text-danger";
                       const badgeLabel =
                         tx.type === "income"
                           ? "Entrada"
@@ -491,11 +533,11 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                         return (
                           <div
                             key={tx.id}
-                            className="p-3 rounded-xl border-2 border-[#2d6a3e] bg-[#eef6f0] shadow-md space-y-2.5 transition-all"
+                            className="p-3 rounded-xl border-2 border-brand bg-success-soft shadow-md space-y-2.5 transition-all"
                           >
                             <div className="flex items-center justify-between gap-2 min-w-0">
-                              <span className="text-[11px] font-bold text-[#1b5e20] flex items-center gap-1.5 min-w-0">
-                                <span className="w-2 h-2 rounded-full bg-[#2d6a3e] animate-pulse shrink-0" />
+                              <span className="text-[11px] font-bold text-success flex items-center gap-1.5 min-w-0">
+                                <span className="w-2 h-2 rounded-full bg-brand-bg animate-pulse shrink-0" />
                                 <span className="truncate">
                                   Editando:{" "}
                                   {tx.description || tx.category || badgeLabel}
@@ -504,30 +546,30 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                               <button
                                 type="button"
                                 onClick={cancelInlineEdit}
-                                className="text-[11px] font-semibold text-[#526657] hover:text-[#141f17] shrink-0 cursor-pointer"
+                                className="text-[11px] font-semibold text-content-muted hover:text-content shrink-0 cursor-pointer"
                               >
                                 Cancelar
                               </button>
                             </div>
 
                             {/* Inline Type Switcher */}
-                            <div className="grid grid-cols-3 gap-1 bg-white p-1 rounded-lg border border-[#c5d1c8]">
+                            <div className="grid grid-cols-3 gap-1 bg-surface p-1 rounded-lg border border-border">
                               {(
                                 [
                                   {
                                     id: "expense_fixed",
                                     label: "Saída",
-                                    color: "bg-[#ffebee] text-[#9e1c1c] border-[#ef9a9a]",
+                                    color: "bg-danger-soft text-danger border-danger-border",
                                   },
                                   {
                                     id: "expense_daily",
                                     label: "Diário",
-                                    color: "bg-[#fff3cd] text-[#7c5800] border-[#ffe69c]",
+                                    color: "bg-warning-soft text-warning border-warning-border",
                                   },
                                   {
                                     id: "income",
                                     label: "Entrada",
-                                    color: "bg-[#e8f5e9] text-[#1b5e20] border-[#a5d6a7]",
+                                    color: "bg-success-soft text-success border-success-border",
                                   },
                                 ] as const
                               ).map((opt) => {
@@ -540,7 +582,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                                     className={`py-1 px-2 rounded text-[11px] font-bold border transition-colors cursor-pointer ${
                                       active
                                         ? opt.color
-                                        : "border-transparent text-[#4e6153] hover:bg-[#eff3f0]"
+                                        : "border-transparent text-content-muted hover:bg-surface-raised"
                                     }`}
                                   >
                                     {opt.label}
@@ -552,7 +594,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                             {/* Inline Value + (if Saída) Payment Method */}
                             <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
                               <div className="flex-1 min-w-0">
-                                <label className="block text-[10px] font-bold text-[#2d6a3e] uppercase mb-0.5">
+                                <label className="block text-[10px] font-bold text-brand uppercase mb-0.5">
                                   Valor (R$)
                                 </label>
                                 <input
@@ -572,16 +614,16 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                                     }
                                   }}
                                   placeholder="0,00"
-                                  className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-[#2d6a3e] bg-white text-right text-sm font-bold text-[#141f17] focus:outline-none focus:ring-2 focus:ring-[#2d6a3e]"
+                                  className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-brand bg-surface text-right text-sm font-bold text-content focus:outline-none focus:ring-2 focus:ring-brand"
                                 />
                               </div>
 
                               {editType === "expense_fixed" && (
                                 <div className="min-w-0">
-                                  <label className="block text-[10px] font-bold text-[#526657] uppercase mb-0.5">
+                                  <label className="block text-[10px] font-bold text-content-muted uppercase mb-0.5">
                                     Pagamento
                                   </label>
-                                  <div className="grid grid-cols-2 gap-1 bg-white p-0.5 rounded-lg border border-[#c5d1c8] h-9 items-center">
+                                  <div className="grid grid-cols-2 gap-1 bg-surface p-0.5 rounded-lg border border-border h-9 items-center">
                                     <button
                                       type="button"
                                       onClick={() =>
@@ -589,8 +631,8 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                                       }
                                       className={`h-7 px-2 rounded text-[11px] font-semibold cursor-pointer ${
                                         editPaymentMethod === "cash"
-                                          ? "bg-[#2d6a3e] text-white"
-                                          : "text-[#4e6153]"
+                                          ? "bg-brand-bg text-white"
+                                          : "text-content-muted"
                                       }`}
                                     >
                                       À Vista
@@ -602,8 +644,8 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                                       }
                                       className={`h-7 px-2 rounded text-[11px] font-semibold cursor-pointer ${
                                         editPaymentMethod === "credit_card"
-                                          ? "bg-[#2d6a3e] text-white"
-                                          : "text-[#4e6153]"
+                                          ? "bg-brand-bg text-white"
+                                          : "text-content-muted"
                                       }`}
                                     >
                                       Cartão
@@ -616,7 +658,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                             {/* Inline Description & Category (RN-05) */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                               <div>
-                                <label className="block text-[10px] font-bold text-[#526657] uppercase mb-0.5">
+                                <label className="block text-[10px] font-bold text-content-muted uppercase mb-0.5">
                                   Descrição
                                 </label>
                                 <input
@@ -634,13 +676,13 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                                       cancelInlineEdit();
                                     }
                                   }}
-                                  className="w-full h-9 px-2.5 rounded-lg border border-[#c5d1c8] bg-white text-xs text-[#141f17]"
+                                  className="w-full h-9 px-2.5 rounded-lg border border-border bg-surface text-xs text-content"
                                 />
                               </div>
 
                               <div className="min-w-0">
                                 <div className="flex items-center justify-between mb-0.5">
-                                  <label className="block text-[10px] font-bold text-[#526657] uppercase">
+                                  <label className="block text-[10px] font-bold text-content-muted uppercase">
                                     Tag / Categoria
                                   </label>
                                   <button
@@ -648,7 +690,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                                     onClick={() =>
                                       setIsCreatingTagEdit((prev) => !prev)
                                     }
-                                    className="text-[10px] font-bold text-[#2d6a3e] hover:underline flex items-center gap-0.5 cursor-pointer"
+                                    className="text-[10px] font-bold text-brand hover:underline flex items-center gap-0.5 cursor-pointer"
                                   >
                                     <Plus className="w-2.5 h-2.5" />
                                     <span>Nova Tag</span>
@@ -673,7 +715,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                                           );
                                         }
                                       }}
-                                      className="min-w-0 flex-1 h-9 px-2 rounded-lg border border-[#2d6a3e] bg-white text-xs text-[#141f17]"
+                                      className="min-w-0 flex-1 h-9 px-2 rounded-lg border border-brand bg-surface text-xs text-content"
                                     />
                                     <button
                                       type="button"
@@ -684,7 +726,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                                           "edit"
                                         )
                                       }
-                                      className="h-9 px-2.5 rounded-lg bg-[#2d6a3e] text-white text-xs font-bold shrink-0 cursor-pointer"
+                                      className="h-9 px-2.5 rounded-lg bg-brand-bg text-white text-xs font-bold shrink-0 cursor-pointer"
                                     >
                                       OK
                                     </button>
@@ -695,7 +737,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                                     onChange={(e) =>
                                       setEditCategory(e.target.value)
                                     }
-                                    className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-[#c5d1c8] bg-white text-xs text-[#141f17]"
+                                    className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-border bg-surface text-xs text-content"
                                   >
                                     <option value="">Sem tag</option>
                                     {availableTags.map((cat) => (
@@ -713,7 +755,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                               <button
                                 type="button"
                                 onClick={cancelInlineEdit}
-                                className="h-8 px-3 rounded-lg border border-[#c5d1c8] bg-white hover:bg-[#eff3f0] text-xs font-semibold text-[#4e6153] cursor-pointer"
+                                className="h-8 px-3 rounded-lg border border-border bg-surface hover:bg-surface-raised text-xs font-semibold text-content-muted cursor-pointer"
                               >
                                 Cancelar
                               </button>
@@ -721,7 +763,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                                 type="button"
                                 disabled={isSavingEdit}
                                 onClick={() => handleSaveInlineEdit(tx)}
-                                className="h-8 px-3.5 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                                className="h-8 px-3.5 rounded-lg bg-brand-bg hover:bg-brand-strong-bg text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                               >
                                 {isSavingEdit ? (
                                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -738,76 +780,160 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                       return (
                         <div
                           key={tx.id}
-                          className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 transition-colors ${
+                          className={`p-2.5 rounded-xl border space-y-1.5 transition-colors ${
                             tx.isSimulation
-                              ? "bg-[#fdf6e2] border-[#d9c27e]"
-                              : "bg-[#f8faf8] border-[#d5ded8] hover:border-[#b9c7bd]"
+                              ? "bg-warning-soft border-warning-border"
+                              : "bg-surface-soft border-border hover:border-border"
                           }`}
                         >
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5 flex-wrap">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span
+                                  className={`px-1.5 py-0.2 rounded text-[10px] font-bold uppercase shrink-0 ${badgeStyle}`}
+                                >
+                                  {badgeLabel}
+                                </span>
+                                <span className="text-xs font-semibold text-content truncate">
+                                  {tx.description || tx.category || badgeLabel}
+                                  {tx.installmentTotal && tx.installmentTotal > 1
+                                    ? ` (${tx.installmentCurrent}/${tx.installmentTotal})`
+                                    : ""}
+                                </span>
+                                {tx.category && tx.description && (
+                                  <span className="px-1.5 py-0.2 rounded bg-surface border border-border text-[10px] font-medium text-content-muted shrink-0">
+                                    {tx.category}
+                                  </span>
+                                )}
+                                {tx.paymentMethod === "credit_card" && (
+                                  <span className="px-1.5 py-0.2 rounded bg-surface border border-border text-[10px] font-medium text-content-muted shrink-0">
+                                    Cartão
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 shrink-0">
                               <span
-                                className={`px-1.5 py-0.2 rounded text-[10px] font-bold uppercase shrink-0 ${badgeStyle}`}
+                                className={`text-xs font-bold tabular-nums mr-1 ${
+                                  tx.type === "income"
+                                    ? "text-success"
+                                    : "text-danger"
+                                }`}
                               >
-                                {badgeLabel}
+                                {tx.type === "income" ? "+" : "-"}{" "}
+                                {formatBRL(tx.amount)}
                               </span>
-                              <span className="text-xs font-semibold text-[#141f17] truncate">
-                                {tx.description || tx.category || badgeLabel}
-                                {tx.installmentTotal && tx.installmentTotal > 1
-                                  ? ` (${tx.installmentCurrent}/${tx.installmentTotal})`
-                                  : ""}
-                              </span>
-                              {tx.category && tx.description && (
-                                <span className="px-1.5 py-0.2 rounded bg-white border border-[#d5ded8] text-[10px] font-medium text-[#526657] shrink-0">
-                                  {tx.category}
-                                </span>
-                              )}
-                              {tx.paymentMethod === "credit_card" && (
-                                <span className="px-1.5 py-0.2 rounded bg-white border border-[#d5ded8] text-[10px] font-medium text-[#526657] shrink-0">
-                                  Cartão
-                                </span>
-                              )}
+
+                              <button
+                                type="button"
+                                onClick={() => startInlineEdit(tx)}
+                                className="h-7 px-2 rounded-md border border-border bg-surface hover:bg-surface-raised text-content text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                                aria-label="Editar transação"
+                                title="Editar"
+                              >
+                                <Pencil className="w-3 h-3" />
+                                <span className="hidden sm:inline">Editar</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                disabled={deletingTxId === tx.id}
+                                onClick={() => handleDeleteTransaction(tx)}
+                                className="h-7 px-2 rounded-md border border-danger-border bg-danger-soft hover:bg-danger-soft text-danger text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                                aria-label="Excluir transação"
+                                title="Excluir apenas esta"
+                              >
+                                {deletingTxId === tx.id ? (
+                                  <Loader2 className="w-3 h-3 animate-spin" />
+                                ) : (
+                                  <Trash2 className="w-3 h-3" />
+                                )}
+                                <span className="hidden sm:inline">Excluir</span>
+                              </button>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          {seriesTarget && (
+                            <div className="flex items-center justify-end pt-1 border-t border-border-soft">
+                              <DeleteSeriesButton
+                                target={seriesTarget}
+                                compact
+                                onDone={() => {
+                                  if (editingTxId === tx.id) setEditingTxId(null);
+                                }}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {dayRecurringRules.length > 0 && (
+                  <div className="pt-1.5 space-y-1.5">
+                    <div className="text-[11px] font-bold text-content-muted">
+                      Contas Fixas neste dia ({dayRecurringRules.length})
+                    </div>
+                    {dayRecurringRules.map(({ rule, yearMonth, amount }) => {
+                      const isIncome = rule.type === "income";
+                      return (
+                        <div
+                          key={rule.id}
+                          className="p-2.5 rounded-xl border border-border bg-surface-soft space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span
+                                className={`px-1.5 py-0.2 rounded text-[10px] font-bold uppercase shrink-0 ${
+                                  isIncome
+                                    ? "bg-success-soft text-success"
+                                    : "bg-danger-soft text-danger"
+                                }`}
+                              >
+                                {isIncome ? "Fixa +" : "Fixa -"}
+                              </span>
+                              <span className="text-xs font-semibold text-content truncate">
+                                {rule.title}
+                              </span>
+                              {rule.category && (
+                                <span className="px-1.5 py-0.2 rounded bg-surface border border-border text-[10px] font-medium text-content-muted shrink-0">
+                                  {rule.category}
+                                </span>
+                              )}
+                            </div>
                             <span
-                              className={`text-xs font-bold tabular-nums mr-1 ${
-                                tx.type === "income"
-                                  ? "text-[#1b5e20]"
-                                  : "text-[#9e1c1c]"
+                              className={`text-xs font-bold tabular-nums shrink-0 ${
+                                isIncome ? "text-success" : "text-danger"
                               }`}
                             >
-                              {tx.type === "income" ? "+" : "-"}{" "}
-                              {formatBRL(tx.amount)}
+                              {isIncome ? "+" : "-"} {formatBRL(amount)}
                             </span>
-
+                          </div>
+                          <div className="flex flex-wrap items-center justify-end gap-1.5 pt-1 border-t border-border-soft">
                             <button
                               type="button"
-                              onClick={() => startInlineEdit(tx)}
-                              className="h-7 px-2 rounded-md border border-[#cfd8d2] bg-white hover:bg-[#eff3f0] text-[#141f17] text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
-                              aria-label="Editar transação"
-                              title="Editar"
+                              disabled={deletingTxId === `skip_${rule.id}`}
+                              onClick={() =>
+                                handleSkipRecurringForMonth(rule.id, yearMonth)
+                              }
+                              className="h-7 px-2 rounded-md border border-border bg-surface hover:bg-surface-raised text-content-muted text-[10.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                             >
-                              <Pencil className="w-3 h-3" />
-                              <span className="hidden sm:inline">Editar</span>
+                              <Ban className="w-3 h-3" />
+                              <span>Ignorar este mês</span>
                             </button>
-
-                            <button
-                              type="button"
-                              disabled={deletingTxId === tx.id}
-                              onClick={() => handleDeleteTransaction(tx)}
-                              className="h-7 px-2 rounded-md border border-[#ef9a9a] bg-[#ffebee] hover:bg-[#ffcdd2] text-[#9e1c1c] text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
-                              aria-label="Excluir transação"
-                              title="Excluir"
-                            >
-                              {deletingTxId === tx.id ? (
-                                <Loader2 className="w-3 h-3 animate-spin" />
-                              ) : (
-                                <Trash2 className="w-3 h-3" />
-                              )}
-                              <span className="hidden sm:inline">Excluir</span>
-                            </button>
+                            <DeleteSeriesButton
+                              compact
+                              target={{
+                                kind: "recurring_rule",
+                                ruleId: rule.id,
+                                materializedIds: allActiveTransactions
+                                  .filter((t) => t.recurringRuleId === rule.id)
+                                  .map((t) => t.id),
+                                summaryLabel: "recorrência fixa",
+                              }}
+                            />
                           </div>
                         </div>
                       );
@@ -819,35 +945,35 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
               {/* 2. FORMULÁRIO PARA ADICIONAR NOVA TRANSAÇÃO UM A UM (RN-01, RN-03, RN-04, RN-05) */}
               <form
                 onSubmit={handleAddTransaction}
-                className="pt-3 border-t border-[#d8e0da] space-y-3"
+                className="pt-3 border-t border-border space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#141f17]">
+                  <span className="text-xs font-bold text-content">
                     Adicionar nova transação
                   </span>
                 </div>
 
                 {/* Type Switcher Tabs: Saída | Diário | Entrada */}
-                <div className="grid grid-cols-3 gap-1 bg-[#eff3f0] p-1 rounded-lg border border-[#d5ded8]">
+                <div className="grid grid-cols-3 gap-1 bg-surface-raised p-1 rounded-lg border border-border">
                   {(
                     [
                       {
                         id: "expense_fixed",
                         label: "Saída",
                         icon: TrendingDown,
-                        color: "text-[#9e1c1c]",
+                        color: "text-danger",
                       },
                       {
                         id: "expense_daily",
                         label: "Diário",
                         icon: Wallet,
-                        color: "text-[#7c5800]",
+                        color: "text-warning",
                       },
                       {
                         id: "income",
                         label: "Entrada",
                         icon: TrendingUp,
-                        color: "text-[#1b5e20]",
+                        color: "text-success",
                       },
                     ] as const
                   ).map((tab) => {
@@ -859,14 +985,14 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                         type="button"
                         onClick={() => setTxType(tab.id)}
                         className={`relative py-1.5 px-2 rounded-md text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer z-10 ${
-                          active ? tab.color : "text-[#4e6153]"
+                          active ? tab.color : "text-content-muted"
                         }`}
                       >
                         {active && (
                           <motion.span
                             layoutId="launch-modal-tab-pill"
                             transition={SPRING_SNAPPY}
-                            className="absolute inset-0 bg-white rounded-md shadow-2xs -z-10"
+                            className="absolute inset-0 bg-surface rounded-md shadow-2xs -z-10"
                           />
                         )}
                         <Icon className="w-3.5 h-3.5" />
@@ -880,7 +1006,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                 <div>
                   <label
                     htmlFor="launch-amount"
-                    className="block text-xs font-semibold text-[#141f17] mb-1"
+                    className="block text-xs font-semibold text-content mb-1"
                   >
                     Valor (R$) *
                   </label>
@@ -893,15 +1019,15 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                     placeholder="0,00"
                     value={amountStr}
                     onChange={(e) => setAmountStr(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-[#c5d1c8] bg-white text-right text-base font-bold text-[#141f17] focus:outline-none focus:ring-2 focus:ring-[#2d6a3e]"
+                    className="w-full h-10 px-3 rounded-lg border border-border bg-surface text-right text-base font-bold text-content focus:outline-none focus:ring-2 focus:ring-brand"
                   />
                 </div>
 
                 {/* Cartão & Parcelas (apenas para Saída - RN-05 & RN-09) */}
                 {txType === "expense_fixed" && (
-                  <div className="p-2.5 rounded-lg bg-[#eff3f0] border border-[#d5ded8] space-y-2">
+                  <div className="p-2.5 rounded-lg bg-surface-raised border border-border space-y-2">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <div className="grid grid-cols-2 gap-1 bg-white p-0.5 rounded-md border border-[#d5ded8] min-w-0">
+                      <div className="grid grid-cols-2 gap-1 bg-surface p-0.5 rounded-md border border-border min-w-0">
                         <button
                           type="button"
                           onClick={() => {
@@ -910,8 +1036,8 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                           }}
                           className={`py-1 px-2 rounded text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer ${
                             paymentMethod === "cash"
-                              ? "bg-[#2d6a3e] text-white"
-                              : "text-[#4e6153]"
+                              ? "bg-brand-bg text-white"
+                              : "text-content-muted"
                           }`}
                         >
                           <Banknote className="w-3 h-3" />
@@ -922,8 +1048,8 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                           onClick={() => setPaymentMethod("credit_card")}
                           className={`py-1 px-2 rounded text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer ${
                             paymentMethod === "credit_card"
-                              ? "bg-[#2d6a3e] text-white"
-                              : "text-[#4e6153]"
+                              ? "bg-brand-bg text-white"
+                              : "text-content-muted"
                           }`}
                         >
                           <CreditCard className="w-3 h-3" />
@@ -938,7 +1064,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                         onChange={(e) =>
                           setInstallments(Number(e.target.value))
                         }
-                        className="w-full min-w-0 h-8 px-2 rounded-md border border-[#c5d1c8] bg-white text-xs font-semibold text-[#141f17] disabled:opacity-50"
+                        className="w-full min-w-0 h-8 px-2 rounded-md border border-border bg-surface text-xs font-semibold text-content disabled:opacity-50"
                       >
                         {Array.from({ length: 18 }, (_, i) => i + 1).map(
                           (n) => (
@@ -954,12 +1080,12 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                     </div>
 
                     {paymentMethod === "credit_card" && (
-                      <div className="text-[11px] text-[#141f17] flex flex-wrap items-center justify-between gap-1.5">
+                      <div className="text-[11px] text-content flex flex-wrap items-center justify-between gap-1.5">
                         <span>
                           Fecha dia {settings.creditCardClosingDay} • Vence dia{" "}
                           {settings.creditCardDueDay}
                         </span>
-                        <span className="font-bold text-[#2d6a3e]">
+                        <span className="font-bold text-brand">
                           1º débito: {formatFullDate(installmentDates[0])}
                         </span>
                       </div>
@@ -974,7 +1100,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                     placeholder="Descrição (opcional)"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-xs text-[#141f17]"
+                    className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-border text-xs text-content"
                   />
                   {isCreatingTagNew ? (
                     <div className="flex items-center gap-1 min-w-0">
@@ -992,20 +1118,20 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                             setIsCreatingTagNew(false);
                           }
                         }}
-                        className="min-w-0 flex-1 h-9 px-2.5 rounded-lg border border-[#2d6a3e] bg-white text-xs text-[#141f17]"
+                        className="min-w-0 flex-1 h-9 px-2.5 rounded-lg border border-brand bg-surface text-xs text-content"
                       />
                       <button
                         type="button"
                         disabled={isSavingTag}
                         onClick={() => handleQuickCreateTag(newTagInput, "new")}
-                        className="h-9 px-2.5 rounded-lg bg-[#2d6a3e] text-white text-xs font-bold shrink-0 cursor-pointer"
+                        className="h-9 px-2.5 rounded-lg bg-brand-bg text-white text-xs font-bold shrink-0 cursor-pointer"
                       >
                         OK
                       </button>
                       <button
                         type="button"
                         onClick={() => setIsCreatingTagNew(false)}
-                        className="h-9 px-2 rounded-lg border border-[#c5d1c8] text-xs text-[#526657] shrink-0 cursor-pointer"
+                        className="h-9 px-2 rounded-lg border border-border text-xs text-content-muted shrink-0 cursor-pointer"
                       >
                         ✕
                       </button>
@@ -1015,7 +1141,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                       <select
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
-                        className="min-w-0 flex-1 h-9 px-2 rounded-lg border border-[#c5d1c8] bg-white text-xs text-[#141f17]"
+                        className="min-w-0 flex-1 h-9 px-2 rounded-lg border border-border bg-surface text-xs text-content"
                       >
                         <option value="">Tag (opcional)</option>
                         {availableTags.map((cat) => (
@@ -1027,7 +1153,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                       <button
                         type="button"
                         onClick={() => setIsCreatingTagNew(true)}
-                        className="h-9 px-2.5 rounded-lg border border-[#c5d1c8] bg-[#f8faf8] hover:bg-[#eff3f0] text-xs font-bold text-[#2d6a3e] flex items-center gap-0.5 shrink-0 cursor-pointer"
+                        className="h-9 px-2.5 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised text-xs font-bold text-brand flex items-center gap-0.5 shrink-0 cursor-pointer"
                         title="Cadastrar nova tag"
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -1038,14 +1164,14 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                 </div>
 
                 {/* Simulação & Preview Fim do Mês */}
-                <div className="p-2 rounded-lg bg-[#eff3f0] border border-[#d5ded8] flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                <div className="p-2 rounded-lg bg-surface-raised border border-border flex flex-wrap items-center justify-between gap-1.5 text-xs">
                   <button
                     type="button"
                     onClick={() => setIsSimulation(!isSimulation)}
                     className={`px-2 py-1 rounded border text-[11px] font-semibold flex items-center gap-1 cursor-pointer ${
                       isSimulation
-                        ? "bg-[#fdf6e2] border-[#d9c27e] text-[#7c5800]"
-                        : "bg-white border-[#cfd8d2] text-[#526657]"
+                        ? "bg-warning-soft border-warning-border text-warning"
+                        : "bg-surface border-border text-content-muted"
                     }`}
                   >
                     <FlaskConical className="w-3 h-3" />
@@ -1055,7 +1181,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                   </button>
 
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[#526657]">Fim Mês:</span>
+                    <span className="text-content-muted">Fim Mês:</span>
                     <span
                       className={`px-2 py-0.5 rounded font-bold ${afterLiquidity.bgClass}`}
                     >
@@ -1068,7 +1194,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                   <button
                     type="button"
                     onClick={closeLaunchModal}
-                    className="h-9 px-4 rounded-lg border border-[#d5ded8] text-xs font-semibold text-[#4e6153] cursor-pointer"
+                    className="h-9 px-4 rounded-lg border border-border text-xs font-semibold text-content-muted cursor-pointer"
                   >
                     Fechar
                   </button>
@@ -1078,7 +1204,7 @@ export function LaunchModal({ currentEndOfMonthBalance }: LaunchModalProps) {
                     className={`h-9 px-5 rounded-lg text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer ${
                       isSimulation
                         ? "bg-[#7c5800] hover:bg-[#5c4300]"
-                        : "bg-[#2d6a3e] hover:bg-[#204f2d]"
+                        : "bg-brand-bg hover:bg-brand-strong-bg"
                     }`}
                   >
                     {isSubmittingNew ? (

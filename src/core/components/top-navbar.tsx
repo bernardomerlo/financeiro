@@ -22,6 +22,7 @@ import { openGlobalSearchPalette } from "./global-command-palette";
 import { SPRING_SNAPPY, TabPill } from "./motion-primitives";
 import { NavLink } from "./nav-link";
 import { ScrollableRail } from "./scrollable-rail";
+import { ThemeControl } from "./theme-control";
 import { useCashflowStore } from "@/store/use-cashflow-store";
 
 export function TopNavbar() {
@@ -159,11 +160,11 @@ export function TopNavbar() {
       : "Notificações bancárias";
 
   return (
-    <header className="sticky top-0 z-30 w-full h-[var(--topbar-h)] bg-white/95 backdrop-blur-xs border-b border-[#d8e0da] select-none shrink-0">
+    <header className="sticky top-0 z-30 w-full h-[var(--topbar-h)] bg-surface-glass backdrop-blur-xs border-b border-border select-none shrink-0">
       {/* MOBILE LAYOUT (< lg) */}
       <div className="flex lg:hidden h-full px-2 items-center justify-between gap-1.5">
         <ScrollableRail
-          fadeColorClass="from-white"
+          fadeColorClass="from-surface"
           className="flex-1 min-w-0"
           scrollContainerRef={mobileNavRef}
         >
@@ -184,22 +185,22 @@ export function TopNavbar() {
                     icon={
                       <Icon
                         className={`w-3.5 h-3.5 shrink-0 ${
-                          mod.active ? "text-[#1b5e20]" : "text-[#2d6a3e]"
+                          mod.active ? "text-success" : "text-brand"
                         }`}
                         aria-hidden="true"
                       />
                     }
-                    spinnerClassName="w-3.5 h-3.5 animate-spin shrink-0 text-[#2d6a3e]"
-                    className={`relative isolate h-8 px-2.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] ${
+                    spinnerClassName="w-3.5 h-3.5 animate-spin shrink-0 text-brand"
+                    className={`relative isolate h-8 px-2.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                       mod.active
-                        ? "text-[#1b5e20]"
-                        : "text-[#4e6153] hover:text-[#141f17] active:bg-[#eff3f0]"
+                        ? "text-success"
+                        : "text-content-muted hover:text-content active:bg-surface-raised"
                     }`}
                   >
                     {mod.active && (
                       <TabPill
                         layoutId="mobile-hub-nav-pill"
-                        className="absolute inset-0 -z-10 rounded-lg bg-[#e8f5e9] border border-[#a5d6a7]/80"
+                        className="absolute inset-0 -z-10 rounded-lg bg-success-soft border border-success-border/80"
                       />
                     )}
                     <span>{mod.label}</span>
@@ -211,14 +212,15 @@ export function TopNavbar() {
         </ScrollableRail>
 
         <div className="flex items-center gap-1 shrink-0">
+          <ThemeControl />
           <button
             type="button"
             onClick={openGlobalSearchPalette}
-            className="w-9 h-9 rounded-lg border border-[#d5ded8] bg-[#f8faf8] hover:bg-[#eff3f0] active:bg-[#e4ebe6] text-[#4e6153] flex items-center justify-center shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+            className="w-9 h-9 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised active:bg-surface-inset text-content-muted flex items-center justify-center shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             aria-label="Buscar no Hub (Ctrl+K)"
             title="Buscar no Hub (Ctrl+K)"
           >
-            <Search className="w-4 h-4 text-[#2d6a3e]" aria-hidden="true" />
+            <Search className="w-4 h-4 text-brand" aria-hidden="true" />
           </button>
 
           {pathname !== "/financeiro" && (
@@ -227,15 +229,15 @@ export function TopNavbar() {
               aria-current={isFinanceNotifications ? "page" : undefined}
               icon={
                 <Bell
-                  className="w-4 h-4 text-[#2d6a3e] shrink-0"
+                  className="w-4 h-4 text-brand shrink-0"
                   aria-hidden="true"
                 />
               }
-              spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e] shrink-0"
-              className={`w-9 h-9 rounded-lg border flex items-center justify-center relative shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] ${
+              spinnerClassName="w-4 h-4 animate-spin text-brand shrink-0"
+              className={`w-9 h-9 rounded-lg border flex items-center justify-center relative shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                 isFinanceNotifications
-                  ? "border-[#a5d6a7] bg-[#e8f5e9] text-[#1b5e20]"
-                  : "border-[#d5ded8] bg-[#f8faf8] hover:bg-[#eff3f0] active:bg-[#e4ebe6] text-[#4e6153]"
+                  ? "border-success-border bg-success-soft text-success"
+                  : "border-border bg-surface-soft hover:bg-surface-raised active:bg-surface-inset text-content-muted"
               }`}
               aria-label={notifAriaLabel}
               title="Notificações bancárias"
@@ -248,7 +250,7 @@ export function TopNavbar() {
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0, opacity: 0 }}
                     transition={SPRING_SNAPPY}
-                    className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#1b5e20] text-white text-[10px] font-bold flex items-center justify-center tabular-nums leading-none shadow-2xs"
+                    className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-brand-strong-bg text-white text-[10px] font-bold flex items-center justify-center tabular-nums leading-none shadow-2xs"
                   >
                     {pendingNotifCount}
                   </motion.span>
@@ -264,18 +266,18 @@ export function TopNavbar() {
                 icon={
                   isFinanceInsights ? (
                     <Table2
-                      className="w-4 h-4 text-[#2d6a3e] shrink-0"
+                      className="w-4 h-4 text-brand shrink-0"
                       aria-hidden="true"
                     />
                   ) : (
                     <BarChart3
-                      className="w-4 h-4 text-[#2d6a3e] shrink-0"
+                      className="w-4 h-4 text-brand shrink-0"
                       aria-hidden="true"
                     />
                   )
                 }
-                spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e] shrink-0"
-                className="w-9 h-9 rounded-lg border border-[#d5ded8] bg-[#f8faf8] hover:bg-[#eff3f0] active:bg-[#e4ebe6] text-[#4e6153] flex items-center justify-center shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+                spinnerClassName="w-4 h-4 animate-spin text-brand shrink-0"
+                className="w-9 h-9 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised active:bg-surface-inset text-content-muted flex items-center justify-center shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 aria-label={
                   isFinanceInsights
                     ? "Voltar para Planilha / Fluxo"
@@ -291,7 +293,7 @@ export function TopNavbar() {
               <button
                 type="button"
                 onClick={() => setSettingsModalOpen(true)}
-                className="w-9 h-9 rounded-lg border border-[#d5ded8] bg-white hover:bg-[#eff3f0] active:bg-[#e4ebe6] text-[#4e6153] flex items-center justify-center shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+                className="w-9 h-9 rounded-lg border border-border bg-surface hover:bg-surface-raised active:bg-surface-inset text-content-muted flex items-center justify-center shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 aria-label="Configurações"
                 title="Configurações"
               >
@@ -320,22 +322,22 @@ export function TopNavbar() {
                   icon={
                     <Icon
                       className={`w-3.5 h-3.5 shrink-0 ${
-                        mod.active ? "text-[#1b5e20]" : "text-[#2d6a3e]"
+                        mod.active ? "text-success" : "text-brand"
                       }`}
                       aria-hidden="true"
                     />
                   }
-                  spinnerClassName="w-3.5 h-3.5 animate-spin shrink-0 text-[#2d6a3e]"
-                  className={`relative isolate whitespace-nowrap shrink-0 h-8 px-2.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] ${
+                  spinnerClassName="w-3.5 h-3.5 animate-spin shrink-0 text-brand"
+                  className={`relative isolate whitespace-nowrap shrink-0 h-8 px-2.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                     mod.active
-                      ? "text-[#1b5e20]"
-                      : "text-[#4e6153] hover:text-[#141f17] hover:bg-[#eff3f0]/70 active:bg-[#e4ebe6]"
+                      ? "text-success"
+                      : "text-content-muted hover:text-content hover:bg-surface-raised/70 active:bg-surface-inset"
                   }`}
                 >
                   {mod.active && (
                     <TabPill
                       layoutId="desktop-hub-nav-pill"
-                      className="absolute inset-0 -z-10 rounded-lg bg-[#e8f5e9] border border-[#a5d6a7]/80"
+                      className="absolute inset-0 -z-10 rounded-lg bg-success-soft border border-success-border/80"
                     />
                   )}
                   <span>{mod.label}</span>
@@ -346,19 +348,20 @@ export function TopNavbar() {
         </LayoutGroup>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          <ThemeControl />
           <button
             type="button"
             onClick={openGlobalSearchPalette}
-            className="h-8 px-2.5 rounded-lg border border-[#d5ded8] bg-[#f8faf8] hover:bg-[#eff3f0] active:bg-[#e4ebe6] text-xs font-semibold text-[#4e6153] hover:text-[#141f17] flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+            className="h-8 px-2.5 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised active:bg-surface-inset text-xs font-semibold text-content-muted hover:text-content flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             title="Buscar Notas, Livros e BuJo (Ctrl+K)"
             aria-label="Buscar no Hub (Ctrl+K)"
           >
             <Search
-              className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0"
+              className="w-3.5 h-3.5 text-brand shrink-0"
               aria-hidden="true"
             />
             <span>Buscar</span>
-            <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#cfd8d2] text-[10px] font-bold text-[#3f5244] leading-none">
+            <kbd className="px-1.5 py-0.5 rounded bg-surface border border-border text-[10px] font-bold text-content-muted leading-none">
               Ctrl+K
             </kbd>
           </button>
@@ -368,12 +371,12 @@ export function TopNavbar() {
               href="/financeiro/notificacoes"
               icon={
                 <Bell
-                  className="w-4 h-4 text-[#2d6a3e] shrink-0"
+                  className="w-4 h-4 text-brand shrink-0"
                   aria-hidden="true"
                 />
               }
-              spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e] shrink-0"
-              className="h-8 w-8 rounded-lg border border-[#d5ded8] bg-[#f8faf8] hover:bg-[#eff3f0] active:bg-[#e4ebe6] text-[#4e6153] hover:text-[#141f17] flex items-center justify-center relative shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+              spinnerClassName="w-4 h-4 animate-spin text-brand shrink-0"
+              className="h-8 w-8 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised active:bg-surface-inset text-content-muted hover:text-content flex items-center justify-center relative shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               aria-label={notifAriaLabel}
               title="Notificações bancárias"
             >
@@ -385,7 +388,7 @@ export function TopNavbar() {
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0, opacity: 0 }}
                     transition={SPRING_SNAPPY}
-                    className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#1b5e20] text-white text-[10px] font-bold flex items-center justify-center tabular-nums leading-none shadow-2xs"
+                    className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-brand-strong-bg text-white text-[10px] font-bold flex items-center justify-center tabular-nums leading-none shadow-2xs"
                   >
                     {pendingNotifCount}
                   </motion.span>

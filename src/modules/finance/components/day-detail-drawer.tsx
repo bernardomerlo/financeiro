@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   X,
@@ -29,6 +29,8 @@ import {
   setRecurringOccurrenceStatusAction,
   fetchInitialCashflowData,
 } from "@/app/actions";
+import { resolveRecurringDeleteTarget } from "../recurring-delete-utils";
+import { DeleteSeriesButton } from "./delete-series-button";
 
 interface DayDetailDrawerProps {
   dayRow: ComputedDayRow | null;
@@ -38,9 +40,20 @@ interface DayDetailDrawerProps {
 export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
   const {
     selectedColumnForDetail,
+    dbTransactions,
+    stagedTransactions,
+    stagedDeletedTxIds,
     stageDeleteTransaction,
     hydrateFromServer,
   } = useCashflowStore();
+
+  const allActiveTransactions = useMemo(() => {
+    const deletedSet = new Set(stagedDeletedTxIds);
+    return [
+      ...dbTransactions.filter((t) => !deletedSet.has(t.id)),
+      ...stagedTransactions,
+    ];
+  }, [dbTransactions, stagedTransactions, stagedDeletedTxIds]);
 
   const [dailyInput, setDailyInput] = useState("");
   const [newType, setNewType] = useState<"expense_fixed" | "income">("expense_fixed");
@@ -236,20 +249,20 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={SPRING_SHEET}
-            className="relative w-full lg:max-w-md bg-white rounded-t-2xl lg:rounded-xl shadow-2xl border-t lg:border border-[#cfd8d2] overflow-hidden z-10 pb-safe"
+            className="relative w-full lg:max-w-md bg-surface rounded-t-2xl lg:rounded-xl shadow-2xl border-t lg:border border-border overflow-hidden z-10 pb-safe"
             role="dialog"
             aria-modal="true"
             aria-label={`Dia ${formatFullDate(dayRow.date)}`}
           >
             {/* Mobile Sheet Handle */}
-            <div className="flex lg:hidden justify-center pt-2 pb-1 bg-[#eff3f0]">
+            <div className="flex lg:hidden justify-center pt-2 pb-1 bg-surface-raised">
               <span className="w-10 h-1 rounded-full bg-[#b9c7bd]" />
             </div>
 
             {/* Header: Date & Day Balance */}
-            <div className="px-4 py-3 border-b border-[#d8e0da] flex items-center justify-between gap-2 bg-[#eff3f0]">
+            <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-2 bg-surface-raised">
               <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                <h3 className="text-sm font-bold text-[#141f17]">
+                <h3 className="text-sm font-bold text-content">
                   Dia {formatFullDate(dayRow.date)}
                 </h3>
                 <span
@@ -261,7 +274,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="w-8 h-8 rounded-lg hover:bg-white text-[#4e6153] flex items-center justify-center shrink-0 cursor-pointer"
+                className="w-8 h-8 rounded-lg hover:bg-surface text-content-muted flex items-center justify-center shrink-0 cursor-pointer"
                 aria-label="Fechar"
               >
                 <X className="w-4 h-4" />
@@ -271,9 +284,9 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
             {/* Unified Single-View Body: 1. Diário + 2. All Transactions + 3. Quick Add */}
             <div className="p-4 space-y-4 max-h-[80dvh] overflow-y-auto thin-scroll">
               {/* 1. GASTO DIÁRIO DO DIA */}
-              <div className="p-3 rounded-xl bg-[#f8faf8] border border-[#d5ded8] space-y-2">
+              <div className="p-3 rounded-xl bg-surface-soft border border-border space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#141f17]">
+                  <span className="text-xs font-bold text-content">
                     Gasto Diário (R$)
                   </span>
                   {dayRow.isDailyOverridden && (
@@ -281,7 +294,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                       type="button"
                       disabled={isBusy}
                       onClick={() => handleResetDailyToDefault(dayRow)}
-                      className="text-[11px] text-[#2d6a3e] font-semibold hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-[11px] text-brand font-semibold hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <RotateCcw className="w-3 h-3" />
                       <span>Voltar meta ({formatBRL(dayRow.dailyTarget)})</span>
@@ -301,13 +314,13 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                         handleSaveDailyToDb(dayRow, parsedDaily);
                       }
                     }}
-                    className="flex-1 min-w-0 w-full h-10 px-3 rounded-lg border border-[#c5d1c8] bg-white text-right text-base font-bold text-[#141f17] focus:outline-none focus:ring-2 focus:ring-[#2d6a3e]"
+                    className="flex-1 min-w-0 w-full h-10 px-3 rounded-lg border border-border bg-surface text-right text-base font-bold text-content focus:outline-none focus:ring-2 focus:ring-brand"
                   />
                   <button
                     type="button"
                     disabled={isBusy}
                     onClick={() => handleSaveDailyToDb(dayRow, parsedDaily)}
-                    className="h-10 px-3.5 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                    className="h-10 px-3.5 rounded-lg bg-brand-bg hover:bg-brand-strong-bg text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>Salvar</span>
@@ -316,7 +329,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                     type="button"
                     disabled={isBusy}
                     onClick={() => handleSaveDailyToDb(dayRow, 0)}
-                    className="h-10 px-3 rounded-lg border border-[#ef9a9a] bg-[#ffebee] hover:bg-[#ffcdd2] text-[#9e1c1c] text-xs font-bold cursor-pointer shrink-0"
+                    className="h-10 px-3 rounded-lg border border-danger-border bg-danger-soft hover:bg-danger-soft text-danger text-xs font-bold cursor-pointer shrink-0"
                   >
                     Zerar
                   </button>
@@ -326,26 +339,30 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
               {/* 2. TODAS AS TRANSAÇÕES DO DIA (SAÍDAS E ENTRADAS) */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#141f17]">
+                  <span className="text-xs font-bold text-content">
                     Transações do Dia ({dayRow.items.length})
                   </span>
                 </div>
 
                 {dayRow.items.length === 0 ? (
-                  <div className="p-3 rounded-xl border border-dashed border-[#cfd8d2] text-center text-xs text-[#526657]">
+                  <div className="p-3 rounded-xl border border-dashed border-border text-center text-xs text-content-muted">
                     Nenhuma Saída ou Entrada neste dia.
                   </div>
                 ) : (
                   <div className="space-y-1.5">
                     {dayRow.items.map((item) => {
                       const isIncome = item.type === "income";
+                      const seriesTarget = resolveRecurringDeleteTarget(
+                        item,
+                        allActiveTransactions
+                      );
                       return (
                         <div
                           key={item.id}
                           className={`p-2.5 rounded-xl border ${
                             item.source === "simulation"
-                              ? "bg-[#fdf6e2] border-[#d9c27e]"
-                              : "bg-white border-[#cfd8d2]"
+                              ? "bg-warning-soft border-warning-border"
+                              : "bg-surface border-border"
                           }`}
                         >
                           {editingItemId === item.id ? (
@@ -366,7 +383,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                                     }
                                   }}
                                   placeholder="Valor (R$)"
-                                  className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-[#2d6a3e] bg-white text-right text-sm font-bold"
+                                  className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-brand bg-surface text-right text-sm font-bold"
                                 />
                                 <input
                                   type="text"
@@ -381,14 +398,14 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                                     }
                                   }}
                                   placeholder="Descrição"
-                                  className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-[#c5d1c8] bg-white text-xs"
+                                  className="w-full min-w-0 h-9 px-2.5 rounded-lg border border-border bg-surface text-xs"
                                 />
                               </div>
                               <div className="flex items-center justify-end gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => setEditingItemId(null)}
-                                  className="h-8 px-3 rounded-lg border border-[#cfd8d2] text-xs font-semibold text-[#4e6153] cursor-pointer"
+                                  className="h-8 px-3 rounded-lg border border-border text-xs font-semibold text-content-muted cursor-pointer"
                                 >
                                   Cancelar
                                 </button>
@@ -396,114 +413,126 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => handleSaveEditedItem(item)}
-                                  className="h-8 px-3.5 rounded-lg bg-[#2d6a3e] text-white text-xs font-bold cursor-pointer"
+                                  className="h-8 px-3.5 rounded-lg bg-brand-bg text-white text-xs font-bold cursor-pointer"
                                 >
                                   Salvar
                                 </button>
                               </div>
                             </div>
                           ) : (
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-1.5">
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-1.5">
+                                    <span
+                                      className={`px-1.5 py-0.2 rounded text-[10px] font-bold uppercase shrink-0 ${
+                                        isIncome
+                                          ? "bg-success-soft text-success"
+                                          : "bg-danger-soft text-danger"
+                                      }`}
+                                    >
+                                      {isIncome ? "Entrada" : "Saída"}
+                                    </span>
+                                    <span className="text-xs font-semibold text-content truncate">
+                                      {item.title}
+                                      {item.installmentLabel
+                                        ? ` (${item.installmentLabel})`
+                                        : ""}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-1.5 shrink-0">
                                   <span
-                                    className={`px-1.5 py-0.2 rounded text-[10px] font-bold uppercase shrink-0 ${
+                                    className={`text-xs font-bold tabular-nums mr-1 ${
                                       isIncome
-                                        ? "bg-[#e8f5e9] text-[#1b5e20]"
-                                        : "bg-[#ffebee] text-[#9e1c1c]"
+                                        ? "text-success"
+                                        : "text-danger"
                                     }`}
                                   >
-                                    {isIncome ? "Entrada" : "Saída"}
+                                    {isIncome ? "+" : "-"} {formatBRL(item.amount)}
                                   </span>
-                                  <span className="text-xs font-semibold text-[#141f17] truncate">
-                                    {item.title}
-                                    {item.installmentLabel
-                                      ? ` (${item.installmentLabel})`
-                                      : ""}
-                                  </span>
+
+                                  {item.source === "recurring" &&
+                                  item.recurringRuleId &&
+                                  item.yearMonth ? (
+                                    <>
+                                      <button
+                                        type="button"
+                                        disabled={isBusy}
+                                        onClick={() =>
+                                          handleToggleRecurringStatus(
+                                            item.recurringRuleId!,
+                                            item.yearMonth!,
+                                            "confirmed"
+                                          )
+                                        }
+                                        className="h-8 px-2 rounded-lg border border-success-border bg-success-soft text-success text-xs font-bold flex items-center gap-1 cursor-pointer"
+                                        title="Confirmar fixo"
+                                        aria-label="Confirmar fixo"
+                                      >
+                                        <CheckCircle className="w-3.5 h-3.5" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={isBusy}
+                                        onClick={() =>
+                                          handleToggleRecurringStatus(
+                                            item.recurringRuleId!,
+                                            item.yearMonth!,
+                                            "skipped"
+                                          )
+                                        }
+                                        className="h-8 px-2 rounded-lg border border-danger-border bg-danger-soft text-danger text-xs font-bold flex items-center gap-1 cursor-pointer"
+                                        title="Ignorar neste mês"
+                                        aria-label="Ignorar neste mês"
+                                      >
+                                        <Ban className="w-3.5 h-3.5" />
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <button
+                                        type="button"
+                                        disabled={isBusy}
+                                        onClick={() => startEditingItem(item)}
+                                        className="h-8 px-2 sm:px-2.5 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised text-content text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                                        aria-label="Editar transação"
+                                        title="Editar"
+                                      >
+                                        <Pencil className="w-3 h-3" />
+                                        <span className="hidden sm:inline">Editar</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={isBusy}
+                                        onClick={() =>
+                                          handleDeleteItem(
+                                            item.id,
+                                            item.isInMemory
+                                          )
+                                        }
+                                        className="h-8 px-2 sm:px-2.5 rounded-lg border border-danger-border bg-danger-soft hover:bg-danger-soft text-danger text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                                        aria-label="Excluir transação"
+                                        title="Excluir apenas esta"
+                                      >
+                                        <Trash2 className="w-3 h-3" />
+                                        <span className="hidden sm:inline">Excluir</span>
+                                      </button>
+                                    </>
+                                  )}
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-1.5 shrink-0">
-                                <span
-                                  className={`text-xs font-bold tabular-nums mr-1 ${
-                                    isIncome
-                                      ? "text-[#1b5e20]"
-                                      : "text-[#9e1c1c]"
-                                  }`}
-                                >
-                                  {isIncome ? "+" : "-"} {formatBRL(item.amount)}
-                                </span>
-
-                                {item.source === "recurring" &&
-                                item.recurringRuleId &&
-                                item.yearMonth ? (
-                                  <>
-                                    <button
-                                      type="button"
-                                      disabled={isBusy}
-                                      onClick={() =>
-                                        handleToggleRecurringStatus(
-                                          item.recurringRuleId!,
-                                          item.yearMonth!,
-                                          "confirmed"
-                                        )
-                                      }
-                                      className="h-8 px-2 rounded-lg border border-[#a5d6a7] bg-[#e8f5e9] text-[#1b5e20] text-xs font-bold flex items-center gap-1 cursor-pointer"
-                                      title="Confirmar fixo"
-                                      aria-label="Confirmar fixo"
-                                    >
-                                      <CheckCircle className="w-3.5 h-3.5" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={isBusy}
-                                      onClick={() =>
-                                        handleToggleRecurringStatus(
-                                          item.recurringRuleId!,
-                                          item.yearMonth!,
-                                          "skipped"
-                                        )
-                                      }
-                                      className="h-8 px-2 rounded-lg border border-[#ef9a9a] bg-[#ffebee] text-[#9e1c1c] text-xs font-bold flex items-center gap-1 cursor-pointer"
-                                      title="Ignorar neste mês"
-                                      aria-label="Ignorar neste mês"
-                                    >
-                                      <Ban className="w-3.5 h-3.5" />
-                                    </button>
-                                  </>
-                                ) : (
-                                  <>
-                                    <button
-                                      type="button"
-                                      disabled={isBusy}
-                                      onClick={() => startEditingItem(item)}
-                                      className="h-8 px-2 sm:px-2.5 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[#141f17] text-xs font-semibold flex items-center gap-1 cursor-pointer"
-                                      aria-label="Editar transação"
-                                      title="Editar"
-                                    >
-                                      <Pencil className="w-3 h-3" />
-                                      <span className="hidden sm:inline">Editar</span>
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={isBusy}
-                                      onClick={() =>
-                                        handleDeleteItem(
-                                          item.id,
-                                          item.isInMemory
-                                        )
-                                      }
-                                      className="h-8 px-2 sm:px-2.5 rounded-lg border border-[#ef9a9a] bg-[#ffebee] hover:bg-[#ffcdd2] text-[#9e1c1c] text-xs font-semibold flex items-center gap-1 cursor-pointer"
-                                      aria-label="Excluir transação"
-                                      title="Excluir"
-                                    >
-                                      <Trash2 className="w-3 h-3" />
-                                      <span className="hidden sm:inline">Excluir</span>
-                                    </button>
-                                  </>
-                                )}
-                              </div>
+                              {seriesTarget && (
+                                <div className="flex items-center justify-end pt-1 border-t border-border-soft">
+                                  <DeleteSeriesButton
+                                    target={seriesTarget}
+                                    compact
+                                    disabled={isBusy}
+                                  />
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>
@@ -514,19 +543,19 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
               </div>
 
               {/* 3. ADICIONAR NOVA SAÍDA OU ENTRADA NESTE DIA */}
-              <div className="pt-3 border-t border-[#e4ebe6] space-y-2">
+              <div className="pt-3 border-t border-border-soft space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#141f17]">
+                  <span className="text-xs font-bold text-content">
                     Adicionar neste dia
                   </span>
-                  <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8]">
+                  <div className="flex items-center bg-surface-raised p-0.5 rounded-lg border border-border">
                     <button
                       type="button"
                       onClick={() => setNewType("expense_fixed")}
                       className={`px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer ${
                         newType === "expense_fixed"
-                          ? "bg-white text-[#9e1c1c] shadow-2xs"
-                          : "text-[#4e6153]"
+                          ? "bg-surface text-danger shadow-2xs"
+                          : "text-content-muted"
                       }`}
                     >
                       Saída
@@ -536,8 +565,8 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                       onClick={() => setNewType("income")}
                       className={`px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer ${
                         newType === "income"
-                          ? "bg-white text-[#1b5e20] shadow-2xs"
-                          : "text-[#4e6153]"
+                          ? "bg-surface text-success shadow-2xs"
+                          : "text-content-muted"
                       }`}
                     >
                       Entrada
@@ -558,7 +587,7 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                         handleAddMovement(dayRow);
                       }
                     }}
-                    className="w-full sm:w-28 min-w-0 h-10 px-2.5 rounded-lg border border-[#c5d1c8] text-right text-sm font-bold text-[#141f17]"
+                    className="w-full sm:w-28 min-w-0 h-10 px-2.5 rounded-lg border border-border text-right text-sm font-bold text-content"
                   />
                   <input
                     type="text"
@@ -571,13 +600,13 @@ export function DayDetailDrawer({ dayRow, onClose }: DayDetailDrawerProps) {
                         handleAddMovement(dayRow);
                       }
                     }}
-                    className="order-3 col-span-2 sm:order-none sm:col-span-1 sm:flex-1 w-full min-w-0 h-10 px-2.5 rounded-lg border border-[#c5d1c8] text-xs text-[#141f17]"
+                    className="order-3 col-span-2 sm:order-none sm:col-span-1 sm:flex-1 w-full min-w-0 h-10 px-2.5 rounded-lg border border-border text-xs text-content"
                   />
                   <button
                     type="button"
                     disabled={isBusy}
                     onClick={() => handleAddMovement(dayRow)}
-                    className="h-10 px-3.5 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                    className="h-10 px-3.5 rounded-lg bg-brand-bg hover:bg-brand-strong-bg text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Lançar</span>

@@ -144,7 +144,7 @@ export function NotificationsPageClient({
     : null;
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
+    <div className="min-h-dvh flex flex-col bg-app text-content">
       <TopNavbar />
       <FinanceSubBar
         currentBalance={currentBalance}
@@ -160,10 +160,10 @@ export function NotificationsPageClient({
       >
         <div className="max-w-5xl mx-auto space-y-3">
           <div className="px-0.5">
-            <h1 className="text-base font-extrabold text-[#141f17] tracking-tight">
+            <h1 className="text-base font-extrabold text-content tracking-tight">
               Notificações Bancárias
             </h1>
-            <p className="text-[11px] text-[#526657]">
+            <p className="text-[11px] text-content-muted">
               Triagem de compras e pagamentos recebidos via MacroDroid e NuPay antes de lançar no fluxo de caixa
             </p>
           </div>

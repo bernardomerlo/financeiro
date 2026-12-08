@@ -36,7 +36,7 @@ export function BookEtaBadge({ eta }: { eta: BookEta | undefined }) {
   if (eta.state === "stagnant") {
     return (
       <span
-        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#ffebee] border border-[#ef9a9a] text-[10px] font-bold text-[#9e1c1c]"
+        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-danger-soft border border-danger-border text-[10px] font-bold text-danger"
         title={`Sem log de leitura há ${eta.daysSinceLastLog ?? ">14"} dias (RN-30)`}
       >
         <AlertTriangle className="w-2.5 h-2.5" />
@@ -47,7 +47,7 @@ export function BookEtaBadge({ eta }: { eta: BookEta | undefined }) {
 
   if (eta.state === "no_total") {
     return (
-      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] text-[10px] font-semibold text-[#526657]">
+      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-surface-raised border border-border text-[10px] font-semibold text-content-muted">
         Sem total de páginas
       </span>
     );
@@ -62,7 +62,7 @@ export function BookEtaBadge({ eta }: { eta: BookEta | undefined }) {
         : "média geral";
     return (
       <span
-        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20] tabular-nums"
+        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-success-soft border border-success-border text-[10px] font-bold text-success tabular-nums"
         title={`Previsão: ${formatShortDate(eta.etaDate)} • ${eta.pacePerDay} pág/dia (${sourceText})`}
       >
         <Clock className="w-2.5 h-2.5" />
@@ -92,16 +92,16 @@ export function LibraryGoalsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/45 backdrop-blur-[1px]">
-      <div className="bg-white w-full max-w-sm rounded-2xl border border-[#cfd8d2] shadow-2xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#d8e0da] bg-[#eff3f0] flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm font-extrabold text-[#141f17]">
-            <SlidersHorizontal className="w-4 h-4 text-[#2d6a3e]" />
+      <div className="bg-surface w-full max-w-sm rounded-2xl border border-border shadow-2xl overflow-hidden">
+        <div className="px-4 py-3 border-b border-border bg-surface-raised flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm font-extrabold text-content">
+            <SlidersHorizontal className="w-4 h-4 text-brand" />
             <span>Metas de Leitura (RN-30)</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg hover:bg-white text-[#526657] cursor-pointer"
+            className="p-1 rounded-lg hover:bg-surface text-content-muted cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -118,39 +118,39 @@ export function LibraryGoalsModal({
           className="p-4 space-y-3 text-xs"
         >
           <label className="block space-y-1">
-            <span className="font-bold text-[#37473b]">Livros concluídos por ano</span>
+            <span className="font-bold text-content-muted">Livros concluídos por ano</span>
             <input
               type="number"
               min={1}
               max={200}
               value={booksPerYear}
               onChange={(e) => setBooksPerYear(e.target.value)}
-              className="w-full h-9 px-2.5 rounded-lg border border-[#cfd8d2] tabular-nums"
+              className="w-full h-9 px-2.5 rounded-lg border border-border tabular-nums"
             />
           </label>
           <label className="block space-y-1">
-            <span className="font-bold text-[#37473b]">Meta de páginas por dia</span>
+            <span className="font-bold text-content-muted">Meta de páginas por dia</span>
             <input
               type="number"
               min={1}
               max={500}
               value={pagesPerDay}
               onChange={(e) => setPagesPerDay(e.target.value)}
-              className="w-full h-9 px-2.5 rounded-lg border border-[#cfd8d2] tabular-nums"
+              className="w-full h-9 px-2.5 rounded-lg border border-border tabular-nums"
             />
           </label>
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#e4ebe6]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-border-soft">
             <button
               type="button"
               onClick={onClose}
-              className="h-9 px-3 rounded-lg border border-[#cfd8d2] bg-white font-semibold cursor-pointer"
+              className="h-9 px-3 rounded-lg border border-border bg-surface font-semibold cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="h-9 px-4 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white font-bold cursor-pointer disabled:opacity-60"
+              className="h-9 px-4 rounded-lg bg-brand-bg hover:bg-brand-strong-bg text-white font-bold cursor-pointer disabled:opacity-60"
             >
               {isSaving ? "Salvando..." : "Salvar Metas"}
             </button>
@@ -177,79 +177,79 @@ export function LibraryBiPanel({
       {/* Row 1: Annual Projection + Pace 7/30/90d + Streaks */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
         {/* Annual Projection vs Goals */}
-        <div className="lg:col-span-5 bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3">
+        <div className="lg:col-span-5 bg-surface rounded-xl border border-border p-4 shadow-2xs space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17] flex items-center gap-1.5">
-              <Target className="w-4 h-4 text-[#2d6a3e]" />
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-content flex items-center gap-1.5">
+              <Target className="w-4 h-4 text-brand" />
               <span>Projeção Anual {projection.year}</span>
             </h2>
             <button
               type="button"
               onClick={onOpenGoals}
-              className="text-[11px] font-bold text-[#2d6a3e] hover:underline cursor-pointer"
+              className="text-[11px] font-bold text-brand hover:underline cursor-pointer"
             >
               Editar metas
             </button>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 text-xs">
-            <div className="p-3 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1">
-              <div className="text-[10.5px] font-bold text-[#526657]">
+            <div className="p-3 rounded-xl bg-surface-soft border border-border-soft space-y-1">
+              <div className="text-[10.5px] font-bold text-content-muted">
                 Livros no Ano
               </div>
-              <div className="text-xl font-black text-[#141f17] tabular-nums">
+              <div className="text-xl font-black text-content tabular-nums">
                 {projection.booksFinished} / {projection.booksGoal}
               </div>
               <div
                 className={`text-[10.5px] font-bold ${
-                  projection.booksOnTrack ? "text-[#1b5e20]" : "text-[#8d5500]"
+                  projection.booksOnTrack ? "text-success" : "text-warning"
                 }`}
               >
                 Projeção: {projection.booksProjected} livros
               </div>
               {projection.booksNeededPerMonth != null && (
-                <div className="text-[10px] text-[#526657]">
+                <div className="text-[10px] text-content-muted">
                   Precisa {projection.booksNeededPerMonth}/mês
                 </div>
               )}
             </div>
 
-            <div className="p-3 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1">
-              <div className="text-[10.5px] font-bold text-[#526657]">
+            <div className="p-3 rounded-xl bg-surface-soft border border-border-soft space-y-1">
+              <div className="text-[10.5px] font-bold text-content-muted">
                 Páginas no Ano
               </div>
-              <div className="text-xl font-black text-[#141f17] tabular-nums">
+              <div className="text-xl font-black text-content tabular-nums">
                 {projection.pagesYtd.toLocaleString("pt-BR")}
               </div>
               <div
                 className={`text-[10.5px] font-bold ${
-                  projection.pagesOnTrack ? "text-[#1b5e20]" : "text-[#8d5500]"
+                  projection.pagesOnTrack ? "text-success" : "text-warning"
                 }`}
               >
                 Meta: {projection.pagesGoal.toLocaleString("pt-BR")} ({analytics.goals.pagesPerDay}/d)
               </div>
-              <div className="text-[10px] text-[#526657]">
+              <div className="text-[10px] text-content-muted">
                 Proj.: {projection.pagesProjected.toLocaleString("pt-BR")} pág.
               </div>
             </div>
           </div>
 
           {!projection.reliable && (
-            <p className="text-[10.5px] text-[#8d5500] bg-[#fff8e1] border border-[#ffe082] rounded-lg px-2.5 py-1.5">
+            <p className="text-[10.5px] text-warning bg-warning-soft border border-warning-border rounded-lg px-2.5 py-1.5">
               Amostra inicial do ano ({projection.daysElapsed}d &lt; 14d): projeção anual ainda sensível a variações.
             </p>
           )}
         </div>
 
         {/* Pace 7D / 30D / 90D + Streaks */}
-        <div className="lg:col-span-7 bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs flex flex-col justify-between gap-3">
+        <div className="lg:col-span-7 bg-surface rounded-xl border border-border p-4 shadow-2xs flex flex-col justify-between gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17] flex items-center gap-1.5">
-              <TrendingUp className="w-4 h-4 text-[#0284c7]" />
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-content flex items-center gap-1.5">
+              <TrendingUp className="w-4 h-4 text-info" />
               <span>Ritmo de Leitura (Corrido vs Dia Ativo)</span>
             </h2>
             <div className="flex items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fff8e1] border border-[#ffe082] text-[#8d5500] font-bold tabular-nums">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-soft border border-warning-border text-warning font-bold tabular-nums">
                 <Flame className="w-3 h-3" /> Streak: {streak.current}d (rec. {streak.best}d)
               </span>
             </div>
@@ -259,18 +259,18 @@ export function LibraryBiPanel({
             {pace.map((w) => (
               <div
                 key={w.days}
-                className="p-3 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1"
+                className="p-3 rounded-xl bg-surface-soft border border-border-soft space-y-1"
               >
-                <div className="text-[10.5px] font-extrabold text-[#526657]">
+                <div className="text-[10.5px] font-extrabold text-content-muted">
                   Últimos {w.days}D
                 </div>
-                <div className="text-lg font-black text-[#141f17] tabular-nums">
+                <div className="text-lg font-black text-content tabular-nums">
                   {w.perCalendarDay} p/d
                 </div>
-                <div className="text-[10px] text-[#526657] tabular-nums">
+                <div className="text-[10px] text-content-muted tabular-nums">
                   {w.pages} pág • {w.activeDays}d ativos
                 </div>
-                <div className="text-[10px] font-bold text-[#2d6a3e] tabular-nums">
+                <div className="text-[10px] font-bold text-brand tabular-nums">
                   Dia ativo: {w.perActiveDay != null ? `${w.perActiveDay} p/d` : "—"}
                 </div>
               </div>
@@ -278,25 +278,25 @@ export function LibraryBiPanel({
           </div>
 
           {/* WIP & Queue Strip */}
-          <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-[#e4ebe6] text-xs">
-            <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
-              <span className="font-bold text-[#526657] flex items-center gap-1">
-                <BookOpen className="w-3.5 h-3.5 text-[#2d6a3e]" /> WIP Lendo
+          <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-border-soft text-xs">
+            <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-soft border border-border-soft">
+              <span className="font-bold text-content-muted flex items-center gap-1">
+                <BookOpen className="w-3.5 h-3.5 text-brand" /> WIP Lendo
               </span>
               <span className="font-extrabold tabular-nums">
                 {wip.active} ativo(s)
                 {wip.stagnant > 0 && (
-                  <span className="text-[#9e1c1c] ml-1">
+                  <span className="text-danger ml-1">
                     • {wip.stagnant} estagnado(s)
                   </span>
                 )}
               </span>
             </div>
-            <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
-              <span className="font-bold text-[#526657] flex items-center gap-1">
-                <Layers className="w-3.5 h-3.5 text-[#7c3aed]" /> Fila Quero Ler ({queue.toRead})
+            <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-soft border border-border-soft">
+              <span className="font-bold text-content-muted flex items-center gap-1">
+                <Layers className="w-3.5 h-3.5 text-purple" /> Fila Quero Ler ({queue.toRead})
               </span>
-              <span className="font-extrabold tabular-nums text-[#141f17]">
+              <span className="font-extrabold tabular-nums text-content">
                 {queue.monthsToClear != null
                   ? queue.yearsToClear != null && queue.yearsToClear >= 1
                     ? `~${queue.yearsToClear} ano(s)`
@@ -309,14 +309,14 @@ export function LibraryBiPanel({
       </div>
 
       {/* Row 2: 53-Week Reading Heatmap */}
-      <div className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs space-y-2.5">
+      <div className="bg-surface rounded-xl border border-border p-4 shadow-2xs space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17] flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#2d6a3e]" />
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-content flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-brand" />
               <span>Heatmap de Leitura (Últimas 53 Semanas)</span>
             </h3>
-            <p className="text-[11px] text-[#526657]">
+            <p className="text-[11px] text-content-muted">
               {heatmap.activeDays} dia(s) com leitura • Pico: {heatmap.maxPages} pág./dia
             </p>
           </div>
@@ -334,7 +334,7 @@ export function LibraryBiPanel({
                         : HEATMAP_COLORS[cell.level],
                     }}
                     className={`w-3 h-3 rounded-[2px] ${
-                      cell.future ? "border border-dashed border-[#e4ebe6]" : ""
+                      cell.future ? "border border-dashed border-border-soft" : ""
                     }`}
                     title={
                       cell.future
@@ -351,9 +351,9 @@ export function LibraryBiPanel({
 
       {/* Row 3: 12-Month Series + Weekday Profile + Funnel & Abandonment */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div className="lg:col-span-5 bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3">
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17] flex items-center gap-1.5">
-            <BarChart3 className="w-3.5 h-3.5 text-[#2d6a3e]" />
+        <div className="lg:col-span-5 bg-surface rounded-xl border border-border p-4 shadow-2xs space-y-3">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-content flex items-center gap-1.5">
+            <BarChart3 className="w-3.5 h-3.5 text-brand" />
             <span>Páginas & Livros Concluídos (12M)</span>
           </h3>
           <div className="grid grid-cols-12 gap-1 items-end h-32 pt-2">
@@ -365,7 +365,7 @@ export function LibraryBiPanel({
               >
                 <div className="w-full flex-1 flex items-end justify-center">
                   <div
-                    className="w-full max-w-[18px] rounded-t bg-[#2d6a3e]"
+                    className="w-full max-w-[18px] rounded-t bg-brand-bg"
                     style={{
                       height: `${Math.max(
                         m.pages > 0 ? 6 : 2,
@@ -375,7 +375,7 @@ export function LibraryBiPanel({
                     }}
                   />
                 </div>
-                <span className="text-[9px] font-bold text-[#526657] tabular-nums">
+                <span className="text-[9px] font-bold text-content-muted tabular-nums">
                   {m.month.slice(5, 7)}
                 </span>
               </div>
@@ -383,24 +383,24 @@ export function LibraryBiPanel({
           </div>
         </div>
 
-        <div className="lg:col-span-4 bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs space-y-2.5">
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17]">
+        <div className="lg:col-span-4 bg-surface rounded-xl border border-border p-4 shadow-2xs space-y-2.5">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-content">
             Perfil por Dia da Semana (90D)
           </h3>
           <div className="space-y-1.5 text-xs">
             {weekdays.map((wd) => (
               <div key={wd.index} className="flex items-center gap-2">
-                <span className="w-7 font-bold text-[#141f17]">{wd.label}</span>
-                <div className="flex-1 h-2 rounded-full bg-[#eff3f0] overflow-hidden">
+                <span className="w-7 font-bold text-content">{wd.label}</span>
+                <div className="flex-1 h-2 rounded-full bg-surface-raised overflow-hidden">
                   <div
-                    className="h-full bg-[#2d6a3e] rounded-full"
+                    className="h-full bg-brand-bg rounded-full"
                     style={{ width: `${wd.activeRatePct}%` }}
                   />
                 </div>
-                <span className="w-10 text-right font-bold tabular-nums text-[#2d6a3e]">
+                <span className="w-10 text-right font-bold tabular-nums text-brand">
                   {wd.activeRatePct}%
                 </span>
-                <span className="w-14 text-right text-[10.5px] tabular-nums text-[#526657]">
+                <span className="w-14 text-right text-[10.5px] tabular-nums text-content-muted">
                   {wd.avgPages} p/d
                 </span>
               </div>
@@ -408,38 +408,38 @@ export function LibraryBiPanel({
           </div>
         </div>
 
-        <div className="lg:col-span-3 bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs space-y-2.5 text-xs">
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17]">
+        <div className="lg:col-span-3 bg-surface rounded-xl border border-border p-4 shadow-2xs space-y-2.5 text-xs">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-content">
             Funil & Ponto de Abandono
           </h3>
           <div className="space-y-1.5 tabular-nums">
             <div className="flex justify-between">
-              <span className="text-[#526657]">Iniciados</span>
+              <span className="text-content-muted">Iniciados</span>
               <span className="font-bold">{funnel.started}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#1b5e20] font-semibold">Concluídos</span>
-              <span className="font-extrabold text-[#1b5e20]">
+              <span className="text-success font-semibold">Concluídos</span>
+              <span className="font-extrabold text-success">
                 {funnel.finished} ({funnel.completionRatePct ?? 0}%)
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#0369a1] font-semibold">Em andamento</span>
-              <span className="font-extrabold text-[#0369a1]">
+              <span className="text-info font-semibold">Em andamento</span>
+              <span className="font-extrabold text-info">
                 {funnel.reading} ({funnel.inProgressPct ?? 0}%)
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#9e1c1c] font-semibold">Abandonados</span>
-              <span className="font-extrabold text-[#9e1c1c]">
+              <span className="text-danger font-semibold">Abandonados</span>
+              <span className="font-extrabold text-danger">
                 {funnel.abandoned} ({funnel.abandonRatePct ?? 0}%)
               </span>
             </div>
           </div>
           {funnel.abandonMidpointPct != null && (
-            <div className="pt-2 border-t border-[#e4ebe6] text-[11px] text-[#526657]">
+            <div className="pt-2 border-t border-border-soft text-[11px] text-content-muted">
               Ponto médio de abandono:{" "}
-              <strong className="text-[#141f17]">
+              <strong className="text-content">
                 {funnel.abandonMidpointPct}%
               </strong>{" "}
               do livro (mediana {funnel.abandonMidpointMedianPct}%, n={funnel.abandonMidpointSample})

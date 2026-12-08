@@ -69,16 +69,16 @@ function getFieldMeta(colType: FieldColumnType) {
     case "income":
       return {
         label: "Entrada",
-        badgeBg: "bg-[#e8f5e9] text-[#1b5e20] border-[#a5d6a7]",
+        badgeBg: "bg-success-soft text-success border-success-border",
         targetCellClass:
-          "bg-[#c8e6c9]/90 ring-2 ring-inset ring-[#1b5e20] text-[#0d3b10] font-extrabold shadow-inner",
-        pulseBg: "bg-[#a5d6a7]/50 ring-2 ring-inset ring-[#1b5e20]",
-        sourceRing: "ring-[#1b5e20]",
+          "bg-success-soft/90 ring-2 ring-inset ring-brand-strong-bg text-[#0d3b10] font-extrabold shadow-inner",
+        pulseBg: "bg-[#a5d6a7]/50 ring-2 ring-inset ring-brand-strong-bg",
+        sourceRing: "ring-brand-strong-bg",
       };
     case "expense_daily":
       return {
         label: "Diário",
-        badgeBg: "bg-[#fff3cd] text-[#7c5800] border-[#ffe69c]",
+        badgeBg: "bg-warning-soft text-warning border-warning-border",
         targetCellClass:
           "bg-[#ffe69c]/90 ring-2 ring-inset ring-[#b27d00] text-[#4d3600] font-extrabold shadow-inner",
         pulseBg: "bg-[#ffe69c]/65 ring-2 ring-inset ring-[#b27d00]",
@@ -87,10 +87,10 @@ function getFieldMeta(colType: FieldColumnType) {
     default:
       return {
         label: "Saída",
-        badgeBg: "bg-[#ffebee] text-[#9e1c1c] border-[#ef9a9a]",
+        badgeBg: "bg-danger-soft text-danger border-danger-border",
         targetCellClass:
-          "bg-[#ffcdd2]/90 ring-2 ring-inset ring-[#9e1c1c] text-[#5f0f0f] font-extrabold shadow-inner",
-        pulseBg: "bg-[#ffcdd2]/65 ring-2 ring-inset ring-[#9e1c1c]",
+          "bg-danger-soft/90 ring-2 ring-inset ring-[#9e1c1c] text-[#5f0f0f] font-extrabold shadow-inner",
+        pulseBg: "bg-danger-soft/65 ring-2 ring-inset ring-[#9e1c1c]",
         sourceRing: "ring-[#9e1c1c]",
       };
   }
@@ -323,7 +323,7 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
     : null;
 
   return (
-    <div className="min-h-dvh lg:h-dvh lg:overflow-hidden overflow-x-clip flex flex-col bg-[#f4f6f4] text-[#141f17]">
+    <div className="min-h-dvh lg:h-dvh lg:overflow-hidden overflow-x-clip flex flex-col bg-app text-content">
       <TopNavbar />
       <FinanceSubBar
         currentBalance={currentBalance}
@@ -346,7 +346,7 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
           }}
         >
         <div
-          className="flex-1 min-h-0 bg-white rounded-lg border border-[#cfd8d2] shadow-2xs grid grid-cols-3 divide-x divide-[#cfd8d2] overflow-hidden"
+          className="flex-1 min-h-0 bg-surface rounded-lg border border-border shadow-2xs grid grid-cols-3 divide-x divide-[#cfd8d2] overflow-hidden"
           onMouseLeave={() => setHoveredDayState(null)}
         >
           {projection.months.map((monthCol) => (
@@ -413,15 +413,15 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
           <button
             type="button"
             onClick={() => setMobileTab("notifications")}
-            className="w-full p-2.5 rounded-xl bg-[#e8f5e9] border border-[#2d6a3e] text-[#141f17] flex items-center justify-between gap-2 shadow-2xs active:scale-[0.99] cursor-pointer"
+            className="w-full p-2.5 rounded-xl bg-success-soft border border-brand text-content flex items-center justify-between gap-2 shadow-2xs active:scale-[0.99] cursor-pointer"
           >
-            <div className="flex items-center gap-2 text-xs font-bold text-[#1b5e20] min-w-0 text-left">
+            <div className="flex items-center gap-2 text-xs font-bold text-success min-w-0 text-left">
               <Bell className="w-4 h-4 shrink-0" />
               <span className="break-words">
                 {pendingNotifCount} notificação(ões) do celular aguardando aprovação
               </span>
             </div>
-            <span className="px-2.5 py-1 rounded-lg bg-[#2d6a3e] text-white text-[11px] font-bold shrink-0">
+            <span className="px-2.5 py-1 rounded-lg bg-brand-bg text-white text-[11px] font-bold shrink-0">
               Validar →
             </span>
           </button>
@@ -446,20 +446,20 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
           />
         ) : (
           <>
-            <div className="flex items-center justify-between bg-white p-2 rounded-xl border border-[#cfd8d2]">
+            <div className="flex items-center justify-between bg-surface p-2 rounded-xl border border-border">
               <button
                 type="button"
                 onClick={() => navigateMonths(-1)}
-                className="min-w-[44px] min-h-[44px] rounded-lg border border-[#d8e0da] flex items-center justify-center text-[#141f17] active:bg-[#eff3f0] cursor-pointer"
+                className="min-w-[44px] min-h-[44px] rounded-lg border border-border flex items-center justify-center text-content active:bg-surface-raised cursor-pointer"
                 aria-label="Mês anterior"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
-              <div className="text-sm font-bold text-[#141f17]">{centerMonthCol.title}</div>
+              <div className="text-sm font-bold text-content">{centerMonthCol.title}</div>
               <button
                 type="button"
                 onClick={() => navigateMonths(1)}
-                className="min-w-[44px] min-h-[44px] rounded-lg border border-[#d8e0da] flex items-center justify-center text-[#141f17] active:bg-[#eff3f0] cursor-pointer"
+                className="min-w-[44px] min-h-[44px] rounded-lg border border-border flex items-center justify-center text-content active:bg-surface-raised cursor-pointer"
                 aria-label="Próximo mês"
               >
                 <ChevronRight className="w-5 h-5" />
@@ -467,29 +467,29 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <div className="bg-white p-2.5 rounded-xl border border-[#cfd8d2] min-w-0">
-                <div className="text-[11px] text-[#526657] truncate">
+              <div className="bg-surface p-2.5 rounded-xl border border-border min-w-0">
+                <div className="text-[11px] text-content-muted truncate">
                   Hoje ({formatShortDate(activeSettings.referenceToday)})
                 </div>
-                <div className="text-sm sm:text-base font-bold tabular-nums text-[#141f17] truncate">
+                <div className="text-sm sm:text-base font-bold tabular-nums text-content truncate">
                   {formatBRL(currentBalance)}
                 </div>
               </div>
 
-              <div className="bg-white p-2.5 rounded-xl border border-[#cfd8d2] min-w-0">
-                <div className="text-[11px] text-[#526657] truncate">Fim do Mês</div>
-                <div className="text-sm sm:text-base font-bold tabular-nums text-[#1b5e20] truncate">
+              <div className="bg-surface p-2.5 rounded-xl border border-border min-w-0">
+                <div className="text-[11px] text-content-muted truncate">Fim do Mês</div>
+                <div className="text-sm sm:text-base font-bold tabular-nums text-success truncate">
                   {formatBRL(projectedEndOfMonth)}
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-[#cfd8d2] overflow-hidden">
+            <div className="bg-surface rounded-xl border border-border overflow-hidden">
               {centerMonthCol.days.some((d) => d.isPast) && (
                 <button
                   type="button"
                   onClick={() => setShowPastMobileDays(!showPastMobileDays)}
-                  className="w-full min-h-[44px] px-3.5 py-2 bg-[#e3ebe5] border-b border-[#cfd8d2] flex items-center justify-between text-xs font-semibold text-[#1f3325] cursor-pointer"
+                  className="w-full min-h-[44px] px-3.5 py-2 bg-surface-raised border-b border-border flex items-center justify-between text-xs font-semibold text-[#1f3325] cursor-pointer"
                 >
                   <span>
                     {showPastMobileDays
@@ -521,23 +521,23 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
                           <div
                             key={d.date}
                             onClick={() => setSelectedDayForDetail(d.date)}
-                            className="px-3.5 py-3 flex items-center justify-between gap-2 cursor-pointer active:brightness-95 bg-[#e3ebe5]"
+                            className="px-3.5 py-3 flex items-center justify-between gap-2 cursor-pointer active:brightness-95 bg-surface-raised"
                           >
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#141f17]">
+                              <div className="flex items-center gap-1.5 text-xs font-semibold text-content">
                                 <span className="truncate">{formatFullDate(d.date)}</span>
                               </div>
-                              <div className="text-[11px] text-[#4e6153] mt-0.5 flex flex-wrap items-center gap-2">
+                              <div className="text-[11px] text-content-muted mt-0.5 flex flex-wrap items-center gap-2">
                                 {d.dailyAmount > 0 && (
                                   <span>Diário: {formatBRL(d.dailyAmount)}</span>
                                 )}
                                 {d.fixedExpenseTotal > 0 && (
-                                  <span className="text-[#9e1c1c]">
+                                  <span className="text-danger">
                                     Saída: {formatBRL(d.fixedExpenseTotal)}
                                   </span>
                                 )}
                                 {d.incomeTotal > 0 && (
-                                  <span className="text-[#1b5e20]">
+                                  <span className="text-success">
                                     Entrada: {formatBRL(d.incomeTotal)}
                                   </span>
                                 )}
@@ -565,28 +565,28 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
                         d.isToday
                           ? "bg-[#c6decb] border-l-4 border-l-[#1b5e20] font-semibold"
                           : d.hasSimulation
-                          ? "bg-[#fdf6e2]"
-                          : "bg-white"
+                          ? "bg-warning-soft"
+                          : "bg-surface"
                       }`}
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#141f17]">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-content">
                           <span className="truncate">{formatFullDate(d.date)}</span>
                           {d.isToday && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#1b5e20] text-white shrink-0">
+                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-brand-strong-bg text-white shrink-0">
                               HOJE
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-[#4e6153] mt-0.5 flex flex-wrap items-center gap-2">
+                        <div className="text-[11px] text-content-muted mt-0.5 flex flex-wrap items-center gap-2">
                           {d.dailyAmount > 0 && <span>Diário: {formatBRL(d.dailyAmount)}</span>}
                           {d.fixedExpenseTotal > 0 && (
-                            <span className="text-[#9e1c1c]">
+                            <span className="text-danger">
                               Saída: {formatBRL(d.fixedExpenseTotal)}
                             </span>
                           )}
                           {d.incomeTotal > 0 && (
-                            <span className="text-[#1b5e20]">
+                            <span className="text-success">
                               Entrada: {formatBRL(d.incomeTotal)}
                             </span>
                           )}
@@ -608,7 +608,7 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
         {/* Mobile Bottom Navigation Bar */}
         <nav
           aria-label="Navegação mobile"
-          className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t border-[#cfd8d2] px-2 pt-1.5 pb-safe z-30 shadow-[0_-2px_10px_rgba(20,31,23,0.06)]"
+          className="fixed bottom-0 left-0 right-0 bg-surface-glass backdrop-blur-sm border-t border-border px-2 pt-1.5 pb-safe z-30 shadow-[0_-2px_10px_rgba(20,31,23,0.06)]"
         >
           <div className="grid grid-cols-4 gap-1 pb-1.5">
             <button
@@ -616,14 +616,14 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
               onClick={() => setMobileTab("launch")}
               className={`relative min-h-[48px] min-w-0 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-[11px] font-bold transition-colors cursor-pointer ${
                 mobileTab === "launch"
-                  ? "text-[#2d6a3e]"
-                  : "text-[#4e6153] active:bg-[#eff3f0]"
+                  ? "text-brand"
+                  : "text-content-muted active:bg-surface-raised"
               }`}
             >
               {mobileTab === "launch" && (
                 <TabPill
                   layoutId="finance-mobile-nav-pill"
-                  className="absolute inset-0 rounded-xl bg-[#e8f5e9]"
+                  className="absolute inset-0 rounded-xl bg-success-soft"
                 />
               )}
               <PlusCircle className="w-5 h-5 relative z-10" />
@@ -636,22 +636,22 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
               type="button"
               onClick={() => setMobileTab("notifications")}
               aria-label="Notificações bancárias"
-              className={`relative min-h-[48px] min-w-0 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-[11px] font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] ${
+              className={`relative min-h-[48px] min-w-0 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-[11px] font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                 mobileTab === "notifications"
-                  ? "text-[#2d6a3e]"
-                  : "text-[#4e6153] active:bg-[#eff3f0]"
+                  ? "text-brand"
+                  : "text-content-muted active:bg-surface-raised"
               }`}
             >
               {mobileTab === "notifications" && (
                 <TabPill
                   layoutId="finance-mobile-nav-pill"
-                  className="absolute inset-0 rounded-xl bg-[#e8f5e9]"
+                  className="absolute inset-0 rounded-xl bg-success-soft"
                 />
               )}
               <div className="relative z-10">
                 <Bell className="w-5 h-5" />
                 {pendingNotifCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#1b5e20] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-brand-strong-bg text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
                     {pendingNotifCount}
                   </span>
                 )}
@@ -666,14 +666,14 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
               onClick={() => setMobileTab("month")}
               className={`relative min-h-[48px] min-w-0 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-[11px] font-bold transition-colors cursor-pointer ${
                 mobileTab === "month"
-                  ? "text-[#2d6a3e]"
-                  : "text-[#4e6153] active:bg-[#eff3f0]"
+                  ? "text-brand"
+                  : "text-content-muted active:bg-surface-raised"
               }`}
             >
               {mobileTab === "month" && (
                 <TabPill
                   layoutId="finance-mobile-nav-pill"
-                  className="absolute inset-0 rounded-xl bg-[#e8f5e9]"
+                  className="absolute inset-0 rounded-xl bg-success-soft"
                 />
               )}
               <CalendarDays className="w-5 h-5 relative z-10" />
@@ -685,7 +685,7 @@ export function CashflowDashboardClient({ initialData }: CashflowDashboardClient
             <button
               type="button"
               onClick={() => setRecurringModalOpen(true)}
-              className="min-h-[48px] min-w-0 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-[11px] font-bold text-[#4e6153] active:bg-[#eff3f0] transition-colors cursor-pointer"
+              className="min-h-[48px] min-w-0 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-[11px] font-bold text-content-muted active:bg-surface-raised transition-colors cursor-pointer"
             >
               <CalendarClock className="w-5 h-5" />
               <span className="text-[10px] sm:text-[11px] truncate max-w-full px-0.5">
@@ -765,7 +765,7 @@ function FloatingDragPreviewCard({
           cursor.y + 14
         ),
       }}
-      className="fixed z-50 pointer-events-none bg-white/95 backdrop-blur-md rounded-xl border border-[#2d6a3e]/40 shadow-2xl px-3 py-2 space-y-1.5 min-w-[215px]"
+      className="fixed z-50 pointer-events-none bg-surface-glass backdrop-blur-md rounded-xl border border-brand/40 shadow-2xl px-3 py-2 space-y-1.5 min-w-[215px]"
     >
       {/* Top Row: Source -> Target */}
       <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -775,12 +775,12 @@ function FloatingDragPreviewCard({
           >
             {sourceMeta.label}
           </span>
-          <span className="font-semibold text-[#526657]">
+          <span className="font-semibold text-content-muted">
             {formatShortDate(draggedCell.sourceDate)}
           </span>
         </div>
 
-        <span className="text-xs font-extrabold text-[#141f17] tabular-nums">
+        <span className="text-xs font-extrabold text-content tabular-nums">
           {formatBRL(draggedCell.amount)}
         </span>
       </div>
@@ -791,41 +791,41 @@ function FloatingDragPreviewCard({
           key={`${dragTarget.targetDate}_${dragTarget.targetColType}`}
           initial={{ opacity: 0.6, y: 2 }}
           animate={{ opacity: 1, y: 0 }}
-          className="pt-1.5 border-t border-[#e4ebe6] space-y-1"
+          className="pt-1.5 border-t border-border-soft space-y-1"
         >
           <div className="flex items-center justify-between gap-2 text-[11px]">
             <div className="flex items-center gap-1">
-              <ArrowRight className="w-3 h-3 text-[#2d6a3e] shrink-0" />
+              <ArrowRight className="w-3 h-3 text-brand shrink-0" />
               <span
                 className={`px-1.5 py-0.5 rounded border text-[10px] font-bold uppercase ${targetMeta.badgeBg}`}
               >
                 {targetMeta.label}
               </span>
-              <span className="font-bold text-[#141f17]">
+              <span className="font-bold text-content">
                 {formatShortDate(dragTarget.targetDate)}
               </span>
             </div>
 
             {isTypeConversion && (
-              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full bg-[#2d6a3e] text-white text-[9.5px] font-bold">
+              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full bg-brand-bg text-white text-[9.5px] font-bold">
                 <ArrowLeftRight className="w-2.5 h-2.5" />
                 <span>Trocar tipo</span>
               </span>
             )}
           </div>
 
-          <div className="flex items-center justify-between text-[11px] bg-[#eff3f0] px-2 py-1 rounded-lg border border-[#d5ded8] tabular-nums">
-            <span className="text-[#526657] font-medium">
+          <div className="flex items-center justify-between text-[11px] bg-surface-raised px-2 py-1 rounded-lg border border-border tabular-nums">
+            <span className="text-content-muted font-medium">
               {formatBRL(currentTargetAmount)} + {formatBRL(draggedCell.amount)}
             </span>
-            <span className="font-extrabold text-[#1b5e20]">
+            <span className="font-extrabold text-success">
               ➔ {formatBRL(newTargetAmount)}
             </span>
           </div>
         </motion.div>
       ) : (
-        <div className="pt-1 border-t border-[#e4ebe6] text-[10px] text-[#526657] flex items-center gap-1">
-          <Sparkles className="w-3 h-3 text-[#2d6a3e]" />
+        <div className="pt-1 border-t border-border-soft text-[10px] text-content-muted flex items-center gap-1">
+          <Sparkles className="w-3 h-3 text-brand" />
           <span>Solte em outra data ou coluna (Entrada, Saída, Diário)</span>
         </div>
       )}
@@ -945,14 +945,14 @@ function DesktopMonthColumn({
   return (
     <div className="flex flex-col h-full min-h-0 overflow-hidden">
       {/* Month Name Header (matches spreadsheet: OUTUBRO / NOVEMBRO / DEZEMBRO) */}
-      <div className="h-[22px] shrink-0 px-3 bg-white border-b border-[#d8e0da] flex items-center justify-center">
-        <span className="text-xs font-bold tracking-wide text-[#141f17] leading-none">
+      <div className="h-[22px] shrink-0 px-3 bg-surface border-b border-border flex items-center justify-center">
+        <span className="text-xs font-bold tracking-wide text-content leading-none">
           {monthNameOnly}
         </span>
       </div>
 
       {/* Column Headers: Data | Entrada | Saída | Diário | Saldo */}
-      <div className="h-5 leading-none shrink-0 bg-[#f4f6f4] border-b border-[#cfd8d2] grid grid-cols-12 items-center text-[11px] font-bold text-[#141f17] select-none">
+      <div className="h-5 leading-none shrink-0 bg-app border-b border-border grid grid-cols-12 items-center text-[11px] font-bold text-content select-none">
         <div className="col-span-3 text-center">Data</div>
         <div className="col-span-2 text-center">Entrada</div>
         <div className="col-span-2 text-center">Saída</div>
@@ -964,7 +964,7 @@ function DesktopMonthColumn({
       <div className="flex-1 min-h-0 grid grid-rows-[repeat(31,minmax(0,1fr))] divide-y divide-[#d5ded8]/60">
         {paddedSlots.map((day, idx) => {
           if (!day) {
-            return <div key={`empty_${idx}`} className="bg-white" />;
+            return <div key={`empty_${idx}`} className="bg-surface" />;
           }
 
           const isTargetRow =
@@ -979,14 +979,14 @@ function DesktopMonthColumn({
             isTargetRow && dragTarget ? dragTarget.targetColType : null;
 
           const leftCellsBg = isTargetRow
-            ? "bg-[#e3f3e6] font-semibold text-[#0d2614] ring-1 ring-inset ring-[#2d6a3e]/60"
+            ? "bg-[#e3f3e6] font-semibold text-[#0d2614] ring-1 ring-inset ring-brand/60"
             : day.isToday
-            ? "bg-[#bdd7c5] font-bold text-[#0d2614] ring-1 ring-inset ring-[#2d6a3e]"
+            ? "bg-[#bdd7c5] font-bold text-[#0d2614] ring-1 ring-inset ring-brand"
             : day.hasSimulation
-            ? "bg-[#fdf6e2] text-[#141f17]"
+            ? "bg-warning-soft text-content"
             : day.isPast
-            ? "bg-[#dce6df] text-[#1a291e]"
-            : "bg-white text-[#141f17]";
+            ? "bg-surface-inset text-[#1a291e]"
+            : "bg-surface text-content";
 
           const isRecentlyDroppedCol = (col: FieldColumnType) =>
             recentlyDropped?.date === day.date &&
@@ -1029,7 +1029,7 @@ function DesktopMonthColumn({
                   onClick={() => onSelectCell(day.date, "expense_daily")}
                   className={`col-span-3 text-center flex items-center justify-center gap-1 cursor-pointer transition-colors ${
                     hasPreview
-                      ? "hover:bg-[#e8f5e9]/70"
+                      ? "hover:bg-success-soft/70"
                       : "hover:bg-black/5"
                   }`}
                 >
@@ -1043,7 +1043,7 @@ function DesktopMonthColumn({
                     {formatFullDate(day.date)}
                   </span>
                   {day.isToday && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#1b5e20] shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-brand-strong-bg shrink-0" />
                   )}
                 </div>
 
@@ -1081,17 +1081,17 @@ function DesktopMonthColumn({
                   }
                   className={`col-span-2 text-center truncate flex items-center justify-center px-1 transition-all duration-150 ${
                     day.incomeTotal > 0
-                      ? "cursor-grab active:cursor-grabbing hover:bg-[#1b5e20]/10"
+                      ? "cursor-grab active:cursor-grabbing hover:bg-brand-strong-bg/10"
                       : "cursor-pointer hover:bg-black/8"
                   } ${
                     isDraggingSourceCol === "income"
-                      ? "opacity-40 scale-95 ring-2 ring-inset ring-dashed ring-[#1b5e20]"
+                      ? "opacity-40 scale-95 ring-2 ring-inset ring-dashed ring-brand-strong-bg"
                       : activeTargetCol === "income"
                       ? getFieldMeta("income").targetCellClass
                       : isRecentlyDroppedCol("income")
                       ? getFieldMeta("income").pulseBg
                       : isSourceDay && draggedCell
-                      ? "ring-1 ring-inset ring-dashed ring-[#1b5e20]/35"
+                      ? "ring-1 ring-inset ring-dashed ring-brand-strong-bg/35"
                       : ""
                   }`}
                 >

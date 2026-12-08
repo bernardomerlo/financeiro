@@ -63,14 +63,14 @@ export function AlbumCoverArt({
         alt={`${albumName} — ${artist}`}
         onError={() => setFailed(true)}
         loading="lazy"
-        className={`${sizeClass} rounded-xl object-cover border border-[#cfd8d2] bg-[#eff3f0] shrink-0 shadow-2xs`}
+        className={`${sizeClass} rounded-xl object-cover border border-border bg-surface-raised shrink-0 shadow-2xs`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizeClass} rounded-xl border border-[#a5d6a7] bg-gradient-to-br from-[#1b5e20] via-[#2d6a3e] to-[#141f17] text-white flex flex-col items-center justify-center p-1.5 shrink-0 shadow-2xs`}
+      className={`${sizeClass} rounded-xl border border-success-border bg-gradient-to-br from-[#1b5e20] via-[#2d6a3e] to-[#141f17] text-white flex flex-col items-center justify-center p-1.5 shrink-0 shadow-2xs`}
     >
       <Disc3 className="w-6 h-6 opacity-85" />
     </div>
@@ -281,17 +281,17 @@ export function DailyAlbumCard({
       : "w-14 h-14 sm:w-16 sm:h-16";
 
   const wrapperClass = isHero
-    ? "bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-5 shadow-2xs space-y-4 min-w-0"
+    ? "bg-surface rounded-2xl border border-border p-4 sm:p-5 shadow-2xs space-y-4 min-w-0"
     : isHub
       ? "space-y-3 min-w-0"
-      : "bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5 min-w-0";
+      : "bg-surface rounded-xl border border-border p-3.5 shadow-2xs space-y-2.5 min-w-0";
 
   return (
     <div className={wrapperClass}>
       {/* Compact Header (shown in BuJo day view) */}
       {!isHub && !isHero && (
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
+          <h2 className="text-xs font-extrabold text-content uppercase tracking-wider flex items-center gap-1.5">
             <Disc3 className="w-3.5 h-3.5 text-[#1db954] shrink-0" />
             <span>Álbum do Dia (1001 Albums)</span>
           </h2>
@@ -300,18 +300,18 @@ export function DailyAlbumCard({
               type="button"
               onClick={handleManualSync}
               disabled={syncing}
-              className="p-1 rounded-md text-[#526657] hover:text-[#2d6a3e] hover:bg-[#eff3f0] transition-colors cursor-pointer disabled:opacity-50"
+              className="p-1 rounded-md text-content-muted hover:text-brand hover:bg-surface-raised transition-colors cursor-pointer disabled:opacity-50"
               title="Sincronizar com 1001 Albums Generator"
               aria-label="Sincronizar com 1001 Albums Generator"
             >
               <RefreshCw
-                className={`w-3 h-3 ${syncing ? "animate-spin text-[#2d6a3e]" : ""}`}
+                className={`w-3 h-3 ${syncing ? "animate-spin text-brand" : ""}`}
               />
             </button>
             {showMusicLink && (
               <Link
                 href="/musica"
-                className="text-[11px] font-bold text-[#2d6a3e] hover:underline shrink-0"
+                className="text-[11px] font-bold text-brand hover:underline shrink-0"
               >
                 Histórico →
               </Link>
@@ -342,27 +342,27 @@ export function DailyAlbumCard({
 
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="px-1.5 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] text-[10px] font-extrabold text-[#37473b] tabular-nums">
+            <span className="px-1.5 py-0.5 rounded bg-surface-raised border border-border text-[10px] font-extrabold text-content-muted tabular-nums">
               #{album.dayNumber}
             </span>
             {album.isCurrent && (
-              <span className="px-1.5 py-0.5 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20]">
+              <span className="px-1.5 py-0.5 rounded bg-success-soft border border-success-border text-[10px] font-bold text-success">
                 Álbum de Hoje
               </span>
             )}
             {album.releaseDate && (
-              <span className="text-[11px] font-semibold text-[#526657] tabular-nums">
+              <span className="text-[11px] font-semibold text-content-muted tabular-nums">
                 {album.releaseDate}
               </span>
             )}
             {album.artistOrigin && (
-              <span className="text-[10px] font-semibold text-[#526657]">
+              <span className="text-[10px] font-semibold text-content-muted">
                 • {formatOriginLabel(album.artistOrigin)}
               </span>
             )}
             {album.globalRating != null && (
               <span
-                className="px-1.5 py-0.5 rounded bg-[#f8faf8] border border-[#e4ebe6] text-[10px] font-bold text-[#4e6153] tabular-nums"
+                className="px-1.5 py-0.5 rounded bg-surface-soft border border-border-soft text-[10px] font-bold text-content-muted tabular-nums"
                 title="Nota média global na comunidade 1001 Albums"
               >
                 Global {album.globalRating.toFixed(2)}★
@@ -373,11 +373,11 @@ export function DailyAlbumCard({
           <div
             className={`${
               isHero ? "text-base sm:text-lg" : "text-sm"
-            } font-extrabold text-[#141f17] leading-snug break-words`}
+            } font-extrabold text-content leading-snug break-words`}
           >
             {album.albumName}
           </div>
-          <div className="text-xs font-semibold text-[#4e6153] truncate">
+          <div className="text-xs font-semibold text-content-muted truncate">
             {album.artist}
           </div>
 
@@ -386,7 +386,7 @@ export function DailyAlbumCard({
               {album.genres.slice(0, isHero ? 5 : 3).map((g) => (
                 <span
                   key={g}
-                  className="px-1.5 py-0.5 rounded-md bg-[#f4f7f5] border border-[#e4ebe6] text-[10px] font-semibold text-[#4e6153]"
+                  className="px-1.5 py-0.5 rounded-md bg-surface-soft border border-border-soft text-[10px] font-semibold text-content-muted"
                 >
                   {formatGenreLabel(g)}
                 </span>
@@ -395,7 +395,7 @@ export function DailyAlbumCard({
                 album.styles.slice(0, 3).map((st) => (
                   <span
                     key={st}
-                    className="px-1.5 py-0.5 rounded-md bg-[#eef6f0] border border-[#cce3d2] text-[10px] font-semibold text-[#2d6a3e]"
+                    className="px-1.5 py-0.5 rounded-md bg-success-soft border border-[#cce3d2] text-[10px] font-semibold text-brand"
                   >
                     {formatGenreLabel(st)}
                   </span>
@@ -424,8 +424,8 @@ export function DailyAlbumCard({
             onClick={() => setShowEmbed((v) => !v)}
             className={`h-8 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0 ${
               showEmbed
-                ? "bg-[#e8f5e9] border-[#a5d6a7] text-[#1b5e20]"
-                : "bg-[#f8faf8] border-[#d5ded8] text-[#4e6153] hover:bg-[#eff3f0]"
+                ? "bg-success-soft border-success-border text-success"
+                : "bg-surface-soft border-border text-content-muted hover:bg-surface-raised"
             }`}
             title="Abrir player embutido do Spotify"
           >
@@ -440,8 +440,8 @@ export function DailyAlbumCard({
           onClick={handleToggleListened}
           className={`h-8 px-2.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0 disabled:opacity-50 ${
             album.listened
-              ? "bg-[#e8f5e9] border-[#a5d6a7] text-[#1b5e20]"
-              : "bg-white border-[#d5ded8] text-[#526657] hover:bg-[#f8faf8]"
+              ? "bg-success-soft border-success-border text-success"
+              : "bg-surface border-border text-content-muted hover:bg-surface-soft"
           }`}
           title="Marcar álbum como ouvido"
         >
@@ -452,7 +452,7 @@ export function DailyAlbumCard({
         {showBujoLink && (
           <Link
             href={`/bujo/${album.date}`}
-            className="h-8 px-2.5 rounded-lg border border-[#d5ded8] bg-[#f8faf8] hover:bg-[#eff3f0] text-xs font-semibold text-[#2d6a3e] inline-flex items-center gap-1 transition-colors shrink-0"
+            className="h-8 px-2.5 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised text-xs font-semibold text-brand inline-flex items-center gap-1 transition-colors shrink-0"
             title={`Abrir dia ${album.date} no Bullet Journal`}
           >
             <BookOpenCheck className="w-3.5 h-3.5 shrink-0" />
@@ -462,10 +462,10 @@ export function DailyAlbumCard({
       </div>
 
       {/* Interactive Rating Strip (1-5 Stars + Sync Status) */}
-      <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-2">
+      <div className="p-2.5 rounded-xl bg-surface-soft border border-border-soft space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1">
-            <span className="text-[11px] font-bold text-[#4e6153] mr-1">
+            <span className="text-[11px] font-bold text-content-muted mr-1">
               Sua nota:
             </span>
             <div
@@ -487,7 +487,7 @@ export function DailyAlbumCard({
                     aria-label={`${star} estrela${star > 1 ? "s" : ""}`}
                     aria-checked={album.effectiveRating === star}
                     role="radio"
-                    className="p-0.5 rounded cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+                    className="p-0.5 rounded cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                     title={
                       album.remoteRating != null
                         ? `Nota oficial no 1001: ${album.remoteRating}★`
@@ -497,8 +497,8 @@ export function DailyAlbumCard({
                     <Star
                       className={`w-4 h-4 transition-colors ${
                         filled
-                          ? "text-[#f59e0b] fill-[#f59e0b]"
-                          : "text-[#b8c4bc] hover:text-[#f59e0b]"
+                          ? "text-warning fill-[#f59e0b]"
+                          : "text-[#b8c4bc] hover:text-warning"
                       }`}
                     />
                   </motion.button>
@@ -507,20 +507,20 @@ export function DailyAlbumCard({
             </div>
 
             {album.effectiveRating != null && (
-              <span className="ml-1 text-xs font-extrabold text-[#141f17] tabular-nums">
+              <span className="ml-1 text-xs font-extrabold text-content tabular-nums">
                 {album.effectiveRating}/5
               </span>
             )}
 
             {saving && (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2d6a3e] ml-1" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-brand ml-1" />
             )}
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
             {album.ratingSource === "remote" && (
               <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20]"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-soft border border-success-border text-[10px] font-bold text-success"
                 title="Nota oficial sincronizada do 1001 Albums Generator"
               >
                 <CheckCircle2 className="w-3 h-3" />
@@ -532,7 +532,7 @@ export function DailyAlbumCard({
               <button
                 type="button"
                 onClick={handleOpen1001ToSubmit}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fff3cd] border border-[#ffe69c] hover:bg-[#ffe8a3] text-[10px] font-bold text-[#7c5800] cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-soft border border-warning-border hover:bg-warning-soft text-[10px] font-bold text-warning cursor-pointer transition-colors"
                 title={
                   album.isCurrent
                     ? "Salvo localmente! O 1001 libera a votação oficial amanhã após o próximo sorteio."
@@ -554,8 +554,8 @@ export function DailyAlbumCard({
                 onClick={handleToggleDidNotListen}
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-semibold cursor-pointer transition-colors ${
                   album.effectiveDidNotListen
-                    ? "bg-[#ffebee] border-[#ef9a9a] text-[#9e1c1c]"
-                    : "bg-white border-[#d5ded8] text-[#526657] hover:bg-[#eff3f0]"
+                    ? "bg-danger-soft border-danger-border text-danger"
+                    : "bg-surface border-border text-content-muted hover:bg-surface-raised"
                 }`}
                 title="Marcar como não ouvi"
               >
@@ -567,10 +567,10 @@ export function DailyAlbumCard({
             <button
               type="button"
               onClick={() => setShowReviewEditor((v) => !v)}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#d5ded8] hover:border-[#2d6a3e] text-[10px] font-bold text-[#4e6153] cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface border border-border hover:border-brand text-[10px] font-bold text-content-muted cursor-pointer transition-colors"
               title="Escrever ou editar impressões sobre o álbum"
             >
-              <MessageSquareText className="w-3 h-3 text-[#2d6a3e]" />
+              <MessageSquareText className="w-3 h-3 text-brand" />
               <span>{album.effectiveReview ? "Nota" : "Resenha"}</span>
             </button>
           </div>
@@ -578,7 +578,7 @@ export function DailyAlbumCard({
 
         {/* Display Existing Review */}
         {!showReviewEditor && album.effectiveReview.trim() && (
-          <p className="text-[11.5px] text-[#37473b] leading-relaxed whitespace-pre-line break-words bg-white rounded-lg border border-[#e4ebe6] px-2.5 py-2">
+          <p className="text-[11.5px] text-content-muted leading-relaxed whitespace-pre-line break-words bg-surface rounded-lg border border-border-soft px-2.5 py-2">
             {album.effectiveReview}
           </p>
         )}
@@ -591,10 +591,10 @@ export function DailyAlbumCard({
               onChange={(e) => setReviewDraft(e.target.value)}
               rows={3}
               placeholder="Suas impressões, faixas favoritas, vibe do álbum..."
-              className="w-full p-2 rounded-lg border border-[#c5d1c8] bg-white text-xs text-[#141f17] focus:outline-none focus:ring-2 focus:ring-[#2d6a3e] resize-y"
+              className="w-full p-2 rounded-lg border border-border bg-surface text-xs text-content focus:outline-none focus:ring-2 focus:ring-brand resize-y"
             />
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-[10px] text-[#526657]">
+              <span className="text-[10px] text-content-muted">
                 {album.remoteRating == null
                   ? "API do 1001 é somente leitura — salvo localmente com atalho de envio."
                   : "Nota oficial já sincronizada; texto salvo como anotação pessoal."}
@@ -603,14 +603,14 @@ export function DailyAlbumCard({
                 <button
                   type="button"
                   onClick={() => setShowReviewEditor(false)}
-                  className="h-7 px-2.5 rounded-lg border border-[#cfd8d2] bg-white text-[11px] font-semibold text-[#526657] cursor-pointer"
+                  className="h-7 px-2.5 rounded-lg border border-border bg-surface text-[11px] font-semibold text-content-muted cursor-pointer"
                 >
                   Fechar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="h-7 px-2.5 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                  className="h-7 px-2.5 rounded-lg bg-brand-bg hover:bg-brand-strong-bg text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
                 >
                   <Save className="w-3 h-3" />
                   <span>Salvar</span>
@@ -622,12 +622,12 @@ export function DailyAlbumCard({
 
         {/* Secondary Links (Hero & Compact) */}
         {(isHero || !isHub) && (album.wikipediaUrl || album.globalReviewsUrl) && (
-          <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-[#e4ebe6] text-[10.5px] font-semibold text-[#526657]">
+          <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-border-soft text-[10.5px] font-semibold text-content-muted">
             <a
               href={album.projectPageUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 hover:text-[#2d6a3e] hover:underline"
+              className="inline-flex items-center gap-1 hover:text-brand hover:underline"
             >
               <ExternalLink className="w-3 h-3" />
               <span>1001 ({album.projectSlug})</span>
@@ -637,7 +637,7 @@ export function DailyAlbumCard({
                 href={album.globalReviewsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:text-[#2d6a3e] hover:underline"
+                className="inline-flex items-center gap-1 hover:text-brand hover:underline"
               >
                 <Globe className="w-3 h-3" />
                 <span>Reviews Globais</span>
@@ -648,7 +648,7 @@ export function DailyAlbumCard({
                 href={album.wikipediaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:text-[#2d6a3e] hover:underline"
+                className="inline-flex items-center gap-1 hover:text-brand hover:underline"
               >
                 <ExternalLink className="w-3 h-3" />
                 <span>Wikipedia</span>
@@ -660,7 +660,7 @@ export function DailyAlbumCard({
 
       {/* On-demand Spotify Embed Player */}
       {showEmbed && album.spotifyEmbedUrl && (
-        <div className="rounded-xl overflow-hidden border border-[#cfd8d2] bg-[#141f17]">
+        <div className="rounded-xl overflow-hidden border border-border bg-[#141f17]">
           <iframe
             src={album.spotifyEmbedUrl}
             width="100%"

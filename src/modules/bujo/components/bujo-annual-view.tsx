@@ -26,6 +26,7 @@ import {
 import { useSerializedMutationQueue } from "@/modules/bujo/use-mutation-queue";
 import { NavLink } from "@/core/components/nav-link";
 import { SegmentedTabs } from "@/core/components/segmented-tabs";
+import { TaskBatchEntry } from "./task-batch-entry";
 import {
   EASE_FLUID,
   FadeSection,
@@ -328,27 +329,27 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
   return (
     <div className="space-y-3">
       {/* Year Header */}
-      <FadeSection className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2 min-w-0">
+      <FadeSection className="bg-surface rounded-xl border border-border p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2 min-w-0">
         <div className="flex items-center gap-2 min-w-0 max-w-full">
           <motion.div whileTap={{ scale: 0.92 }} transition={SPRING_SNAPPY} className="shrink-0">
             <NavLink
               href={`/bujo/anual/${data.year - 1}`}
               icon={<ChevronLeft className="w-4 h-4" />}
-              spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e]"
-              className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center shrink-0"
+              spinnerClassName="w-4 h-4 animate-spin text-brand"
+              className="w-8 h-8 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised flex items-center justify-center shrink-0"
               title={`Ano anterior (${data.year - 1})`}
             />
           </motion.div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-base font-extrabold text-[#141f17]">
+              <h1 className="text-base font-extrabold text-content">
                 Log Anual {data.year}
               </h1>
               <span
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
                   isSyncing
-                    ? "bg-[#fff3cd] text-[#7c5800]"
-                    : "bg-[#eff3f0] text-[#526657]"
+                    ? "bg-warning-soft text-warning"
+                    : "bg-surface-raised text-content-muted"
                 }`}
               >
                 {isSyncing ? (
@@ -358,13 +359,13 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="w-2.5 h-2.5 text-[#2d6a3e]" />
+                    <CheckCircle2 className="w-2.5 h-2.5 text-brand" />
                     <span>Salvo</span>
                   </>
                 )}
               </span>
             </div>
-            <p className="text-[11px] text-[#526657]">
+            <p className="text-[11px] text-content-muted">
               Objetivos anuais, Heatmap de hábitos & sono e compromissos mensais
             </p>
           </div>
@@ -372,18 +373,18 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
             <NavLink
               href={`/bujo/anual/${data.year + 1}`}
               icon={<ChevronRight className="w-4 h-4" />}
-              spinnerClassName="w-4 h-4 animate-spin text-[#2d6a3e]"
-              className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center shrink-0"
+              spinnerClassName="w-4 h-4 animate-spin text-brand"
+              className="w-8 h-8 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised flex items-center justify-center shrink-0"
               title={`Próximo ano (${data.year + 1})`}
             />
           </motion.div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
-          <span className="px-2.5 py-1 rounded-lg bg-[#eff3f0] border border-[#d5ded8] font-semibold">
+          <span className="px-2.5 py-1 rounded-lg bg-surface-raised border border-border font-semibold">
             Score médio: <strong>{data.summary.avgSleepScore ?? "--"}</strong>
           </span>
-          <span className="px-2.5 py-1 rounded-lg bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-bold">
+          <span className="px-2.5 py-1 rounded-lg bg-success-soft border border-success-border text-success font-bold">
             💪 {data.summary.gymDays} • 🚴 {data.summary.cardioDays} • 💊{" "}
             {data.summary.vitaminDays} • 📖 {data.summary.readingDays}
           </span>
@@ -393,25 +394,25 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
       {/* Annual Heatmap (8 Lenses — RN-28) */}
       <FadeSection
         delay={0.04}
-        className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3"
+        className="bg-surface rounded-xl border border-border p-3.5 shadow-2xs space-y-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+            <h2 className="text-xs font-extrabold text-content uppercase tracking-wider">
               Rastreador Anual Multi-Lente — {data.year}
             </h2>
-            <p className="text-[11px] text-[#526657]">
+            <p className="text-[11px] text-content-muted">
               {ANNUAL_HEATMAP_LENSES.find((l) => l.id === activeLens)?.description} • Clique em qualquer dia para abrir
             </p>
           </div>
 
           {data.annualAnalytics?.lensSummaries[activeLens] && (
             <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
-              <span className="px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[#1b5e20] font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-success-soft border border-success-border text-success font-bold">
                 {data.annualAnalytics.lensSummaries[activeLens].activeDays}d ativos (
                 {data.annualAnalytics.lensSummaries[activeLens].activePct ?? 0}%)
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-[#eff3f0] border border-[#d5ded8] text-[#37473b] font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-surface-raised border border-border text-content-muted font-bold">
                 Streak atual: {data.annualAnalytics.lensSummaries[activeLens].currentStreak}d • Recorde:{" "}
                 {data.annualAnalytics.lensSummaries[activeLens].bestStreak}d
               </span>
@@ -434,7 +435,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
           }))}
         />
 
-        <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#141f17] min-h-[24px]">
+        <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-content min-h-[24px]">
           <AnimatePresence mode="wait">
             {hoveredDay ? (
               <motion.span
@@ -443,7 +444,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -3, scale: 0.98 }}
                 transition={{ duration: 0.14, ease: EASE_FLUID }}
-                className="inline-block max-w-full break-words px-2 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8]"
+                className="inline-block max-w-full break-words px-2 py-0.5 rounded bg-surface-raised border border-border"
               >
                 {hoveredDay.date} •{" "}
                 {evaluateHeatmapLens(hoveredDay, activeLens).valueLabel} •{" "}
@@ -455,7 +456,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                 {hoveredDay.didCardio ? "🚴" : ""}
                 {hoveredDay.didReading ? "📖" : ""}
                 {hoveredDay.albumTitle ? (
-                  <span className="ml-1.5 text-[#1b5e20]">
+                  <span className="ml-1.5 text-success">
                     • 🎵 {hoveredDay.albumTitle}
                     {hoveredDay.albumRating != null
                       ? ` (${hoveredDay.albumRating}★)`
@@ -470,7 +471,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.14, ease: EASE_FLUID }}
-                className="text-[#526657]"
+                className="text-content-muted"
               >
                 Passe o mouse sobre um dia para ver os detalhes
               </motion.span>
@@ -516,11 +517,11 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
 
         {/* Goals Q1-Q4 Rhythm + Annual Log Punctuality */}
         {data.annualAnalytics && (
-          <div className="pt-3 border-t border-[#e4ebe6] grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
+          <div className="pt-3 border-t border-border-soft grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
             <div className="md:col-span-7 space-y-1.5">
-              <div className="flex items-center justify-between font-bold text-[#141f17]">
+              <div className="flex items-center justify-between font-bold text-content">
                 <span>Ritmo de Objetivos Anuais por Trimestre (Q1–Q4)</span>
-                <span className="text-[#2d6a3e] tabular-nums">
+                <span className="text-brand tabular-nums">
                   {data.annualAnalytics.goalsRhythm.done}/
                   {data.annualAnalytics.goalsRhythm.done + data.annualAnalytics.goalsRhythm.open} concluídos
                 </span>
@@ -529,13 +530,13 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                 {data.annualAnalytics.goalsRhythm.byQuarter.map((q) => (
                   <div
                     key={q.quarter}
-                    className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-center"
+                    className="p-2 rounded-lg bg-surface-soft border border-border-soft text-center"
                     title={q.titles.join(", ") || "Nenhum objetivo concluído"}
                   >
-                    <div className="text-[10px] font-bold text-[#526657]">
+                    <div className="text-[10px] font-bold text-content-muted">
                       {q.quarter} ({q.label})
                     </div>
-                    <div className="text-base font-black text-[#141f17] tabular-nums">
+                    <div className="text-base font-black text-content tabular-nums">
                       {q.completedCount}
                     </div>
                   </div>
@@ -543,11 +544,11 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
               </div>
             </div>
 
-            <div className="md:col-span-5 p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] flex flex-col justify-center gap-1">
-              <div className="font-bold text-[#141f17]">
+            <div className="md:col-span-5 p-2.5 rounded-xl bg-surface-soft border border-border-soft flex flex-col justify-center gap-1">
+              <div className="font-bold text-content">
                 Cumprimento do Log Anual {data.year}
               </div>
-              <div className="text-[11px] text-[#4e6153] tabular-nums">
+              <div className="text-[11px] text-content-muted tabular-nums">
                 Concluídos:{" "}
                 <strong>
                   {data.annualAnalytics.annualLogPunctuality.fulfillmentPct ?? "--"}%
@@ -560,7 +561,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                 </strong>
               </div>
               {data.annualAnalytics.goalsRhythm.daysSinceLastCompleted != null && (
-                <div className="text-[10.5px] text-[#526657]">
+                <div className="text-[10.5px] text-content-muted">
                   Último objetivo concluído há{" "}
                   <strong>
                     {data.annualAnalytics.goalsRhythm.daysSinceLastCompleted}d
@@ -577,13 +578,13 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
 
       {/* Objetivos Anuais + Log Mensal */}
       <FadeSection delay={0.08} className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div className="lg:col-span-5 bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5 h-fit">
+        <div className="lg:col-span-5 bg-surface rounded-xl border border-border p-3.5 shadow-2xs space-y-2.5 h-fit">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
-              <Target className="w-3.5 h-3.5 text-[#2d6a3e]" />
+            <h2 className="text-xs font-extrabold text-content uppercase tracking-wider flex items-center gap-1.5">
+              <Target className="w-3.5 h-3.5 text-brand" />
               <span>Objetivos Anuais</span>
             </h2>
-            <span className="text-[11px] font-bold text-[#2d6a3e]">
+            <span className="text-[11px] font-bold text-brand">
               {completedGoalsCount}/{goals.length}
             </span>
           </div>
@@ -594,12 +595,12 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
               value={newGoalTitle}
               onChange={(e) => setNewGoalTitle(e.target.value)}
               placeholder="Novo objetivo do ano..."
-              className="flex-1 w-full min-w-0 h-8 px-2.5 rounded-lg border border-[#c5d1c8] text-xs"
+              className="flex-1 w-full min-w-0 h-8 px-2.5 rounded-lg border border-border text-xs"
             />
             <button
               type="submit"
               disabled={!newGoalTitle.trim()}
-              className="h-8 px-2.5 rounded-lg bg-[#2d6a3e] text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
+              className="h-8 px-2.5 rounded-lg bg-brand-bg text-white text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add</span>
@@ -608,7 +609,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
 
           <div className="space-y-1.5">
             {goals.length === 0 ? (
-              <div className="text-xs text-[#526657] py-4 text-center">
+              <div className="text-xs text-content-muted py-4 text-center">
                 Nenhum objetivo cadastrado para {data.year}.
               </div>
             ) : (
@@ -623,7 +624,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.96 }}
                       transition={{ duration: 0.18, ease: EASE_FLUID }}
-                      className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs"
+                      className="flex items-center justify-between gap-2 p-2 rounded-lg bg-surface-soft border border-border-soft text-xs"
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <motion.button
@@ -635,8 +636,8 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                           }
                           className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                             done
-                              ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
-                              : "bg-white border-[#8fa395]"
+                              ? "bg-brand-bg border-brand text-white"
+                              : "bg-surface border-border"
                           }`}
                         >
                           {done && <Check className="w-3 h-3" />}
@@ -644,8 +645,8 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                         <span
                           className={`min-w-0 break-words transition-colors ${
                             done
-                              ? "line-through text-[#526657]"
-                              : "font-medium text-[#141f17]"
+                              ? "line-through text-content-muted"
+                              : "font-medium text-content"
                           }`}
                         >
                           {goal.title}
@@ -655,7 +656,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                         type="button"
                         whileTap={{ scale: 0.88 }}
                         onClick={() => handleDelete(goal.id, "goal")}
-                        className="p-1 text-[#526657] hover:text-[#9e1c1c] shrink-0 cursor-pointer"
+                        className="p-1 text-content-muted hover:text-danger shrink-0 cursor-pointer"
                       >
                         <Trash2 className="w-3 h-3" />
                       </motion.button>
@@ -667,13 +668,15 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
           </div>
         </div>
 
-        <div className="lg:col-span-7 bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3">
+        <div className="lg:col-span-7 bg-surface rounded-xl border border-border p-3.5 shadow-2xs space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
-              <CalendarPlus className="w-3.5 h-3.5 text-[#2d6a3e]" />
+            <h2 className="text-xs font-extrabold text-content uppercase tracking-wider flex items-center gap-1.5">
+              <CalendarPlus className="w-3.5 h-3.5 text-brand" />
               <span>Log Mensal (Compromissos & Prazos)</span>
             </h2>
           </div>
+
+          <TaskBatchEntry year={data.year} />
 
           <form
             onSubmit={handleAddCommitment}
@@ -683,19 +686,19 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
               type="date"
               value={newCommitmentDate}
               onChange={(e) => setNewCommitmentDate(e.target.value)}
-              className="sm:col-span-4 w-full min-w-0 h-8 px-2 rounded-lg border border-[#c5d1c8] text-xs font-semibold"
+              className="sm:col-span-4 w-full min-w-0 h-8 px-2 rounded-lg border border-border text-xs font-semibold"
             />
             <input
               type="text"
               value={newCommitmentTitle}
               onChange={(e) => setNewCommitmentTitle(e.target.value)}
               placeholder="Ex.: ENADE - Tópicos Especiais II..."
-              className="sm:col-span-6 w-full min-w-0 h-8 px-2.5 rounded-lg border border-[#c5d1c8] text-xs"
+              className="sm:col-span-6 w-full min-w-0 h-8 px-2.5 rounded-lg border border-border text-xs"
             />
             <button
               type="submit"
               disabled={!newCommitmentTitle.trim()}
-              className="sm:col-span-2 h-8 px-2.5 rounded-lg bg-[#2d6a3e] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+              className="sm:col-span-2 h-8 px-2.5 rounded-lg bg-brand-bg text-white text-xs font-bold cursor-pointer disabled:opacity-50"
             >
               Agendar
             </button>
@@ -705,22 +708,22 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
             {monthlySections.map((sec) => (
               <div
                 key={sec.monthNumber}
-                className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] space-y-1.5"
+                className="p-2.5 rounded-lg bg-surface-soft border border-border-soft space-y-1.5"
               >
                 <div className="flex items-center justify-between">
                   <Link
                     href={`/bujo/mes/${sec.yearMonth}`}
-                    className="text-xs font-extrabold text-[#2d6a3e] hover:underline"
+                    className="text-xs font-extrabold text-brand hover:underline"
                   >
                     {sec.monthName}
                   </Link>
-                  <span className="text-[10px] font-semibold text-[#526657]">
+                  <span className="text-[10px] font-semibold text-content-muted">
                     {sec.commitments.length} item(ns)
                   </span>
                 </div>
 
                 {sec.commitments.length === 0 ? (
-                  <div className="text-[11px] text-[#526657] italic">
+                  <div className="text-[11px] text-content-muted italic">
                     Nenhum compromisso agendado.
                   </div>
                 ) : (
@@ -737,7 +740,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.96 }}
                             transition={{ duration: 0.18, ease: EASE_FLUID }}
-                            className="space-y-1 bg-white rounded border border-[#e4ebe6] px-2 py-1.5"
+                            className="space-y-1 bg-surface rounded border border-border-soft px-2 py-1.5"
                           >
                             <div className="flex items-center justify-between gap-2 text-xs">
                               <div className="flex items-center gap-2 min-w-0">
@@ -754,8 +757,8 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                                   }
                                   className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                                     done
-                                      ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
-                                      : "bg-white border-[#8fa395]"
+                                      ? "bg-brand-bg border-brand text-white"
+                                      : "bg-surface border-border"
                                   }`}
                                 >
                                   {done && <Check className="w-2.5 h-2.5" />}
@@ -763,7 +766,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                                 {item.date && (
                                   <Link
                                     href={`/bujo/${item.date}`}
-                                    className="text-[10px] font-bold text-[#2d6a3e] bg-[#e8f5e9] px-1.5 py-0.2 rounded shrink-0"
+                                    className="text-[10px] font-bold text-brand bg-success-soft px-1.5 py-0.2 rounded shrink-0"
                                   >
                                     {formatShortDate(item.date)}
                                   </Link>
@@ -771,8 +774,8 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                                 <span
                                   className={`min-w-0 break-words transition-colors ${
                                     done || cancelled
-                                      ? "line-through text-[#526657]"
-                                      : "text-[#141f17]"
+                                      ? "line-through text-content-muted"
+                                      : "text-content"
                                   }`}
                                 >
                                   {item.title}
@@ -790,7 +793,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                                       "commitment"
                                     )
                                   }
-                                  className="p-0.5 text-[#526657] hover:text-[#7c5800] cursor-pointer"
+                                  className="p-0.5 text-content-muted hover:text-warning cursor-pointer"
                                   title="Cancelar"
                                 >
                                   <Ban className="w-3 h-3" />
@@ -801,7 +804,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                                   onClick={() =>
                                     handleDelete(item.id, "commitment")
                                   }
-                                  className="p-0.5 text-[#526657] hover:text-[#9e1c1c] cursor-pointer"
+                                  className="p-0.5 text-content-muted hover:text-danger cursor-pointer"
                                   title="Excluir"
                                 >
                                   <Trash2 className="w-3 h-3" />
@@ -810,7 +813,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                             </div>
 
                             {item.subtasks.length > 0 && (
-                              <div className="pl-5 space-y-0.5 border-l-2 border-[#d5ded8] ml-1.5">
+                              <div className="pl-5 space-y-0.5 border-l-2 border-border ml-1.5">
                                 {item.subtasks.map((sub) => (
                                   <div
                                     key={sub.id}
@@ -829,8 +832,8 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                                       }
                                       className={`w-3 h-3 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                                         sub.status === "done"
-                                          ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
-                                          : "bg-white border-[#8fa395]"
+                                          ? "bg-brand-bg border-brand text-white"
+                                          : "bg-surface border-border"
                                       }`}
                                     >
                                       {sub.status === "done" && (
@@ -840,7 +843,7 @@ export function BujoAnnualView({ data, todayIso }: BujoAnnualViewProps) {
                                     <span
                                       className={`min-w-0 break-words ${
                                         sub.status === "done"
-                                          ? "line-through text-[#526657]"
+                                          ? "line-through text-content-muted"
                                           : ""
                                       }`}
                                     >

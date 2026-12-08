@@ -260,7 +260,12 @@ export const EXERCISE_TYPE_LABELS: Record<string, string> = {
   WALKING: "Caminhada",
   HIKING: "Trilha",
   CYCLING: "Ciclismo",
+  BIKING: "Ciclismo",
   INDOOR_CYCLING: "Bicicleta Ergométrica",
+  STATIONARY_BIKING: "Stationary Biking",
+  BIKING_STATIONARY: "Stationary Biking",
+  SPINNING: "Spinning",
+  AIR_BIKE: "Air Bike",
   SWIMMING: "Natação",
   WEIGHT_MACHINE: "Musculação",
   STRENGTH_TRAINING: "Treino de Força",
@@ -272,6 +277,8 @@ export const EXERCISE_TYPE_LABELS: Record<string, string> = {
   TREADMILL: "Esteira",
   ELLIPTICAL: "Elíptico",
   ROWING: "Remo",
+  STAIR_CLIMBING: "Escada",
+  JUMP_ROPE: "Pular Corda",
   SOCCER: "Futebol",
   TENNIS: "Tênis",
   BASKETBALL: "Basquete",
@@ -284,10 +291,12 @@ export const EXERCISE_TYPE_LABELS: Record<string, string> = {
 
 const GYM_EXERCISE_TYPES = new Set([
   "WEIGHT_MACHINE",
+  "WEIGHT_TRAINING",
   "STRENGTH_TRAINING",
   "CIRCUIT_TRAINING",
   "CROSS_TRAINING",
   "FUNCTIONAL_TRAINING",
+  "CALISTHENICS",
 ]);
 
 const CARDIO_EXERCISE_TYPES = new Set([
@@ -295,11 +304,21 @@ const CARDIO_EXERCISE_TYPES = new Set([
   "WALKING",
   "HIKING",
   "CYCLING",
+  "BIKING",
   "INDOOR_CYCLING",
+  "STATIONARY_BIKING",
+  "BIKING_STATIONARY",
+  "INDOOR_BIKE",
+  "SPINNING",
+  "AIR_BIKE",
+  "RECUMBENT_BIKING",
   "SWIMMING",
   "TREADMILL",
   "ELLIPTICAL",
   "ROWING",
+  "STAIR_CLIMBING",
+  "STAIR_STEPPER",
+  "JUMP_ROPE",
   "HIIT",
   "SOCCER",
   "TENNIS",
@@ -308,25 +327,66 @@ const CARDIO_EXERCISE_TYPES = new Set([
   "BOXING",
   "MARTIAL_ARTS",
   "DANCING",
+  "CARDIO",
 ]);
+
+export function normalizeExerciseTypeKey(exerciseType: string): string {
+  const trimmed = (exerciseType || "OTHER").trim().toUpperCase();
+  if (!trimmed) return "OTHER";
+  const normalized = trimmed.replace(/[\s-]+/g, "_").replace(/_+/g, "_");
+  if (normalized.startsWith("EXERCISE_TYPE_")) {
+    return normalized.slice("EXERCISE_TYPE_".length) || "OTHER";
+  }
+  return normalized;
+}
 
 export function classifyExerciseCategory(
   exerciseType: string
 ): "gym" | "cardio" | "other" {
-  const key = (exerciseType || "OTHER").trim().toUpperCase();
+  const key = normalizeExerciseTypeKey(exerciseType);
   if (GYM_EXERCISE_TYPES.has(key)) return "gym";
   if (CARDIO_EXERCISE_TYPES.has(key)) return "cardio";
+
+  if (
+    key.includes("WEIGHT") ||
+    key.includes("STRENGTH") ||
+    key.includes("MUSCUL") ||
+    key.includes("CALISTHEN") ||
+    key.includes("GYM")
+  ) {
+    return "gym";
+  }
+
+  if (
+    key.includes("BIKING") ||
+    key.includes("BIKE") ||
+    key.includes("CYCL") ||
+    key.includes("SPIN") ||
+    key.includes("CARDIO") ||
+    key.includes("TREADMILL") ||
+    key.includes("ELLIPTIC") ||
+    key.includes("RUN") ||
+    key.includes("WALK") ||
+    key.includes("SWIM") ||
+    key.includes("ROWING") ||
+    key.includes("HIIT") ||
+    key.includes("ERGOM")
+  ) {
+    return "cardio";
+  }
+
   return "other";
 }
 
 export function formatExerciseTypeLabel(exerciseType: string): string {
-  const key = (exerciseType || "OTHER").trim().toUpperCase();
+  const key = normalizeExerciseTypeKey(exerciseType);
   if (EXERCISE_TYPE_LABELS[key]) {
     return EXERCISE_TYPE_LABELS[key];
   }
   return key
     .toLowerCase()
-    .split("_")
+    .split(/[\s_]+/)
+    .filter(Boolean)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }

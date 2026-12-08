@@ -1526,6 +1526,7 @@ export function getExerciseIntensityWeight(exerciseType: string): number {
     norm.includes("HIIT") ||
     norm.includes("CROSS") ||
     norm.includes("CYCL") ||
+    norm.includes("BIKING") ||
     norm.includes("BIKE") ||
     norm.includes("SPIN") ||
     norm.includes("SWIM") ||

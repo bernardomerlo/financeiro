@@ -246,7 +246,7 @@ export function FinanceSubBar({
 
   return (
     <div
-      className={`hidden lg:flex h-9 bg-[#f7faf8] border-b border-[#d8e0da] px-2.5 xl:px-3 items-center justify-between gap-2 select-none shrink-0 z-20 ${
+      className={`hidden lg:flex h-9 bg-surface-soft border-b border-border px-2.5 xl:px-3 items-center justify-between gap-2 select-none shrink-0 z-20 ${
         sticky ? "sticky top-[var(--topbar-h)]" : ""
       }`}
     >
@@ -261,11 +261,11 @@ export function FinanceSubBar({
 
       {/* Center: Quarter Selector + Inline Balance Telemetry */}
       <div className="flex items-center gap-2 xl:gap-3 min-w-0">
-        <div className="flex items-center bg-[#eff3f0] border border-[#d5ded8] rounded-lg p-0.5 shrink-0">
+        <div className="flex items-center bg-surface-raised border border-border rounded-lg p-0.5 shrink-0">
           <button
             type="button"
             onClick={() => navigateMonths(-1)}
-            className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-white active:bg-[#e4ebe6] text-[#4e6153] hover:text-[#141f17] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] focus-visible:ring-inset"
+            className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-surface active:bg-surface-inset text-content-muted hover:text-content transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
             aria-label="Mês anterior"
             title="Mês anterior"
           >
@@ -274,7 +274,7 @@ export function FinanceSubBar({
           <button
             type="button"
             onClick={resetToCurrentQuarter}
-            className="px-2 xl:px-2.5 h-7 rounded-md text-[11px] xl:text-xs font-semibold text-[#141f17] hover:text-[#2d6a3e] hover:bg-white/70 whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] focus-visible:ring-inset"
+            className="px-2 xl:px-2.5 h-7 rounded-md text-[11px] xl:text-xs font-semibold text-content hover:text-brand hover:bg-surface/70 whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
             title="Voltar ao trimestre atual"
             aria-label="Trimestre visível: clique para voltar ao trimestre atual"
           >
@@ -283,7 +283,7 @@ export function FinanceSubBar({
           <button
             type="button"
             onClick={() => navigateMonths(1)}
-            className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-white active:bg-[#e4ebe6] text-[#4e6153] hover:text-[#141f17] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] focus-visible:ring-inset"
+            className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-surface active:bg-surface-inset text-content-muted hover:text-content transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
             aria-label="Próximo mês"
             title="Próximo mês"
           >
@@ -299,34 +299,34 @@ export function FinanceSubBar({
                   className="flex items-center gap-1.5 whitespace-nowrap shrink-0"
                   title={`Dia atual: ${formatFullDate(settings.referenceToday)}`}
                 >
-                  <span className="text-[#526657] font-medium">Hoje:</span>
+                  <span className="text-content-muted font-medium">Hoje:</span>
                   <span
                     aria-hidden="true"
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{ backgroundColor: todayLiquidity.hex }}
                   />
-                  <span className="font-bold text-[#141f17] whitespace-nowrap tabular-nums">
+                  <span className="font-bold text-content whitespace-nowrap tabular-nums">
                     {formatBRL(currentBalance)}
                   </span>
                 </div>
 
                 <span
                   aria-hidden="true"
-                  className="h-3.5 w-px bg-[#cfd8d2] shrink-0"
+                  className="h-3.5 w-px bg-surface-inset shrink-0"
                 />
 
                 <div className="flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                  <span className="text-[#526657] font-medium">Fim Mês:</span>
+                  <span className="text-content-muted font-medium">Fim Mês:</span>
                   <span
                     aria-hidden="true"
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{ backgroundColor: endLiquidity.hex }}
                   />
-                  <span className="font-bold text-[#141f17] whitespace-nowrap tabular-nums">
+                  <span className="font-bold text-content whitespace-nowrap tabular-nums">
                     {formatBRL(projectedEndOfMonth)}
                   </span>
                   {simulationImpact !== 0 && (
-                    <span className="text-[10.5px] font-semibold text-[#7c5800] bg-[#fff3cd] px-1.5 py-0.5 rounded border border-[#ffe69c] whitespace-nowrap tabular-nums leading-none">
+                    <span className="text-[10.5px] font-semibold text-warning bg-warning-soft px-1.5 py-0.5 rounded border border-warning-border whitespace-nowrap tabular-nums leading-none">
                       {formatBRL(simulationImpact, true)}
                     </span>
                   )}
@@ -336,16 +336,16 @@ export function FinanceSubBar({
                   <>
                     <span
                       aria-hidden="true"
-                      className="h-3.5 w-px bg-[#cfd8d2] shrink-0"
+                      className="h-3.5 w-px bg-surface-inset shrink-0"
                     />
                     <div className="flex items-center gap-1.5 whitespace-nowrap shrink-0">
-                      <span className="hidden xl:inline text-[#526657] font-medium">
+                      <span className="hidden xl:inline text-content-muted font-medium">
                         Fim Trimestre:
                       </span>
-                      <span className="inline xl:hidden text-[#526657] font-medium">
+                      <span className="inline xl:hidden text-content-muted font-medium">
                         Trim.:
                       </span>
-                      <span className="font-bold text-[#141f17] whitespace-nowrap tabular-nums">
+                      <span className="font-bold text-content whitespace-nowrap tabular-nums">
                         {formatBRL(projectedQuarterEnd)}
                       </span>
                     </div>
@@ -354,12 +354,12 @@ export function FinanceSubBar({
               </>
             ) : (
               <div className="flex items-center gap-2">
-                <div className="h-4 w-24 rounded bg-[#e4ebe6] animate-pulse" />
+                <div className="h-4 w-24 rounded bg-surface-inset animate-pulse" />
                 <span
                   aria-hidden="true"
-                  className="h-3.5 w-px bg-[#cfd8d2] shrink-0"
+                  className="h-3.5 w-px bg-surface-inset shrink-0"
                 />
-                <div className="h-4 w-28 rounded bg-[#e4ebe6] animate-pulse" />
+                <div className="h-4 w-28 rounded bg-surface-inset animate-pulse" />
               </div>
             )}
           </div>
@@ -371,10 +371,10 @@ export function FinanceSubBar({
         <button
           type="button"
           onClick={() => setRecurringModalOpen(true)}
-          className="h-7 px-2 xl:px-2.5 rounded-lg border border-[#d5ded8] bg-white hover:bg-[#eff3f0] active:bg-[#e4ebe6] text-[#141f17] flex items-center gap-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] focus-visible:ring-inset"
+          className="h-7 px-2 xl:px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-raised active:bg-surface-inset text-content flex items-center gap-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
         >
           <CalendarClock
-            className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0"
+            className="w-3.5 h-3.5 text-brand shrink-0"
             aria-hidden="true"
           />
           <span>Fixos</span>
@@ -383,10 +383,10 @@ export function FinanceSubBar({
         <button
           type="button"
           onClick={() => setSettingsModalOpen(true)}
-          className="h-7 px-2 xl:px-2.5 rounded-lg border border-[#d5ded8] bg-white hover:bg-[#eff3f0] active:bg-[#e4ebe6] text-[#141f17] flex items-center gap-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] focus-visible:ring-inset"
+          className="h-7 px-2 xl:px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-raised active:bg-surface-inset text-content flex items-center gap-1 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
         >
           <SlidersHorizontal
-            className="w-3.5 h-3.5 text-[#4e6153] shrink-0"
+            className="w-3.5 h-3.5 text-content-muted shrink-0"
             aria-hidden="true"
           />
           <span>Config</span>

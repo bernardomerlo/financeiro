@@ -6,19 +6,19 @@ export const BOOK_STATUS_META: Record<
 > = {
   reading: {
     label: "Lendo",
-    badgeClass: "bg-[#e8f5e9] text-[#1b5e20] border-[#a5d6a7]",
+    badgeClass: "bg-success-soft text-success border-success-border",
   },
   finished: {
     label: "Concluído",
-    badgeClass: "bg-[#e0f2fe] text-[#0369a1] border-[#bae6fd]",
+    badgeClass: "bg-info-soft text-info border-info-border",
   },
   to_read: {
     label: "Quero Ler",
-    badgeClass: "bg-[#eff3f0] text-[#37473b] border-[#d5ded8]",
+    badgeClass: "bg-surface-raised text-content-muted border-border",
   },
   abandoned: {
     label: "Abandonado",
-    badgeClass: "bg-[#fff3cd] text-[#7c5800] border-[#ffe69c]",
+    badgeClass: "bg-warning-soft text-warning border-warning-border",
   },
 };
 
@@ -28,23 +28,23 @@ export const READING_EVENT_META: Record<
 > = {
   started: {
     label: "Iniciou",
-    badgeClass: "bg-[#e8f5e9] text-[#1b5e20] border-[#a5d6a7]",
+    badgeClass: "bg-success-soft text-success border-success-border",
   },
   progress: {
     label: "Leitura",
-    badgeClass: "bg-[#f3e8ff] text-[#6b21a8] border-[#d8b4fe]",
+    badgeClass: "bg-purple-soft text-purple border-purple-border",
   },
   finished: {
     label: "Concluiu",
-    badgeClass: "bg-[#e0f2fe] text-[#0369a1] border-[#bae6fd]",
+    badgeClass: "bg-info-soft text-info border-info-border",
   },
   abandoned: {
     label: "Abandonou",
-    badgeClass: "bg-[#fff3cd] text-[#7c5800] border-[#ffe69c]",
+    badgeClass: "bg-warning-soft text-warning border-warning-border",
   },
   note: {
     label: "Resumo",
-    badgeClass: "bg-[#eff3f0] text-[#37473b] border-[#d5ded8]",
+    badgeClass: "bg-surface-raised text-content-muted border-border",
   },
 };
 

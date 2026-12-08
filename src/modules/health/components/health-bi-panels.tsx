@@ -36,7 +36,7 @@ function DeltaBadge({
   return (
     <span
       className={`inline-flex items-center gap-0.5 text-[10px] font-bold tabular-nums ${
-        good ? "text-[#1b5e20]" : "text-[#9e1c1c]"
+        good ? "text-success" : "text-danger"
       }`}
     >
       {value > 0 ? (
@@ -76,16 +76,16 @@ export function HealthGoalsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/45 backdrop-blur-[1px]">
-      <div className="bg-white w-full max-w-md rounded-2xl border border-[#cfd8d2] shadow-2xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#d8e0da] bg-[#eff3f0] flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm font-extrabold text-[#141f17]">
-            <SlidersHorizontal className="w-4 h-4 text-[#2d6a3e]" />
+      <div className="bg-surface w-full max-w-md rounded-2xl border border-border shadow-2xl overflow-hidden">
+        <div className="px-4 py-3 border-b border-border bg-surface-raised flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm font-extrabold text-content">
+            <SlidersHorizontal className="w-4 h-4 text-brand" />
             <span>Metas de Saúde & Sono</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg hover:bg-white text-[#526657] cursor-pointer"
+            className="p-1 rounded-lg hover:bg-surface text-content-muted cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -100,7 +100,7 @@ export function HealthGoalsModal({
         >
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1">
-              <span className="font-bold text-[#37473b]">Sono Principal (min)</span>
+              <span className="font-bold text-content-muted">Sono Principal (min)</span>
               <input
                 type="number"
                 min={240}
@@ -108,98 +108,98 @@ export function HealthGoalsModal({
                 step={15}
                 value={draft.sleepMinutes}
                 onChange={(e) => setNum("sleepMinutes", e.target.value)}
-                className="w-full h-9 px-2.5 rounded-lg border border-[#cfd8d2] tabular-nums"
+                className="w-full h-9 px-2.5 rounded-lg border border-border tabular-nums"
               />
-              <span className="text-[10px] text-[#526657]">
+              <span className="text-[10px] text-content-muted">
                 = {formatDurationHoursMinutes(draft.sleepMinutes)}/noite
               </span>
             </label>
 
             <label className="space-y-1">
-              <span className="font-bold text-[#37473b]">Sleep Score Meta</span>
+              <span className="font-bold text-content-muted">Sleep Score Meta</span>
               <input
                 type="number"
                 min={40}
                 max={100}
                 value={draft.sleepScore}
                 onChange={(e) => setNum("sleepScore", e.target.value)}
-                className="w-full h-9 px-2.5 rounded-lg border border-[#cfd8d2] tabular-nums"
+                className="w-full h-9 px-2.5 rounded-lg border border-border tabular-nums"
               />
             </label>
 
             <label className="space-y-1">
-              <span className="font-bold text-[#37473b]">Horário Alvo Dormir</span>
+              <span className="font-bold text-content-muted">Horário Alvo Dormir</span>
               <input
                 type="time"
                 value={draft.bedtimeTarget}
                 onChange={(e) =>
                   setDraft((prev) => ({ ...prev, bedtimeTarget: e.target.value }))
                 }
-                className="w-full h-9 px-2.5 rounded-lg border border-[#cfd8d2]"
+                className="w-full h-9 px-2.5 rounded-lg border border-border"
               />
             </label>
 
             <label className="space-y-1">
-              <span className="font-bold text-[#37473b]">Dias Ativos / sem</span>
+              <span className="font-bold text-content-muted">Dias Ativos / sem</span>
               <input
                 type="number"
                 min={1}
                 max={7}
                 value={draft.activeDaysPerWeek}
                 onChange={(e) => setNum("activeDaysPerWeek", e.target.value)}
-                className="w-full h-9 px-2.5 rounded-lg border border-[#cfd8d2] tabular-nums"
+                className="w-full h-9 px-2.5 rounded-lg border border-border tabular-nums"
               />
             </label>
 
             <label className="space-y-1">
-              <span className="font-bold text-[#37473b]">Musculação / sem</span>
+              <span className="font-bold text-content-muted">Musculação / sem</span>
               <input
                 type="number"
                 min={0}
                 max={7}
                 value={draft.gymPerWeek}
                 onChange={(e) => setNum("gymPerWeek", e.target.value)}
-                className="w-full h-9 px-2.5 rounded-lg border border-[#cfd8d2] tabular-nums"
+                className="w-full h-9 px-2.5 rounded-lg border border-border tabular-nums"
               />
             </label>
 
             <label className="space-y-1">
-              <span className="font-bold text-[#37473b]">Cardio / sem</span>
+              <span className="font-bold text-content-muted">Cardio / sem</span>
               <input
                 type="number"
                 min={0}
                 max={7}
                 value={draft.cardioPerWeek}
                 onChange={(e) => setNum("cardioPerWeek", e.target.value)}
-                className="w-full h-9 px-2.5 rounded-lg border border-[#cfd8d2] tabular-nums"
+                className="w-full h-9 px-2.5 rounded-lg border border-border tabular-nums"
               />
             </label>
 
             <label className="space-y-1 col-span-2">
-              <span className="font-bold text-[#37473b]">Vitamina / semana</span>
+              <span className="font-bold text-content-muted">Vitamina / semana</span>
               <input
                 type="number"
                 min={0}
                 max={7}
                 value={draft.vitaminPerWeek}
                 onChange={(e) => setNum("vitaminPerWeek", e.target.value)}
-                className="w-full h-9 px-2.5 rounded-lg border border-[#cfd8d2] tabular-nums"
+                className="w-full h-9 px-2.5 rounded-lg border border-border tabular-nums"
               />
             </label>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#e4ebe6]">
+          <div className="flex justify-end gap-2 pt-2 border-t border-border-soft">
             <button
               type="button"
               onClick={onClose}
-              className="h-9 px-3 rounded-lg border border-[#cfd8d2] bg-white font-semibold text-[#4e6153] cursor-pointer"
+              className="h-9 px-3 rounded-lg border border-border bg-surface font-semibold text-content-muted cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="h-9 px-4 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white font-bold cursor-pointer disabled:opacity-60"
+              className="h-9 px-4 rounded-lg bg-brand-bg hover:bg-brand-strong-bg text-white font-bold cursor-pointer disabled:opacity-60"
             >
               {isSaving ? "Salvando..." : "Salvar Metas"}
             </button>
@@ -223,12 +223,12 @@ export function HealthOverviewBiStrip({
 
   const acwrBadge =
     acwr.status === "risk"
-      ? "bg-[#ffebee] text-[#9e1c1c] border-[#ef9a9a]"
+      ? "bg-danger-soft text-danger border-danger-border"
       : acwr.status === "warning"
-      ? "bg-[#fff8e1] text-[#8d5500] border-[#ffe082]"
+      ? "bg-warning-soft text-warning border-warning-border"
       : acwr.status === "optimal"
-      ? "bg-[#e8f5e9] text-[#1b5e20] border-[#a5d6a7]"
-      : "bg-[#eff3f0] text-[#526657] border-[#cfd8d2]";
+      ? "bg-success-soft text-success border-success-border"
+      : "bg-surface-raised text-content-muted border-border";
 
   return (
     <div className="space-y-3">
@@ -240,30 +240,30 @@ export function HealthOverviewBiStrip({
               key={a.id}
               className={`p-3 rounded-xl border space-y-1 ${
                 a.severity === "critical"
-                  ? "bg-[#fff5f5] border-[#ef9a9a]"
+                  ? "bg-danger-soft border-danger-border"
                   : a.severity === "warning"
-                  ? "bg-[#fffaf0] border-[#f6d394]"
+                  ? "bg-warning-soft border-warning-border"
                   : "bg-[#f4f8ff] border-[#bfdbfe]"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-extrabold text-[#141f17] flex items-center gap-1.5">
+                <span className="text-xs font-extrabold text-content flex items-center gap-1.5">
                   <ShieldAlert
                     className={`w-3.5 h-3.5 shrink-0 ${
                       a.severity === "critical"
                         ? "text-[#dc2626]"
-                        : "text-[#d97706]"
+                        : "text-warning"
                     }`}
                   />
                   <span>{a.title}</span>
                 </span>
                 {a.metric && (
-                  <span className="px-1.5 py-0.5 rounded bg-white border border-[#d5ded8] text-[10px] font-extrabold tabular-nums shrink-0">
+                  <span className="px-1.5 py-0.5 rounded bg-surface border border-border text-[10px] font-extrabold tabular-nums shrink-0">
                     {a.metric}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-[#37473b] leading-snug">{a.detail}</p>
+              <p className="text-[11px] text-content-muted leading-snug">{a.detail}</p>
             </div>
           ))}
         </div>
@@ -271,18 +271,18 @@ export function HealthOverviewBiStrip({
 
       {/* Goal Progress (6 Metas) + ACWR Workload Card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div className="lg:col-span-8 bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3">
+        <div className="lg:col-span-8 bg-surface rounded-xl border border-border p-4 shadow-2xs space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#141f17]">
-              <Target className="w-4 h-4 text-[#2d6a3e]" />
+            <div className="flex items-center gap-1.5 text-xs font-extrabold text-content">
+              <Target className="w-4 h-4 text-brand" />
               <span>
                 Aderência às Metas ({report.range.label} • Fonte Única Health + BuJo)
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#526657]">
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-content-muted">
               <span>
                 Sono:{" "}
-                <strong className="text-[#141f17]">
+                <strong className="text-content">
                   {current.avgSleepMinutes != null
                     ? formatDurationHoursMinutes(current.avgSleepMinutes)
                     : "--"}
@@ -291,14 +291,14 @@ export function HealthOverviewBiStrip({
               </span>
               <span>
                 Score:{" "}
-                <strong className="text-[#141f17]">
+                <strong className="text-content">
                   {current.avgSleepScore ?? "--"}
                 </strong>{" "}
                 <DeltaBadge value={pop.avgSleepScore} suffix=" pts" />
               </span>
               <span>
                 Treinos:{" "}
-                <strong className="text-[#141f17]">{current.workoutCount}</strong>{" "}
+                <strong className="text-content">{current.workoutCount}</strong>{" "}
                 <DeltaBadge value={pop.workoutCount} />
               </span>
             </div>
@@ -308,19 +308,19 @@ export function HealthOverviewBiStrip({
             {goalProgress.map((g) => (
               <div
                 key={g.id}
-                className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1.5"
+                className="p-2.5 rounded-xl bg-surface-soft border border-border-soft space-y-1.5"
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#141f17]">{g.label}</span>
-                  <span className="font-extrabold tabular-nums text-[#2d6a3e]">
+                  <span className="font-bold text-content">{g.label}</span>
+                  <span className="font-extrabold tabular-nums text-brand">
                     {g.formattedActual}
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-[#e4ebe6] overflow-hidden">
+                <div className="h-2 rounded-full bg-surface-inset overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all ${
                       g.status === "met"
-                        ? "bg-[#2d6a3e]"
+                        ? "bg-brand-bg"
                         : g.status === "close"
                         ? "bg-[#d97706]"
                         : g.status === "behind"
@@ -330,7 +330,7 @@ export function HealthOverviewBiStrip({
                     style={{ width: `${Math.min(100, g.pct)}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-between text-[10px] text-[#526657]">
+                <div className="flex items-center justify-between text-[10px] text-content-muted">
                   <span>Meta: {g.formattedTarget}</span>
                   <span className="font-bold tabular-nums">{g.pct}%</span>
                 </div>
@@ -340,11 +340,11 @@ export function HealthOverviewBiStrip({
         </div>
 
         {/* ACWR Workload Card (RN-31) */}
-        <div className="lg:col-span-4 bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs flex flex-col justify-between gap-3">
+        <div className="lg:col-span-4 bg-surface rounded-xl border border-border p-4 shadow-2xs flex flex-col justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-extrabold text-[#141f17] flex items-center gap-1.5">
-                <Gauge className="w-4 h-4 text-[#0284c7]" />
+              <span className="text-xs font-extrabold text-content flex items-center gap-1.5">
+                <Gauge className="w-4 h-4 text-info" />
                 <span>Carga de Treino (ACWR)</span>
               </span>
               <span
@@ -355,25 +355,25 @@ export function HealthOverviewBiStrip({
                   : "Coletando"}
               </span>
             </div>
-            <p className="text-[11px] text-[#526657]">{acwr.label}</p>
+            <p className="text-[11px] text-content-muted">{acwr.label}</p>
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6]">
-              <div className="text-[10px] text-[#526657]">Carga Aguda (7d)</div>
+            <div className="p-2.5 rounded-xl bg-surface-soft border border-border-soft">
+              <div className="text-[10px] text-content-muted">Carga Aguda (7d)</div>
               <div className="font-black text-sm tabular-nums">
                 {acwr.acuteLoad7d} u.p.
               </div>
             </div>
-            <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6]">
-              <div className="text-[10px] text-[#526657]">Média Crônica (28d)</div>
+            <div className="p-2.5 rounded-xl bg-surface-soft border border-border-soft">
+              <div className="text-[10px] text-content-muted">Média Crônica (28d)</div>
               <div className="font-black text-sm tabular-nums">
                 {acwr.chronicWeeklyLoad28d} u.p./sem
               </div>
             </div>
           </div>
 
-          <div className="text-[10px] text-[#526657] pt-2 border-t border-[#e4ebe6]">
+          <div className="text-[10px] text-content-muted pt-2 border-t border-border-soft">
             Pesos RN-31: 1.4x alta (corrida/HIIT/bike) • 1.0x força/moderada • 0.5x leve (caminhada/yoga). Limiar &gt; 1,3 atenção / &gt; 1,5 risco.
           </div>
         </div>
@@ -404,18 +404,18 @@ export function HealthCircadianTab({
       {/* Row 1: 4 Circadian KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Weekly Sleep Debt */}
-        <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 space-y-1">
-          <div className="text-[11px] font-bold text-[#526657] flex items-center justify-between">
+        <div className="bg-surface rounded-xl border border-border p-3.5 space-y-1">
+          <div className="text-[11px] font-bold text-content-muted flex items-center justify-between">
             <span>Dívida de Sono (7d)</span>
-            <Moon className="w-3.5 h-3.5 text-[#0284c7]" />
+            <Moon className="w-3.5 h-3.5 text-info" />
           </div>
           <div
             className={`text-xl font-black tabular-nums ${
               circadian.weeklySleepDebt.netDebtMinutes > 120
-                ? "text-[#9e1c1c]"
+                ? "text-danger"
                 : circadian.weeklySleepDebt.netDebtMinutes <= 0
-                ? "text-[#1b5e20]"
-                : "text-[#8d5500]"
+                ? "text-success"
+                : "text-warning"
             }`}
           >
             {circadian.weeklySleepDebt.nightsEvaluated === 0
@@ -424,65 +424,65 @@ export function HealthCircadianTab({
                   Math.abs(circadian.weeklySleepDebt.netDebtMinutes)
                 )}`}
           </div>
-          <div className="text-[10.5px] text-[#526657]">
+          <div className="text-[10.5px] text-content-muted">
             {circadian.weeklySleepDebt.nightsEvaluated} noite(s) vs meta{" "}
             {formatDurationHoursMinutes(goals.sleepMinutes)}
           </div>
         </div>
 
         {/* Social Jetlag (RN-31) */}
-        <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 space-y-1">
-          <div className="text-[11px] font-bold text-[#526657] flex items-center justify-between">
+        <div className="bg-surface rounded-xl border border-border p-3.5 space-y-1">
+          <div className="text-[11px] font-bold text-content-muted flex items-center justify-between">
             <span>Social Jetlag</span>
-            <Sun className="w-3.5 h-3.5 text-[#d97706]" />
+            <Sun className="w-3.5 h-3.5 text-warning" />
           </div>
           <div
             className={`text-xl font-black tabular-nums ${
               circadian.socialJetlag.severity === "critical"
-                ? "text-[#9e1c1c]"
+                ? "text-danger"
                 : circadian.socialJetlag.severity === "warning"
-                ? "text-[#8d5500]"
-                : "text-[#1b5e20]"
+                ? "text-warning"
+                : "text-success"
             }`}
           >
             {circadian.socialJetlag.deltaMinutes != null
               ? formatDurationHoursMinutes(circadian.socialJetlag.deltaMinutes)
               : "--"}
           </div>
-          <div className="text-[10.5px] text-[#526657]">
+          <div className="text-[10.5px] text-content-muted">
             Úteis {circadian.socialJetlag.weekdayMidpointLabel} vs Fim sem.{" "}
             {circadian.socialJetlag.weekendMidpointLabel}
           </div>
         </div>
 
         {/* Regularity (Circular Mean & SD) */}
-        <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 space-y-1">
-          <div className="text-[11px] font-bold text-[#526657] flex items-center justify-between">
+        <div className="bg-surface rounded-xl border border-border p-3.5 space-y-1">
+          <div className="text-[11px] font-bold text-content-muted flex items-center justify-between">
             <span>Regularidade Circadiana</span>
-            <Clock className="w-3.5 h-3.5 text-[#2d6a3e]" />
+            <Clock className="w-3.5 h-3.5 text-brand" />
           </div>
-          <div className="text-lg font-black text-[#141f17] tabular-nums">
+          <div className="text-lg font-black text-content tabular-nums">
             {circadian.regularity.avgBedtimeLabel} →{" "}
             {circadian.regularity.avgWaketimeLabel}
           </div>
-          <div className="text-[10.5px] text-[#526657]">
+          <div className="text-[10.5px] text-content-muted">
             Desvio dormir: ±{circadian.regularity.bedtimeStdDevMinutes ?? "--"}m •
             acordar: ±{circadian.regularity.waketimeStdDevMinutes ?? "--"}m
           </div>
         </div>
 
         {/* Efficiency + Naps */}
-        <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 space-y-1">
-          <div className="text-[11px] font-bold text-[#526657] flex items-center justify-between">
+        <div className="bg-surface rounded-xl border border-border p-3.5 space-y-1">
+          <div className="text-[11px] font-bold text-content-muted flex items-center justify-between">
             <span>Eficiência & Cochilos</span>
-            <BedDouble className="w-3.5 h-3.5 text-[#7c3aed]" />
+            <BedDouble className="w-3.5 h-3.5 text-purple" />
           </div>
-          <div className="text-xl font-black text-[#141f17] tabular-nums">
+          <div className="text-xl font-black text-content tabular-nums">
             {circadian.efficiency.avgEfficiencyPct != null
               ? `${circadian.efficiency.avgEfficiencyPct}%`
               : "--"}
           </div>
-          <div className="text-[10.5px] text-[#526657]">
+          <div className="text-[10.5px] text-content-muted">
             {circadian.efficiency.fragmentedNightsCount} noite(s) fragmentadas •{" "}
             {current.napCount} cochilo(s) ({formatDurationHoursMinutes(current.totalNapMinutes)})
           </div>
@@ -490,19 +490,19 @@ export function HealthCircadianTab({
       </div>
 
       {/* Main Sleep + 24h Total + MA7/MA30 Chart (RN-25) */}
-      <div className="bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3">
+      <div className="bg-surface rounded-xl border border-border p-4 shadow-2xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17]">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-content">
               Sono Principal Consolidado + Cochilos (RN-25)
             </h3>
-            <p className="text-[11px] text-[#526657]">
+            <p className="text-[11px] text-content-muted">
               Blocos noturnos com intervalo ≤ 90 min consolidados • Linha tracejada = meta ({formatDurationHoursMinutes(goals.sleepMinutes)}) • Média móvel 7d em azul
             </p>
           </div>
-          <div className="text-[11px] text-[#526657] tabular-nums">
+          <div className="text-[11px] text-content-muted tabular-nums">
             Média 24h:{" "}
-            <strong className="text-[#141f17]">
+            <strong className="text-content">
               {current.avgTotal24hMinutes != null
                 ? formatDurationHoursMinutes(current.avgTotal24hMinutes)
                 : "--"}
@@ -511,7 +511,7 @@ export function HealthCircadianTab({
         </div>
 
         {points.length === 0 ? (
-          <div className="py-10 text-center text-xs text-[#526657]">
+          <div className="py-10 text-center text-xs text-content-muted">
             Sem noites registradas no período selecionado.
           </div>
         ) : (
@@ -551,7 +551,7 @@ export function HealthCircadianTab({
                       x2={w - padR}
                       y1={goalY}
                       y2={goalY}
-                      stroke="#2d6a3e"
+                      stroke="var(--brand)"
                       strokeDasharray="4 3"
                       strokeWidth="1.2"
                     />
@@ -606,7 +606,7 @@ export function HealthCircadianTab({
                               y={172}
                               textAnchor="middle"
                               fontSize="9"
-                              fill="#526657"
+                              fill="var(--content-muted)"
                             >
                               {p.date.slice(8, 10)}/{p.date.slice(5, 7)}
                             </text>
@@ -634,23 +634,23 @@ export function HealthCircadianTab({
 
       {/* Bedtime Cutoffs & Target Impact */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div className="lg:col-span-8 bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs space-y-3">
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17]">
+        <div className="lg:col-span-8 bg-surface rounded-xl border border-border p-4 shadow-2xs space-y-3">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-content">
             Impacto da Hora de Dormir no Sleep Score
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {circadian.bedtimeCutoffs.map((b) => (
               <div
                 key={b.key}
-                className="p-3 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] space-y-1"
+                className="p-3 rounded-xl bg-surface-soft border border-border-soft space-y-1"
               >
-                <div className="text-xs font-extrabold text-[#141f17]">
+                <div className="text-xs font-extrabold text-content">
                   {b.label}
                 </div>
-                <div className="text-xl font-black text-[#2d6a3e] tabular-nums">
+                <div className="text-xl font-black text-brand tabular-nums">
                   {b.avgScore != null ? `${b.avgScore} pts` : "--"}
                 </div>
-                <div className="text-[11px] text-[#526657]">
+                <div className="text-[11px] text-content-muted">
                   {b.nights} noite(s) • méd.{" "}
                   {b.avgDurationMinutes != null
                     ? formatDurationHoursMinutes(b.avgDurationMinutes)
@@ -661,18 +661,18 @@ export function HealthCircadianTab({
           </div>
         </div>
 
-        <div className="lg:col-span-4 bg-white rounded-xl border border-[#cfd8d2] p-4 shadow-2xs flex flex-col justify-between gap-2">
-          <div className="text-xs font-extrabold uppercase tracking-wider text-[#141f17] flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#2d6a3e]" />
+        <div className="lg:col-span-4 bg-surface rounded-xl border border-border p-4 shadow-2xs flex flex-col justify-between gap-2">
+          <div className="text-xs font-extrabold uppercase tracking-wider text-content flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-brand" />
             <span>Meta de Dormir ({circadian.bedtimeTargetImpact.targetLabel})</span>
           </div>
           {circadian.bedtimeTargetImpact.scoreDelta != null ? (
             <div className="space-y-1">
-              <div className="text-2xl font-black text-[#1b5e20] tabular-nums">
+              <div className="text-2xl font-black text-success tabular-nums">
                 {circadian.bedtimeTargetImpact.scoreDelta >= 0 ? "+" : ""}
                 {circadian.bedtimeTargetImpact.scoreDelta} pts
               </div>
-              <p className="text-xs text-[#37473b]">
+              <p className="text-xs text-content-muted">
                 Dormindo até {circadian.bedtimeTargetImpact.targetLabel}: score médio{" "}
                 <strong>{circadian.bedtimeTargetImpact.beforeAvgScore}</strong> (
                 {circadian.bedtimeTargetImpact.beforeNights} noites) vs{" "}
@@ -681,7 +681,7 @@ export function HealthCircadianTab({
               </p>
             </div>
           ) : (
-            <p className="text-xs text-[#526657]">
+            <p className="text-xs text-content-muted">
               Registre noites antes e depois das {circadian.bedtimeTargetImpact.targetLabel} para medir o ganho real no seu Sleep Score.
             </p>
           )}
@@ -717,16 +717,16 @@ export function HealthConsistencyTab({
         {streakCards.map((s) => (
           <div
             key={s.label}
-            className="bg-white rounded-xl border border-[#cfd8d2] p-3 space-y-1"
+            className="bg-surface rounded-xl border border-border p-3 space-y-1"
           >
-            <div className="text-[11px] font-bold text-[#526657] flex items-center gap-1">
-              <Flame className="w-3.5 h-3.5 text-[#d97706]" />
+            <div className="text-[11px] font-bold text-content-muted flex items-center gap-1">
+              <Flame className="w-3.5 h-3.5 text-warning" />
               <span>{s.label}</span>
             </div>
-            <div className="text-xl font-black text-[#141f17] tabular-nums">
+            <div className="text-xl font-black text-content tabular-nums">
               {s.stat.current}d
             </div>
-            <div className="text-[10.5px] text-[#526657]">
+            <div className="text-[10.5px] text-content-muted">
               Recorde: <strong>{s.stat.best}d</strong>
             </div>
           </div>
@@ -735,13 +735,13 @@ export function HealthConsistencyTab({
 
       {/* Consistency Heatmap + Weekday Profile */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div className="lg:col-span-7 bg-white rounded-xl border border-[#cfd8d2] p-4 space-y-3">
+        <div className="lg:col-span-7 bg-surface rounded-xl border border-border p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17]">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-content">
                 Mapa de Consistência ({consistency.heatmapDays.length} dias)
               </h3>
-              <p className="text-[11px] text-[#526657]">
+              <p className="text-[11px] text-content-muted">
                 Intensidade 0–4 (Sono na meta + Musculação + Cardio + Vitamina) •{" "}
                 <strong>{consistency.perfectDaysCount}</strong> dia(s) perfeitos
               </p>
@@ -771,24 +771,24 @@ export function HealthConsistencyTab({
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-white rounded-xl border border-[#cfd8d2] p-4 space-y-3">
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17]">
+        <div className="lg:col-span-5 bg-surface rounded-xl border border-border p-4 space-y-3">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-content">
             Perfil por Dia da Semana (Seg–Dom)
           </h3>
           <div className="space-y-2 text-xs">
             {consistency.weekdayProfile.map((wd) => (
               <div key={wd.weekdayIndex} className="flex items-center gap-2">
-                <span className="w-8 font-bold text-[#141f17]">{wd.label}</span>
-                <div className="flex-1 h-2.5 rounded-full bg-[#eff3f0] overflow-hidden">
+                <span className="w-8 font-bold text-content">{wd.label}</span>
+                <div className="flex-1 h-2.5 rounded-full bg-surface-raised overflow-hidden">
                   <div
-                    className="h-full bg-[#2d6a3e] rounded-full"
+                    className="h-full bg-brand-bg rounded-full"
                     style={{ width: `${wd.activeRatePct ?? 0}%` }}
                   />
                 </div>
-                <span className="w-10 text-right font-bold tabular-nums text-[#2d6a3e]">
+                <span className="w-10 text-right font-bold tabular-nums text-brand">
                   {wd.activeRatePct ?? 0}%
                 </span>
-                <span className="w-16 text-right text-[10.5px] tabular-nums text-[#526657]">
+                <span className="w-16 text-right text-[10.5px] tabular-nums text-content-muted">
                   {wd.avgSleepMinutes != null
                     ? formatDurationHoursMinutes(wd.avgSleepMinutes)
                     : "--"}
@@ -800,19 +800,19 @@ export function HealthConsistencyTab({
       </div>
 
       {/* Sync Reliability & Coverage Diagnostics */}
-      <div className="bg-white rounded-xl border border-[#cfd8d2] p-4 space-y-3">
+      <div className="bg-surface rounded-xl border border-border p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17] flex items-center gap-1.5">
-            <Activity className="w-4 h-4 text-[#2d6a3e]" />
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-content flex items-center gap-1.5">
+            <Activity className="w-4 h-4 text-brand" />
             <span>Cobertura & Confiabilidade do Sync (Sensor vs Manual)</span>
           </h3>
           <span
             className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
               reliability.syncHealth.status === "critical"
-                ? "bg-[#ffebee] text-[#9e1c1c] border-[#ef9a9a]"
+                ? "bg-danger-soft text-danger border-danger-border"
                 : reliability.syncHealth.status === "warning"
-                ? "bg-[#fff8e1] text-[#8d5500] border-[#ffe082]"
-                : "bg-[#e8f5e9] text-[#1b5e20] border-[#a5d6a7]"
+                ? "bg-warning-soft text-warning border-warning-border"
+                : "bg-success-soft text-success border-success-border"
             }`}
           >
             {reliability.syncHealth.hoursSinceLastSync != null
@@ -822,26 +822,26 @@ export function HealthConsistencyTab({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-          <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6]">
-            <div className="text-[10px] text-[#526657]">Cobertura de Sono</div>
+          <div className="p-2.5 rounded-xl bg-surface-soft border border-border-soft">
+            <div className="text-[10px] text-content-muted">Cobertura de Sono</div>
             <div className="font-black text-base tabular-nums">
               {reliability.coverage.sleepCoveragePct}% ({reliability.coverage.daysWithSleep}/{reliability.coverage.totalDays}d)
             </div>
           </div>
-          <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6]">
-            <div className="text-[10px] text-[#526657]">Sensor vs Manual (Sono)</div>
+          <div className="p-2.5 rounded-xl bg-surface-soft border border-border-soft">
+            <div className="text-[10px] text-content-muted">Sensor vs Manual (Sono)</div>
             <div className="font-black text-base tabular-nums">
               {reliability.coverage.sensorSleepDays} / {reliability.coverage.manualSleepDays}
             </div>
           </div>
-          <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6]">
-            <div className="text-[10px] text-[#526657]">Dias em Branco</div>
+          <div className="p-2.5 rounded-xl bg-surface-soft border border-border-soft">
+            <div className="text-[10px] text-content-muted">Dias em Branco</div>
             <div className="font-black text-base tabular-nums">
               {reliability.coverage.blankSleepDays}d
             </div>
           </div>
-          <div className="p-2.5 rounded-xl bg-[#f8faf8] border border-[#e4ebe6]">
-            <div className="text-[10px] text-[#526657]">Envios Vazios</div>
+          <div className="p-2.5 rounded-xl bg-surface-soft border border-border-soft">
+            <div className="text-[10px] text-content-muted">Envios Vazios</div>
             <div className="font-black text-base tabular-nums">
               {reliability.syncHealth.emptySyncsCount}/{reliability.syncHealth.totalSyncs} ({reliability.syncHealth.emptySyncsPct}%)
             </div>

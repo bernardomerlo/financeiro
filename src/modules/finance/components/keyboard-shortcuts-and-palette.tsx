@@ -308,13 +308,13 @@ export function KeyboardShortcutsAndPalette() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -8 }}
             transition={{ duration: 0.14, ease: "easeOut" }}
-            className="relative w-full max-w-md bg-white rounded-xl shadow-2xl border border-[#cfd8d2] overflow-hidden z-10"
+            className="relative w-full max-w-md bg-surface rounded-xl shadow-2xl border border-border overflow-hidden z-10"
             role="dialog"
             aria-modal="true"
             aria-label="Command Palette"
           >
-            <div className="px-3.5 py-2.5 border-b border-[#d8e0da] flex items-center gap-2.5">
-              <Search className="w-4 h-4 text-[#526657] shrink-0" />
+            <div className="px-3.5 py-2.5 border-b border-border flex items-center gap-2.5">
+              <Search className="w-4 h-4 text-content-muted shrink-0" />
               <input
                 type="text"
                 autoFocus
@@ -342,16 +342,16 @@ export function KeyboardShortcutsAndPalette() {
                     filteredCommands[selectedIndex].action();
                   }
                 }}
-                className="flex-1 min-w-0 text-xs font-medium text-[#141f17] bg-transparent focus:outline-none"
+                className="flex-1 min-w-0 text-xs font-medium text-content bg-transparent focus:outline-none"
               />
-              <kbd className="px-1.5 py-0.5 text-[10px] font-semibold bg-[#eff3f0] text-[#526657] border border-[#cfd8d2] rounded shrink-0">
+              <kbd className="px-1.5 py-0.5 text-[10px] font-semibold bg-surface-raised text-content-muted border border-border rounded shrink-0">
                 Esc
               </kbd>
             </div>
 
             <div className="p-1.5 max-h-72 overflow-y-auto thin-scroll">
               {filteredCommands.length === 0 ? (
-                <div className="py-6 text-center text-xs text-[#526657]">
+                <div className="py-6 text-center text-xs text-content-muted">
                   Nenhum comando encontrado.
                 </div>
               ) : (
@@ -366,14 +366,14 @@ export function KeyboardShortcutsAndPalette() {
                       onClick={() => cmd.action()}
                       className={`w-full px-3 py-2 rounded-lg flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
                         active
-                          ? "bg-[#2d6a3e] text-white font-semibold"
-                          : "text-[#141f17] hover:bg-[#eff3f0]"
+                          ? "bg-brand-bg text-white font-semibold"
+                          : "text-content hover:bg-surface-raised"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0 flex-1">
                         <Icon
                           className={`w-3.5 h-3.5 shrink-0 ${
-                            active ? "text-white" : "text-[#2d6a3e]"
+                            active ? "text-white" : "text-brand"
                           }`}
                         />
                         <span className="truncate">{cmd.label}</span>
@@ -382,8 +382,8 @@ export function KeyboardShortcutsAndPalette() {
                         <kbd
                           className={`px-1.5 py-0.5 text-[10px] rounded border ${
                             active
-                              ? "bg-white/15 border-white/25 text-white"
-                              : "bg-[#eff3f0] border-[#cfd8d2] text-[#526657]"
+                              ? "bg-surface/15 border-white/25 text-white"
+                              : "bg-surface-raised border-border text-content-muted"
                           }`}
                         >
                           {cmd.shortcut}

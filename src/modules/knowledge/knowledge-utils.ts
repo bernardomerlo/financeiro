@@ -24,31 +24,31 @@ export const NOTE_TYPE_META: Record<
 > = {
   general: {
     label: "Nota",
-    badgeClass: "bg-[#eff3f0] text-[#37473b] border-[#d5ded8]",
+    badgeClass: "bg-surface-raised text-content-muted border-border",
   },
   contact: {
     label: "Contato",
-    badgeClass: "bg-[#f3e8ff] text-[#6b21a8] border-[#d8b4fe]",
+    badgeClass: "bg-purple-soft text-purple border-purple-border",
   },
   system: {
     label: "Sistema",
-    badgeClass: "bg-[#e8f5e9] text-[#1b5e20] border-[#a5d6a7]",
+    badgeClass: "bg-success-soft text-success border-success-border",
   },
   ticket: {
     label: "Chamado",
-    badgeClass: "bg-[#fff3cd] text-[#7c5800] border-[#ffe69c]",
+    badgeClass: "bg-warning-soft text-warning border-warning-border",
   },
   course: {
     label: "Faculdade",
-    badgeClass: "bg-[#e0f2fe] text-[#0369a1] border-[#bae6fd]",
+    badgeClass: "bg-info-soft text-info border-info-border",
   },
   tech: {
     label: "Tecnologia",
-    badgeClass: "bg-[#eef2ff] text-[#3730a3] border-[#c7d2fe]",
+    badgeClass: "bg-indigo-soft text-indigo border-indigo-border",
   },
   project: {
     label: "Projeto",
-    badgeClass: "bg-[#ffedd5] text-[#9a3412] border-[#fed7aa]",
+    badgeClass: "bg-warning-soft text-warning border-warning-border",
   },
   kanban: {
     label: "Kanban",

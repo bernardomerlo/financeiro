@@ -129,11 +129,11 @@ export function SegmentedTabs<T extends string = string>({
 
   return (
     <div
-      className={`bg-[#eff3f0] border border-[#d5ded8] ${trackPadding} min-w-0 ${className}`}
+      className={`bg-surface-raised border border-border ${trackPadding} min-w-0 ${className}`}
     >
       <ScrollableRail
         showArrows
-        fadeColorClass="from-[#eff3f0]"
+        fadeColorClass="from-surface-raised"
         scrollContainerRef={railRef}
         railClassName={
           desktopWrap
@@ -167,7 +167,7 @@ export function SegmentedTabs<T extends string = string>({
                   {showGroupDivider && (
                     <span
                       aria-hidden="true"
-                      className="hidden xl:block h-4 w-px bg-[#cfd8d2] mx-0.5 shrink-0"
+                      className="hidden xl:block h-4 w-px bg-surface-inset mx-0.5 shrink-0"
                     />
                   )}
                   <button
@@ -187,10 +187,10 @@ export function SegmentedTabs<T extends string = string>({
                       }
                     }}
                     onKeyDown={(e) => handleKeyDown(e, idx)}
-                    className={`relative isolate rounded-lg flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] focus-visible:ring-inset ${sizeClasses} ${
+                    className={`relative isolate rounded-lg flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset ${sizeClasses} ${
                       active
-                        ? "text-[#141f17]"
-                        : "text-[#4e6153] hover:text-[#141f17] active:bg-white/60"
+                        ? "text-content"
+                        : "text-content-muted hover:text-content active:bg-surface-glass/60"
                     } ${
                       tab.disabled
                         ? "opacity-45 cursor-not-allowed pointer-events-none"
@@ -200,12 +200,12 @@ export function SegmentedTabs<T extends string = string>({
                     {active && (
                       <TabPill
                         layoutId={layoutId}
-                        className="absolute inset-0 bg-white rounded-lg shadow-2xs border border-[#cfd8d2]/80 -z-10"
+                        className="absolute inset-0 bg-surface rounded-lg shadow-2xs border border-border/80 -z-10"
                       />
                     )}
                     {tab.icon && (
                       <span
-                        className="inline-flex items-center justify-center shrink-0 text-[#2d6a3e]"
+                        className="inline-flex items-center justify-center shrink-0 text-brand"
                         aria-hidden="true"
                       >
                         {tab.icon}
@@ -216,8 +216,8 @@ export function SegmentedTabs<T extends string = string>({
                       <span
                         className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums leading-none ${
                           active
-                            ? "bg-[#e8f5e9] text-[#1b5e20]"
-                            : "bg-[#dfe7e1] text-[#3f5244]"
+                            ? "bg-success-soft text-success"
+                            : "bg-[#dfe7e1] text-content-muted"
                         }`}
                       >
                         {tab.badge}

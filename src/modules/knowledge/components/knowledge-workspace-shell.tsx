@@ -109,7 +109,7 @@ function getNoteIcon(note: NoteSummaryDTO) {
   if (note.noteType === "canvas") {
     return <Workflow className="w-3.5 h-3.5 text-cyan-700 shrink-0" />;
   }
-  return <FileText className="w-3.5 h-3.5 text-[#526657] shrink-0" />;
+  return <FileText className="w-3.5 h-3.5 text-content-muted shrink-0" />;
 }
 
 function countFolderMetrics(folder: KnowledgeTreeFolder): {
@@ -153,7 +153,7 @@ function FolderTreeBranch({
   return (
     <div>
       <div
-        className="group flex items-center justify-between gap-1 rounded-lg hover:bg-[#eff3f0] pr-1 py-1 text-xs"
+        className="group flex items-center justify-between gap-1 rounded-lg hover:bg-surface-raised pr-1 py-1 text-xs"
         style={{ paddingLeft: `${Math.min(depth, 5) * 12 + 4}px` }}
       >
         <button
@@ -162,16 +162,16 @@ function FolderTreeBranch({
           className="flex items-center gap-1.5 min-w-0 flex-1 text-left cursor-pointer"
         >
           {isExpanded ? (
-            <ChevronDown className="w-3.5 h-3.5 text-[#526657] shrink-0" />
+            <ChevronDown className="w-3.5 h-3.5 text-content-muted shrink-0" />
           ) : (
-            <ChevronRight className="w-3.5 h-3.5 text-[#526657] shrink-0" />
+            <ChevronRight className="w-3.5 h-3.5 text-content-muted shrink-0" />
           )}
           {isExpanded ? (
-            <FolderOpen className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+            <FolderOpen className="w-3.5 h-3.5 text-brand shrink-0" />
           ) : (
-            <Folder className="w-3.5 h-3.5 text-[#526657] shrink-0" />
+            <Folder className="w-3.5 h-3.5 text-content-muted shrink-0" />
           )}
-          <span className="font-bold text-[#141f17] truncate">
+          <span className="font-bold text-content truncate">
             {folder.name}
           </span>
         </button>
@@ -185,7 +185,7 @@ function FolderTreeBranch({
               {metrics.openTickets}
             </span>
           )}
-          <span className="text-[10px] text-[#7c8e81] tabular-nums group-hover:hidden">
+          <span className="text-[10px] text-content-subtle tabular-nums group-hover:hidden">
             {metrics.total}
           </span>
           <button
@@ -195,7 +195,7 @@ function FolderTreeBranch({
               onCreateInside(folder.path);
             }}
             title={`Nova nota em ${folder.name}`}
-            className="hidden group-hover:flex w-5 h-5 rounded hover:bg-white text-[#2d6a3e] items-center justify-center cursor-pointer"
+            className="hidden group-hover:flex w-5 h-5 rounded hover:bg-surface text-brand items-center justify-center cursor-pointer"
           >
             <Plus className="w-3 h-3" />
           </button>
@@ -236,8 +236,8 @@ function FolderTreeBranch({
                     onClick={onNavigate}
                     className={`flex items-center justify-between gap-1.5 rounded-lg py-1 pr-2 text-xs transition-colors ${
                       isActive
-                        ? "bg-[#e8f5e9] text-[#1b5e20] font-extrabold border border-[#a5d6a7]"
-                        : "text-[#37473b] hover:bg-white"
+                        ? "bg-success-soft text-success font-extrabold border border-success-border"
+                        : "text-content-muted hover:bg-surface"
                     }`}
                     style={{ paddingLeft: `${Math.min(depth + 1, 5) * 12 + 12}px` }}
                   >
@@ -307,7 +307,7 @@ function WorkspaceQuickViewsList({
       title: "Fluxo e Chamados",
       icon: (
         <Ticket
-          className="w-3 h-3 text-[#d97706] shrink-0"
+          className="w-3 h-3 text-warning shrink-0"
           aria-hidden="true"
         />
       ),
@@ -319,7 +319,7 @@ function WorkspaceQuickViewsList({
       title: "Grafo Global do Hub",
       icon: (
         <Network
-          className="w-3 h-3 text-[#2d6a3e] shrink-0"
+          className="w-3 h-3 text-brand shrink-0"
           aria-hidden="true"
         />
       ),
@@ -331,7 +331,7 @@ function WorkspaceQuickViewsList({
       title: "Saúde do Conhecimento & CRM",
       icon: (
         <HeartPulse
-          className="w-3 h-3 text-[#2d6a3e] shrink-0"
+          className="w-3 h-3 text-brand shrink-0"
           aria-hidden="true"
         />
       ),
@@ -341,7 +341,7 @@ function WorkspaceQuickViewsList({
   return (
     <nav
       aria-label="Visões rápidas do Conhecimento"
-      className="p-2 border-b border-[#e5ebe7] grid grid-cols-2 gap-1 text-[11px] font-bold"
+      className="p-2 border-b border-border-soft grid grid-cols-2 gap-1 text-[11px] font-bold"
     >
       {items.map((item) => {
         const isActive = activeQuickView === item.id;
@@ -352,10 +352,10 @@ function WorkspaceQuickViewsList({
             aria-current={isActive ? "page" : undefined}
             title={item.title}
             onClick={onNavigate}
-            className={`h-7 px-2 min-w-0 rounded-lg flex items-center justify-center gap-1.5 border transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] ${
+            className={`h-7 px-2 min-w-0 rounded-lg flex items-center justify-center gap-1.5 border transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               isActive
-                ? "bg-[#e8f5e9] border-[#a5d6a7] text-[#1b5e20]"
-                : "bg-[#f8faf8] border-[#e4ebe6] text-[#4e6153] hover:bg-[#eff3f0] hover:text-[#141f17]"
+                ? "bg-success-soft border-success-border text-success"
+                : "bg-surface-soft border-border-soft text-content-muted hover:bg-surface-raised hover:text-content"
             }`}
           >
             {item.icon}
@@ -489,12 +489,12 @@ export function KnowledgeWorkspaceShell({
   }, [modalFolderPath]);
 
   const sidebarContent = (isMobile = false) => (
-    <div className="flex flex-col h-full bg-white">
+    <div className="flex flex-col h-full bg-surface">
       {/* Sidebar Header */}
-      <div className="px-3 py-2.5 border-b border-[#e5ebe7] bg-[#f8faf8] flex items-center justify-between gap-2">
+      <div className="px-3 py-2.5 border-b border-border-soft bg-surface-soft flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <Layers className="w-4 h-4 text-[#2d6a3e] shrink-0" />
-          <span className="text-xs font-extrabold text-[#141f17] truncate">
+          <Layers className="w-4 h-4 text-brand shrink-0" />
+          <span className="text-xs font-extrabold text-content truncate">
             Conhecimento ({notes.length})
           </span>
         </div>
@@ -503,7 +503,7 @@ export function KnowledgeWorkspaceShell({
             type="button"
             onClick={() => openNewNote({ mode: "note" })}
             title="Nova Nota"
-            className="h-7 px-2 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+            className="h-7 px-2 rounded-lg bg-brand-bg hover:bg-brand-strong-bg text-white text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer"
           >
             <Plus className="w-3 h-3 shrink-0" />
             <span>Nota</span>
@@ -513,7 +513,7 @@ export function KnowledgeWorkspaceShell({
             onClick={() => openNewNote({ mode: "ticket" })}
             title="Novo Chamado"
             aria-label="Novo Chamado"
-            className="h-7 w-7 rounded-lg border border-[#cfd8d2] bg-white hover:bg-[#eff3f0] text-[#d97706] flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+            className="h-7 w-7 rounded-lg border border-border bg-surface hover:bg-surface-raised text-warning flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             <Ticket className="w-3.5 h-3.5" />
           </button>
@@ -523,7 +523,7 @@ export function KnowledgeWorkspaceShell({
               onClick={() => setMobileSidebarOpen(false)}
               aria-label="Fechar árvore de pastas"
               title="Fechar árvore de pastas"
-              className="h-7 w-7 rounded-lg hover:bg-[#e5ebe7] text-[#526657] flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+              className="h-7 w-7 rounded-lg hover:bg-surface-raised text-content-muted flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <X className="w-4 h-4" />
             </button>
@@ -533,7 +533,7 @@ export function KnowledgeWorkspaceShell({
               onClick={() => setSidebarCollapsed(true)}
               aria-label="Recolher barra lateral"
               title="Recolher barra lateral"
-              className="h-7 w-7 rounded-lg hover:bg-[#e5ebe7] text-[#526657] flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+              className="h-7 w-7 rounded-lg hover:bg-surface-raised text-content-muted flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <PanelLeftClose className="w-3.5 h-3.5" />
             </button>
@@ -557,16 +557,16 @@ export function KnowledgeWorkspaceShell({
       </Suspense>
 
       {/* Tree Filter + Quick Mode */}
-      <div className="p-2 border-b border-[#e5ebe7] space-y-1.5">
+      <div className="p-2 border-b border-border-soft space-y-1.5">
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-[#526657] absolute left-2.5 top-2 pointer-events-none" />
+          <Search className="w-3.5 h-3.5 text-content-muted absolute left-2.5 top-2 pointer-events-none" />
           <input
             type="text"
             value={treeFilter}
             onChange={(e) => setTreeFilter(e.target.value)}
             placeholder="Filtrar pasta ou nota..."
             aria-label="Filtrar pasta ou nota"
-            className="w-full h-7 pl-8 pr-7 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] focus:bg-white focus:border-[#2d6a3e]"
+            className="w-full h-7 pl-8 pr-7 rounded-lg border border-border bg-surface-soft text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus:bg-surface focus:border-brand"
           />
           {treeFilter && (
             <button
@@ -574,7 +574,7 @@ export function KnowledgeWorkspaceShell({
               onClick={() => setTreeFilter("")}
               aria-label="Limpar filtro"
               title="Limpar filtro"
-              className="absolute right-0.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded text-[#526657] hover:text-[#141f17] hover:bg-[#e5ebe7] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded text-content-muted hover:text-content hover:bg-surface-raised cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -604,7 +604,7 @@ export function KnowledgeWorkspaceShell({
       {/* Real Folder Hierarchy Tree */}
       <div className="flex-1 overflow-y-auto thin-scroll p-2 space-y-0.5">
         {folderTree.length === 0 ? (
-          <div className="py-8 text-center text-xs text-[#526657]">
+          <div className="py-8 text-center text-xs text-content-muted">
             Nenhuma nota corresponde ao filtro.
           </div>
         ) : (
@@ -642,13 +642,13 @@ export function KnowledgeWorkspaceShell({
         upsertLocalNote,
       }}
     >
-      <div className="min-h-dvh flex flex-col bg-[#f4f6f4] text-[#141f17]">
+      <div className="min-h-dvh flex flex-col bg-app text-content">
         <TopNavbar />
 
         <div className="flex-1 flex min-h-0">
           {/* Persistent Desktop Folder Sidebar */}
           {!sidebarCollapsed && (
-            <aside className="hidden lg:flex w-72 xl:w-[300px] shrink-0 border-r border-[#d8e0da] bg-white sticky top-[var(--topbar-h)] h-[calc(100dvh-var(--topbar-h))] flex-col">
+            <aside className="hidden lg:flex w-72 xl:w-[300px] shrink-0 border-r border-border bg-surface sticky top-[var(--topbar-h)] h-[calc(100dvh-var(--topbar-h))] flex-col">
               {sidebarContent(false)}
             </aside>
           )}
@@ -671,7 +671,7 @@ export function KnowledgeWorkspaceShell({
                   animate={{ x: 0 }}
                   exit={{ x: "-100%" }}
                   transition={SPRING_SHEET}
-                  className="w-80 max-w-[88vw] h-full border-r border-[#cfd8d2] shadow-2xl"
+                  className="w-80 max-w-[88vw] h-full border-r border-border shadow-2xl"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {sidebarContent(true)}
@@ -687,9 +687,9 @@ export function KnowledgeWorkspaceShell({
                 <button
                   type="button"
                   onClick={() => setSidebarCollapsed(false)}
-                  className="h-8 px-2.5 rounded-lg border border-[#cfd8d2] bg-white hover:bg-[#eff3f0] text-xs font-bold text-[#141f17] flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                  className="h-8 px-2.5 rounded-lg border border-border bg-surface hover:bg-surface-raised text-xs font-bold text-content flex items-center gap-1.5 cursor-pointer shadow-2xs"
                 >
-                  <PanelLeftOpen className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                  <PanelLeftOpen className="w-3.5 h-3.5 text-brand" />
                   <span>Mostrar Árvore</span>
                 </button>
               </div>

@@ -77,6 +77,7 @@ export interface DayLineItem {
   isReconciled: boolean;
   isInMemory?: boolean;
   installmentLabel?: string;
+  installmentGroupId?: string | null;
   recurringRuleId?: string;
   yearMonth?: string;
 }
@@ -132,7 +133,7 @@ export const LIQUIDITY_TIERS: Record<LiquidityTierKey, LiquidityTierInfo> = {
     bgClass: "bg-[#6aa84f] text-white",
     textClass: "text-white",
     borderClass: "border-[#568e3d]",
-    badgeClass: "bg-[#e8f5e9] text-[#1b5e20] border-[#a5d6a7]",
+    badgeClass: "bg-success-soft text-success border-success-border",
   },
   safe: {
     key: "safe",
@@ -162,7 +163,7 @@ export const LIQUIDITY_TIERS: Record<LiquidityTierKey, LiquidityTierInfo> = {
     bgClass: "bg-[#ff9900] text-[#331f00]",
     textClass: "text-[#331f00]",
     borderClass: "border-[#e68a00]",
-    badgeClass: "bg-[#fff3e0] text-[#8c3d00] border-[#ffcc80]",
+    badgeClass: "bg-warning-soft text-warning border-[#ffcc80]",
   },
   danger: {
     key: "danger",
@@ -172,7 +173,7 @@ export const LIQUIDITY_TIERS: Record<LiquidityTierKey, LiquidityTierInfo> = {
     bgClass: "bg-[#e06666] text-white",
     textClass: "text-white",
     borderClass: "border-[#cc0000]",
-    badgeClass: "bg-[#ffebee] text-[#8e1414] border-[#ef9a9a]",
+    badgeClass: "bg-danger-soft text-[#8e1414] border-danger-border",
   },
 };
 
@@ -446,6 +447,8 @@ export function calculateCashflowProjection(input: CalculateCashflowInput): Calc
               isReconciled: false,
               isInMemory: tx.isInMemory,
               installmentLabel,
+              installmentGroupId: tx.installmentGroupId ?? null,
+              recurringRuleId: tx.recurringRuleId ?? undefined,
             });
           } else {
             if (tx.type === "income") {
@@ -474,6 +477,8 @@ export function calculateCashflowProjection(input: CalculateCashflowInput): Calc
                 isReconciled: tx.isReconciled,
                 isInMemory: tx.isInMemory,
                 installmentLabel,
+                installmentGroupId: tx.installmentGroupId ?? null,
+                recurringRuleId: tx.recurringRuleId ?? undefined,
               });
             }
           }

@@ -75,7 +75,7 @@ function EntityRefChips({
   if (!items || items.length === 0) return null;
   return (
     <div className="space-y-1">
-      <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#526657]">
+      <span className="text-[10.5px] font-bold uppercase tracking-wider text-content-muted">
         {label}
       </span>
       <div className="flex flex-wrap gap-1.5">
@@ -84,14 +84,14 @@ function EntityRefChips({
             <NavLink
               key={`${ref.slug}-${idx}`}
               href={`/notas/${ref.slug}`}
-              className="px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[11px] font-bold text-[#1b5e20] hover:bg-[#d8eedb] max-w-full truncate"
+              className="px-2 py-0.5 rounded-full bg-success-soft border border-success-border text-[11px] font-bold text-success hover:bg-success-soft max-w-full truncate"
             >
               <span className="truncate">{ref.label}</span>
             </NavLink>
           ) : (
             <span
               key={`${ref.label}-${idx}`}
-              className="px-2 py-0.5 rounded-full bg-[#f4f6f4] border border-[#cfd8d2] text-[11px] font-semibold text-[#37473b] max-w-full truncate"
+              className="px-2 py-0.5 rounded-full bg-app border border-border text-[11px] font-semibold text-content-muted max-w-full truncate"
             >
               {ref.label}
             </span>
@@ -112,8 +112,8 @@ function EnvironmentLinkRow({
   if (!value) return null;
   const isUrl = /^https?:\/\//i.test(value.trim());
   return (
-    <div className="flex items-start justify-between gap-2 text-xs py-1 border-b border-[#eff3f0] last:border-b-0 min-w-0">
-      <span className="text-[11px] font-bold text-[#526657] shrink-0">
+    <div className="flex items-start justify-between gap-2 text-xs py-1 border-b border-border-soft last:border-b-0 min-w-0">
+      <span className="text-[11px] font-bold text-content-muted shrink-0">
         {label}
       </span>
       {isUrl ? (
@@ -121,13 +121,13 @@ function EnvironmentLinkRow({
           href={value.trim()}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[#2d6a3e] font-bold hover:underline inline-flex items-center gap-1 break-all text-right min-w-0"
+          className="text-brand font-bold hover:underline inline-flex items-center gap-1 break-all text-right min-w-0"
         >
           <span className="line-clamp-1">{value.trim()}</span>
           <ExternalLink className="w-3 h-3 shrink-0" />
         </a>
       ) : (
-        <span className="text-[#141f17] font-semibold break-all text-right min-w-0">
+        <span className="text-content font-semibold break-all text-right min-w-0">
           {value}
         </span>
       )}
@@ -483,20 +483,20 @@ export function NoteDetailClient({
   return (
     <main className="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-6 py-3 pb-16 space-y-3">
       {/* Compact Breadcrumb & Quick-Jump Header */}
-      <section className="bg-white rounded-2xl border border-[#cfd8d2] px-3.5 py-2.5 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
+      <section className="bg-surface rounded-2xl border border-border px-3.5 py-2.5 shadow-2xs flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <button
             type="button"
             onClick={() => workspace?.setMobileSidebarOpen(true)}
-            className="lg:hidden h-7 px-2.5 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] text-[11px] font-bold text-[#141f17] flex items-center gap-1 cursor-pointer"
+            className="lg:hidden h-7 px-2.5 rounded-lg border border-border bg-surface-soft text-[11px] font-bold text-content flex items-center gap-1 cursor-pointer"
           >
-            <PanelLeftOpen className="w-3.5 h-3.5 text-[#2d6a3e]" />
+            <PanelLeftOpen className="w-3.5 h-3.5 text-brand" />
             <span>Árvore</span>
           </button>
 
           <NavLink
             href="/notas"
-            className="inline-flex items-center gap-1 font-bold text-[#526657] hover:text-[#2d6a3e]"
+            className="inline-flex items-center gap-1 font-bold text-content-muted hover:text-brand"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Conhecimento</span>
@@ -509,7 +509,7 @@ export function NoteDetailClient({
                 <span className="text-[#9fb0a3]">/</span>
                 <NavLink
                   href={`/notas?folder=${encodeURIComponent(subPath)}`}
-                  className="text-xs font-semibold text-[#526657] hover:text-[#2d6a3e] hover:underline max-w-[160px] truncate inline-block align-bottom"
+                  className="text-xs font-semibold text-content-muted hover:text-brand hover:underline max-w-[160px] truncate inline-block align-bottom"
                 >
                   <span>{seg}</span>
                 </NavLink>
@@ -521,7 +521,7 @@ export function NoteDetailClient({
         <div className="flex items-center gap-2 min-w-0 w-full sm:w-auto sm:flex-initial justify-end">
           {/* Quick Jump Search */}
           <div className="relative min-w-0 flex-1 sm:flex-initial w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 text-[#526657] absolute left-2.5 top-2" />
+            <Search className="w-3.5 h-3.5 text-content-muted absolute left-2.5 top-2" />
             <input
               type="text"
               value={jumpQuery}
@@ -546,13 +546,13 @@ export function NoteDetailClient({
                 }
               }}
               placeholder="Pular para outra nota..."
-              className="w-full h-7 pl-8 pr-7 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] text-[11px] focus:outline-none focus:bg-white focus:border-[#2d6a3e]"
+              className="w-full h-7 pl-8 pr-7 rounded-lg border border-border bg-surface-soft text-[11px] focus:outline-none focus:bg-surface focus:border-brand"
             />
             {jumpQuery && (
               <button
                 type="button"
                 onClick={() => setJumpQuery("")}
-                className="absolute right-1.5 top-1.5 text-[#526657] hover:text-[#141f17] cursor-pointer"
+                className="absolute right-1.5 top-1.5 text-content-muted hover:text-content cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -566,25 +566,25 @@ export function NoteDetailClient({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4, scale: 0.98 }}
                   transition={{ duration: 0.14, ease: EASE_FLUID }}
-                  className="absolute left-0 sm:left-auto sm:right-0 mt-1 w-full sm:w-80 max-w-[calc(100vw-24px)] bg-white rounded-xl border border-[#cfd8d2] shadow-xl p-1.5 z-40 space-y-0.5"
+                  className="absolute left-0 sm:left-auto sm:right-0 mt-1 w-full sm:w-80 max-w-[calc(100vw-24px)] bg-surface rounded-xl border border-border shadow-xl p-1.5 z-40 space-y-0.5"
                 >
                   {jumpSuggestions.length > 0 ? (
                     jumpSuggestions.map((item) => (
                       <NavLink
                         key={item.id}
                         href={`/notas/${item.slug}`}
-                        className="w-full px-2.5 py-1.5 rounded-lg hover:bg-[#f4f6f4] flex items-center justify-between gap-2 text-xs"
+                        className="w-full px-2.5 py-1.5 rounded-lg hover:bg-app flex items-center justify-between gap-2 text-xs"
                       >
-                        <span className="font-bold text-[#141f17] truncate">
+                        <span className="font-bold text-content truncate">
                           {item.title}
                         </span>
-                        <span className="text-[10px] font-semibold text-[#526657] shrink-0">
+                        <span className="text-[10px] font-semibold text-content-muted shrink-0">
                           {item.category}
                         </span>
                       </NavLink>
                     ))
                   ) : (
-                    <div className="px-2.5 py-2 text-[11px] text-[#526657]">
+                    <div className="px-2.5 py-2 text-[11px] text-content-muted">
                       Enter busca FTS5 por “{jumpQuery}”
                     </div>
                   )}
@@ -595,9 +595,9 @@ export function NoteDetailClient({
 
           <NavLink
             href={`/notas?view=graph&focus=${encodeURIComponent(note.slug)}`}
-            className="h-7 px-2.5 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[11px] font-bold text-[#141f17] hidden sm:flex items-center gap-1 shrink-0"
+            className="h-7 px-2.5 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised text-[11px] font-bold text-content hidden sm:flex items-center gap-1 shrink-0"
           >
-            <Network className="w-3.5 h-3.5 text-[#2d6a3e]" />
+            <Network className="w-3.5 h-3.5 text-brand" />
             <span>Grafo</span>
           </NavLink>
 
@@ -609,7 +609,7 @@ export function NoteDetailClient({
                 folderPath,
               })
             }
-            className="h-7 px-2.5 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+            className="h-7 px-2.5 rounded-lg bg-brand-bg hover:bg-brand-strong-bg text-white text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Nova</span>
@@ -632,7 +632,7 @@ export function NoteDetailClient({
           }
         >
           {/* Note Header: Inline Title + Ticket Stepper + Inline Tags + Metadata */}
-          <section className="bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-5 shadow-2xs space-y-3">
+          <section className="bg-surface rounded-2xl border border-border p-4 sm:p-5 shadow-2xs space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
@@ -640,18 +640,18 @@ export function NoteDetailClient({
                 >
                   {typeMeta.label}
                 </span>
-                <span className="text-[11px] text-[#6d7f72]">
+                <span className="text-[11px] text-content-subtle">
                   Atualizada {formatRelativePt(note.updatedAt)}
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f8faf8] border border-[#e5ebe7] text-[10px] font-bold text-[#526657]">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-soft border border-border-soft text-[10px] font-bold text-content-muted">
                   {isSyncing || hasUnsavedDraft ? (
                     <>
-                      <Loader2 className="w-3 h-3 animate-spin text-[#2d6a3e]" />
+                      <Loader2 className="w-3 h-3 animate-spin text-brand" />
                       <span>{isSyncing ? "Salvando..." : "Editando..."}</span>
                     </>
                   ) : (
                     <>
-                      <CheckCircle2 className="w-3 h-3 text-[#2d6a3e]" />
+                      <CheckCircle2 className="w-3 h-3 text-brand" />
                       <span>Salvo</span>
                     </>
                   )}
@@ -663,7 +663,7 @@ export function NoteDetailClient({
                   <button
                     type="button"
                     onClick={() => setKanbanRawMode((v) => !v)}
-                    className="h-8 px-2.5 rounded-lg border border-[#cfd8d2] bg-white text-xs font-bold text-[#526657] hover:bg-[#f4f6f4] cursor-pointer"
+                    className="h-8 px-2.5 rounded-lg border border-border bg-surface text-xs font-bold text-content-muted hover:bg-app cursor-pointer"
                   >
                     {kanbanRawMode ? "Ver Quadro" : "Markdown"}
                   </button>
@@ -677,7 +677,7 @@ export function NoteDetailClient({
                   className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors ${
                     isPinned
                       ? "bg-amber-50 border-amber-200 text-amber-800"
-                      : "bg-white border-[#cfd8d2] text-[#526657] hover:bg-[#f4f6f4]"
+                      : "bg-surface border-border text-content-muted hover:bg-app"
                   }`}
                 >
                   <Pin className="w-3.5 h-3.5" />
@@ -691,8 +691,8 @@ export function NoteDetailClient({
                   onClick={() => setEditingProps((v) => !v)}
                   className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors ${
                     editingProps
-                      ? "bg-[#e8f5e9] border-[#a5d6a7] text-[#1b5e20]"
-                      : "bg-white border-[#cfd8d2] text-[#526657] hover:bg-[#f4f6f4]"
+                      ? "bg-success-soft border-success-border text-success"
+                      : "bg-surface border-border text-content-muted hover:bg-app"
                   }`}
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -721,7 +721,7 @@ export function NoteDetailClient({
                       <button
                         type="button"
                         onClick={() => setConfirmDelete(false)}
-                        className="h-8 px-2 rounded-lg border border-[#cfd8d2] text-xs font-bold text-[#526657] cursor-pointer"
+                        className="h-8 px-2 rounded-lg border border-border text-xs font-bold text-content-muted cursor-pointer"
                       >
                         Cancelar
                       </button>
@@ -737,7 +737,7 @@ export function NoteDetailClient({
                       whileTap={{ scale: 0.9 }}
                       onClick={() => setConfirmDelete(true)}
                       title="Excluir nota"
-                      className="h-8 w-8 rounded-lg border border-[#cfd8d2] text-[#526657] hover:text-red-600 hover:border-red-300 flex items-center justify-center cursor-pointer"
+                      className="h-8 w-8 rounded-lg border border-border text-content-muted hover:text-red-600 hover:border-red-300 flex items-center justify-center cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </motion.button>
@@ -761,13 +761,13 @@ export function NoteDetailClient({
                     setEditingTitle(false);
                   }
                 }}
-                className="w-full text-xl sm:text-2xl font-extrabold text-[#141f17] tracking-tight border-b-2 border-[#2d6a3e] bg-[#fafcfa] px-1 py-0.5 focus:outline-none"
+                className="w-full text-xl sm:text-2xl font-extrabold text-content tracking-tight border-b-2 border-brand bg-surface-soft px-1 py-0.5 focus:outline-none"
               />
             ) : (
               <h1
                 onClick={() => setEditingTitle(true)}
                 title="Clique para editar o título"
-                className="text-xl sm:text-2xl font-extrabold text-[#141f17] tracking-tight cursor-text hover:text-[#2d6a3e] transition-colors break-words"
+                className="text-xl sm:text-2xl font-extrabold text-content tracking-tight cursor-text hover:text-brand transition-colors break-words"
               >
                 {title}
               </h1>
@@ -775,10 +775,10 @@ export function NoteDetailClient({
 
             {/* 1-CLICK TICKET PIPELINE STEPPER (Life Manager) */}
             {noteType === "ticket" && ticketTimeline && (
-              <div className="p-3 rounded-xl border border-[#e4ebe6] bg-[#f8faf8] space-y-2.5">
+              <div className="p-3 rounded-xl border border-border-soft bg-surface-soft space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs font-extrabold text-[#141f17]">
-                    <Ticket className="w-4 h-4 text-[#d97706]" />
+                  <div className="flex items-center gap-2 text-xs font-extrabold text-content">
+                    <Ticket className="w-4 h-4 text-warning" />
                     <span>Andamento do Chamado (1 clique atualiza # History)</span>
                   </div>
 
@@ -796,7 +796,7 @@ export function NoteDetailClient({
                           className={`h-7 px-3 rounded-lg text-xs font-bold border transition-all ${
                             active
                               ? "text-white border-transparent shadow-2xs cursor-default"
-                              : "bg-white border-[#cfd8d2] text-[#37473b] hover:border-[#2d6a3e] cursor-pointer"
+                              : "bg-surface border-border text-content-muted hover:border-brand cursor-pointer"
                           }`}
                           style={
                             active
@@ -812,11 +812,11 @@ export function NoteDetailClient({
                 </div>
 
                 {ticketTimeline.history.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#e4ebe6] text-[11px]">
-                    <span className="font-bold text-[#526657]">Histórico:</span>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border-soft text-[11px]">
+                    <span className="font-bold text-content-muted">Histórico:</span>
                     {ticketTimeline.history.map((h, i) => (
                       <React.Fragment key={`${h.date}_${i}`}>
-                        {i > 0 && <span className="text-[#8fa395]">→</span>}
+                        {i > 0 && <span className="text-content-subtle">→</span>}
                         <NavLink
                           href={`/bujo/${h.date}`}
                           className="px-2 py-0.5 rounded-md font-bold text-white hover:brightness-95"
@@ -840,9 +840,9 @@ export function NoteDetailClient({
               {tags.map((t) => (
                 <span
                   key={t}
-                  className="group inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f4f6f4] border border-[#d8e0da] text-[11px] font-semibold text-[#37473b]"
+                  className="group inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-app border border-border text-[11px] font-semibold text-content-muted"
                 >
-                  <Tag className="w-2.5 h-2.5 text-[#526657]" />
+                  <Tag className="w-2.5 h-2.5 text-content-muted" />
                   <span>{t}</span>
                   <button
                     type="button"
@@ -867,13 +867,13 @@ export function NoteDetailClient({
                     }
                   }}
                   placeholder="+ tag"
-                  className="h-6 w-20 focus:w-28 transition-all px-2 rounded-full border border-dashed border-[#cfd8d2] text-[11px] focus:outline-none focus:border-[#2d6a3e]"
+                  className="h-6 w-20 focus:w-28 transition-all px-2 rounded-full border border-dashed border-border text-[11px] focus:outline-none focus:border-brand"
                 />
                 {newTagInput.trim() && (
                   <button
                     type="button"
                     onClick={handleAddTag}
-                    className="h-6 px-2 rounded-full bg-[#2d6a3e] text-white text-[10px] font-bold cursor-pointer"
+                    className="h-6 px-2 rounded-full bg-brand-bg text-white text-[10px] font-bold cursor-pointer"
                   >
                     Add
                   </button>
@@ -892,9 +892,9 @@ export function NoteDetailClient({
                   onSubmit={handleSaveMetadata}
                   className="overflow-hidden"
                 >
-                  <div className="pt-3 border-t border-[#e5ebe7] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                  <div className="pt-3 border-t border-border-soft grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 <div>
-                  <label className="block text-[10px] font-bold text-[#526657] mb-1">
+                  <label className="block text-[10px] font-bold text-content-muted mb-1">
                     Área Base
                   </label>
                   <select
@@ -904,7 +904,7 @@ export function NoteDetailClient({
                         e.target.value as KnowledgeSpaceId
                       )
                     }
-                    className="w-full h-8 px-2 rounded-lg border border-[#cfd8d2] text-xs bg-white"
+                    className="w-full h-8 px-2 rounded-lg border border-border text-xs bg-surface"
                   >
                     {KNOWLEDGE_SPACES.map((sp) => (
                       <option key={sp.id} value={sp.id}>
@@ -914,24 +914,24 @@ export function NoteDetailClient({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#526657] mb-1">
+                  <label className="block text-[10px] font-bold text-content-muted mb-1">
                     Pasta na Árvore
                   </label>
                   <input
                     type="text"
                     value={folderPath}
                     onChange={(e) => setFolderPath(e.target.value)}
-                    className="w-full h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
+                    className="w-full h-8 px-2.5 rounded-lg border border-border text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#526657] mb-1">
+                  <label className="block text-[10px] font-bold text-content-muted mb-1">
                     Formato
                   </label>
                   <select
                     value={noteType}
                     onChange={(e) => setNoteType(e.target.value as NoteType)}
-                    className="w-full h-8 px-2 rounded-lg border border-[#cfd8d2] text-xs bg-white"
+                    className="w-full h-8 px-2 rounded-lg border border-border text-xs bg-surface"
                   >
                     {(Object.keys(CLEAN_NOTE_TYPE_META) as NoteType[]).map(
                       (k) => (
@@ -946,7 +946,7 @@ export function NoteDetailClient({
                 {noteType === "ticket" && (
                   <>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#526657] mb-1">
+                      <label className="block text-[10px] font-bold text-content-muted mb-1">
                         Status
                       </label>
                       <select
@@ -957,7 +957,7 @@ export function NoteDetailClient({
                             status: e.target.value,
                           }))
                         }
-                        className="w-full h-8 px-2 rounded-lg border border-[#cfd8d2] text-xs bg-white"
+                        className="w-full h-8 px-2 rounded-lg border border-border text-xs bg-surface"
                       >
                         {TICKET_STAGE_ORDER.map((st) => (
                           <option key={st} value={st}>
@@ -967,7 +967,7 @@ export function NoteDetailClient({
                       </select>
                     </div>
                     <div className="min-w-0">
-                      <label className="block text-[10px] font-bold text-[#526657] mb-1">
+                      <label className="block text-[10px] font-bold text-content-muted mb-1">
                         Início
                       </label>
                       <input
@@ -979,11 +979,11 @@ export function NoteDetailClient({
                             start: e.target.value || null,
                           }))
                         }
-                        className="w-full min-w-0 h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
+                        className="w-full min-w-0 h-8 px-2.5 rounded-lg border border-border text-xs"
                       />
                     </div>
                     <div className="min-w-0">
-                      <label className="block text-[10px] font-bold text-[#526657] mb-1">
+                      <label className="block text-[10px] font-bold text-content-muted mb-1">
                         Conclusão
                       </label>
                       <input
@@ -995,11 +995,11 @@ export function NoteDetailClient({
                             end: e.target.value || null,
                           }))
                         }
-                        className="w-full min-w-0 h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
+                        className="w-full min-w-0 h-8 px-2.5 rounded-lg border border-border text-xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#526657] mb-1">
+                      <label className="block text-[10px] font-bold text-content-muted mb-1">
                         URL Externa
                       </label>
                       <input
@@ -1011,7 +1011,7 @@ export function NoteDetailClient({
                             externalUrl: e.target.value || null,
                           }))
                         }
-                        className="w-full h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
+                        className="w-full h-8 px-2.5 rounded-lg border border-border text-xs"
                       />
                     </div>
                   </>
@@ -1020,7 +1020,7 @@ export function NoteDetailClient({
                 {noteType === "system" && (
                   <>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#526657] mb-1">
+                      <label className="block text-[10px] font-bold text-content-muted mb-1">
                         Repositório
                       </label>
                       <input
@@ -1032,11 +1032,11 @@ export function NoteDetailClient({
                             repo: e.target.value,
                           }))
                         }
-                        className="w-full h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
+                        className="w-full h-8 px-2.5 rounded-lg border border-border text-xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#526657] mb-1">
+                      <label className="block text-[10px] font-bold text-content-muted mb-1">
                         URL Dev
                       </label>
                       <input
@@ -1045,11 +1045,11 @@ export function NoteDetailClient({
                         onChange={(e) =>
                           setProperties((p) => ({ ...p, dev: e.target.value }))
                         }
-                        className="w-full h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
+                        className="w-full h-8 px-2.5 rounded-lg border border-border text-xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#526657] mb-1">
+                      <label className="block text-[10px] font-bold text-content-muted mb-1">
                         URL Homologação
                       </label>
                       <input
@@ -1058,11 +1058,11 @@ export function NoteDetailClient({
                         onChange={(e) =>
                           setProperties((p) => ({ ...p, hom: e.target.value }))
                         }
-                        className="w-full h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
+                        className="w-full h-8 px-2.5 rounded-lg border border-border text-xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#526657] mb-1">
+                      <label className="block text-[10px] font-bold text-content-muted mb-1">
                         URL Produção
                       </label>
                       <input
@@ -1074,7 +1074,7 @@ export function NoteDetailClient({
                             prod: e.target.value,
                           }))
                         }
-                        className="w-full h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
+                        className="w-full h-8 px-2.5 rounded-lg border border-border text-xs"
                       />
                     </div>
                   </>
@@ -1083,7 +1083,7 @@ export function NoteDetailClient({
                 {noteType === "contact" && (
                   <>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#526657] mb-1">
+                      <label className="block text-[10px] font-bold text-content-muted mb-1">
                         Emails (vírgula)
                       </label>
                       <input
@@ -1098,11 +1098,11 @@ export function NoteDetailClient({
                               .filter(Boolean),
                           }))
                         }
-                        className="w-full h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
+                        className="w-full h-8 px-2.5 rounded-lg border border-border text-xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#526657] mb-1">
+                      <label className="block text-[10px] font-bold text-content-muted mb-1">
                         Telefones (vírgula)
                       </label>
                       <input
@@ -1117,11 +1117,11 @@ export function NoteDetailClient({
                               .filter(Boolean),
                           }))
                         }
-                        className="w-full h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
+                        className="w-full h-8 px-2.5 rounded-lg border border-border text-xs"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#526657] mb-1">
+                      <label className="block text-[10px] font-bold text-content-muted mb-1">
                         Cargos (vírgula)
                       </label>
                       <input
@@ -1136,7 +1136,7 @@ export function NoteDetailClient({
                               .filter(Boolean),
                           }))
                         }
-                        className="w-full h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
+                        className="w-full h-8 px-2.5 rounded-lg border border-border text-xs"
                       />
                     </div>
                   </>
@@ -1144,7 +1144,7 @@ export function NoteDetailClient({
 
                 {noteType === "course" && (
                   <div>
-                    <label className="block text-[10px] font-bold text-[#526657] mb-1">
+                    <label className="block text-[10px] font-bold text-content-muted mb-1">
                       Semestre
                     </label>
                     <input
@@ -1156,7 +1156,7 @@ export function NoteDetailClient({
                           semester: e.target.value,
                         }))
                       }
-                      className="w-full h-8 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
+                      className="w-full h-8 px-2.5 rounded-lg border border-border text-xs"
                     />
                   </div>
                 )}
@@ -1164,7 +1164,7 @@ export function NoteDetailClient({
                 <div className="sm:col-span-2 lg:col-span-4 flex justify-end pt-1">
                   <button
                     type="submit"
-                    className="h-8 px-3.5 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="h-8 px-3.5 rounded-lg bg-brand-bg hover:bg-brand-strong-bg text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                   >
                     <Save className="w-3.5 h-3.5" />
                     <span>Salvar Propriedades</span>
@@ -1177,7 +1177,7 @@ export function NoteDetailClient({
           </section>
 
           {/* Direct Editor / Kanban / Canvas Surface */}
-          <section className="bg-white rounded-2xl border border-[#cfd8d2] p-4 sm:p-5 shadow-2xs min-w-0">
+          <section className="bg-surface rounded-2xl border border-border p-4 sm:p-5 shadow-2xs min-w-0">
             {noteType === "canvas" ? (
               <CanvasViewer rawJson={contentMarkdown} />
             ) : noteType === "kanban" && !kanbanRawMode ? (
@@ -1221,11 +1221,11 @@ export function NoteDetailClient({
           />
 
           {hasTypedProperties && (
-            <section className="bg-white rounded-2xl border border-[#cfd8d2] p-4 shadow-2xs space-y-2.5">
+            <section className="bg-surface rounded-2xl border border-border p-4 shadow-2xs space-y-2.5">
               {noteType === "contact" && (
                 <div className="space-y-2">
-                  <div className="text-xs font-extrabold text-[#141f17] flex items-center gap-1.5">
-                    <UserCheck className="w-4 h-4 text-[#2d6a3e]" />
+                  <div className="text-xs font-extrabold text-content flex items-center gap-1.5">
+                    <UserCheck className="w-4 h-4 text-brand" />
                     <span>Dados de Contato</span>
                   </div>
                   {properties.role && properties.role.length > 0 && (
@@ -1233,7 +1233,7 @@ export function NoteDetailClient({
                       {properties.role.map((r) => (
                         <span
                           key={r}
-                          className="px-2 py-0.5 rounded-full bg-[#f3e8ff] border border-[#d8b4fe] text-[11px] font-bold text-[#6b21a8]"
+                          className="px-2 py-0.5 rounded-full bg-purple-soft border border-purple-border text-[11px] font-bold text-purple"
                         >
                           {r}
                         </span>
@@ -1248,7 +1248,7 @@ export function NoteDetailClient({
                       >
                         <a
                           href={`mailto:${mail}`}
-                          className="inline-flex items-center gap-1.5 text-[#2d6a3e] font-semibold hover:underline truncate min-w-0"
+                          className="inline-flex items-center gap-1.5 text-brand font-semibold hover:underline truncate min-w-0"
                         >
                           <Mail className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">{mail}</span>
@@ -1256,10 +1256,10 @@ export function NoteDetailClient({
                         <button
                           type="button"
                           onClick={() => handleCopy(mail, mail)}
-                          className="p-1 rounded hover:bg-[#eff3f0] text-[#526657] shrink-0 cursor-pointer"
+                          className="p-1 rounded hover:bg-surface-raised text-content-muted shrink-0 cursor-pointer"
                         >
                           {copiedKey === mail ? (
-                            <Check className="w-3 h-3 text-[#2d6a3e]" />
+                            <Check className="w-3 h-3 text-brand" />
                           ) : (
                             <Copy className="w-3 h-3" />
                           )}
@@ -1273,18 +1273,18 @@ export function NoteDetailClient({
                       >
                         <a
                           href={`tel:${tel}`}
-                          className="inline-flex items-center gap-1.5 text-[#141f17] font-semibold hover:underline min-w-0"
+                          className="inline-flex items-center gap-1.5 text-content font-semibold hover:underline min-w-0"
                         >
-                          <Phone className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+                          <Phone className="w-3.5 h-3.5 text-brand shrink-0" />
                           <span className="break-all">{tel}</span>
                         </a>
                         <button
                           type="button"
                           onClick={() => handleCopy(tel, tel)}
-                          className="p-1 rounded hover:bg-[#eff3f0] text-[#526657] shrink-0 cursor-pointer"
+                          className="p-1 rounded hover:bg-surface-raised text-content-muted shrink-0 cursor-pointer"
                         >
                           {copiedKey === tel ? (
-                            <Check className="w-3 h-3 text-[#2d6a3e]" />
+                            <Check className="w-3 h-3 text-brand" />
                           ) : (
                             <Copy className="w-3 h-3" />
                           )}
@@ -1297,8 +1297,8 @@ export function NoteDetailClient({
 
               {noteType === "system" && (
                 <div className="space-y-2.5">
-                  <div className="text-xs font-extrabold text-[#141f17] flex items-center gap-1.5">
-                    <GitBranch className="w-4 h-4 text-[#2d6a3e]" />
+                  <div className="text-xs font-extrabold text-content flex items-center gap-1.5">
+                    <GitBranch className="w-4 h-4 text-brand" />
                     <span>Ambientes & Stack</span>
                   </div>
                   <div>
@@ -1319,10 +1319,10 @@ export function NoteDetailClient({
               {noteType === "ticket" && (
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold text-[#141f17]">
+                    <span className="text-xs font-extrabold text-content">
                       Detalhes do Chamado
                     </span>
-                    <span className="text-[11px] font-semibold text-[#526657] tabular-nums">
+                    <span className="text-[11px] font-semibold text-content-muted tabular-nums">
                       {properties.start || "—"} → {properties.end || "Em aberto"}
                     </span>
                   </div>
@@ -1341,11 +1341,11 @@ export function NoteDetailClient({
               {noteType === "course" && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-[#141f17]">
+                    <span className="text-xs font-extrabold text-content">
                       Disciplina
                     </span>
                     {properties.semester && (
-                      <span className="px-2 py-0.5 rounded-full bg-[#e0f2fe] border border-[#bae6fd] text-[11px] font-bold text-[#0369a1]">
+                      <span className="px-2 py-0.5 rounded-full bg-info-soft border border-info-border text-[11px] font-bold text-info">
                         Semestre {properties.semester}
                       </span>
                     )}
@@ -1370,9 +1370,9 @@ export function NoteDetailClient({
           )}
 
           {initialDetail.relatedTickets.length > 0 && (
-            <section className="bg-white rounded-2xl border border-[#cfd8d2] p-4 shadow-2xs space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#141f17]">
-                <Ticket className="w-4 h-4 text-[#d97706]" />
+            <section className="bg-surface rounded-2xl border border-border p-4 shadow-2xs space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-content">
+                <Ticket className="w-4 h-4 text-warning" />
                 <span>
                   Chamados Vinculados ({initialDetail.relatedTickets.length})
                 </span>
@@ -1384,9 +1384,9 @@ export function NoteDetailClient({
                     <NavLink
                       key={t.id}
                       href={`/notas/${t.slug}`}
-                      className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-[#e5ebe7] hover:border-[#2d6a3e] hover:bg-[#f8faf8] text-xs"
+                      className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-border-soft hover:border-brand hover:bg-surface-soft text-xs"
                     >
-                      <span className="font-bold text-[#141f17] truncate">
+                      <span className="font-bold text-content truncate">
                         {t.title}
                       </span>
                       <span
@@ -1403,9 +1403,9 @@ export function NoteDetailClient({
           )}
 
           {initialDetail.outgoing.length > 0 && (
-            <section className="bg-white rounded-2xl border border-[#cfd8d2] p-4 shadow-2xs space-y-2">
-              <div className="text-xs font-extrabold text-[#141f17] flex items-center gap-1.5">
-                <ArrowUpRight className="w-3.5 h-3.5 text-[#2d6a3e]" />
+            <section className="bg-surface rounded-2xl border border-border p-4 shadow-2xs space-y-2">
+              <div className="text-xs font-extrabold text-content flex items-center gap-1.5">
+                <ArrowUpRight className="w-3.5 h-3.5 text-brand" />
                 <span>Conexões ({initialDetail.outgoing.length})</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -1413,7 +1413,7 @@ export function NoteDetailClient({
                   <NavLink
                     key={item.id}
                     href={item.href}
-                    className="inline-flex items-center gap-1 max-w-full px-2.5 py-1 rounded-full bg-[#f8faf8] border border-[#cfd8d2] hover:border-[#2d6a3e] text-xs font-semibold text-[#141f17]"
+                    className="inline-flex items-center gap-1 max-w-full px-2.5 py-1 rounded-full bg-surface-soft border border-border hover:border-brand text-xs font-semibold text-content"
                   >
                     <span className="truncate">{item.title}</span>
                   </NavLink>
@@ -1423,9 +1423,9 @@ export function NoteDetailClient({
           )}
 
           {initialDetail.backlinks.length > 0 && (
-            <section className="bg-white rounded-2xl border border-[#cfd8d2] p-4 shadow-2xs space-y-2">
-              <div className="text-xs font-extrabold text-[#141f17] flex items-center gap-1.5">
-                <Network className="w-3.5 h-3.5 text-[#2d6a3e]" />
+            <section className="bg-surface rounded-2xl border border-border p-4 shadow-2xs space-y-2">
+              <div className="text-xs font-extrabold text-content flex items-center gap-1.5">
+                <Network className="w-3.5 h-3.5 text-brand" />
                 <span>Citado por ({initialDetail.backlinks.length})</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -1433,7 +1433,7 @@ export function NoteDetailClient({
                   <NavLink
                     key={item.id}
                     href={item.href}
-                    className="inline-flex items-center gap-1 max-w-full px-2.5 py-1 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] hover:bg-[#d8eedb] text-xs font-bold text-[#1b5e20]"
+                    className="inline-flex items-center gap-1 max-w-full px-2.5 py-1 rounded-full bg-success-soft border border-success-border hover:bg-success-soft text-xs font-bold text-success"
                   >
                     <span className="truncate">{item.title}</span>
                   </NavLink>

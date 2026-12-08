@@ -28,6 +28,7 @@ import {
 import { toast } from "sonner";
 import { formatBRL, formatFullDate, formatShortDate } from "@/lib/format";
 import {
+  classifyExerciseCategory,
   formatDurationHoursMinutes,
   formatExerciseTypeLabel,
 } from "@/modules/health/health-sync";
@@ -1100,7 +1101,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
     return (
       <div
         key={task.id}
-        className="rounded-lg border border-[#e4ebe6] bg-[#f8faf8] px-2.5 py-2 space-y-1.5 min-w-0"
+        className="rounded-lg border border-border-soft bg-surface-soft px-2.5 py-2 space-y-1.5 min-w-0"
       >
         <div className="flex items-start justify-between gap-2 text-xs min-w-0">
           <div className="flex items-start gap-2 min-w-0 flex-1">
@@ -1110,10 +1111,10 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
               onClick={() => handleTaskStatus(task, isDone ? "todo" : "done")}
               className={`mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                 isDone
-                  ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
+                  ? "bg-brand-bg border-brand text-white"
                   : isCancelled
                     ? "bg-[#eeeeee] border-[#bdbdbd] text-[#757575]"
-                    : "bg-white border-[#8fa395] hover:border-[#2d6a3e]"
+                    : "bg-surface border-border hover:border-brand"
               }`}
               title={isDone ? "Marcar como pendente" : "Concluir tarefa"}
             >
@@ -1128,8 +1129,8 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
               <div
                 className={`break-words ${
                   isDone || isCancelled
-                    ? "line-through text-[#526657]"
-                    : "text-[#141f17] font-medium"
+                    ? "line-through text-content-muted"
+                    : "text-content font-medium"
                 }`}
               >
                 {task.title}
@@ -1139,7 +1140,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                   href={task.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[11px] text-[#0369a1] underline break-all"
+                  className="text-[11px] text-info underline break-all"
                 >
                   {task.url}
                 </a>
@@ -1152,7 +1153,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                     e.preventDefault();
                     navigateToDay(task.date!);
                   }}
-                  className="inline-block text-[10px] font-semibold text-[#7c5800] bg-[#fff3cd] px-1.5 py-0.2 rounded border border-[#ffe69c] mt-0.5 hover:underline"
+                  className="inline-block text-[10px] font-semibold text-warning bg-warning-soft px-1.5 py-0.2 rounded border border-warning-border mt-0.5 hover:underline"
                 >
                   De {formatShortDate(task.date)}
                 </Link>
@@ -1166,7 +1167,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                 type="button"
                 whileTap={{ scale: 0.95 }}
                 onClick={() => handleMigrateToToday(task)}
-                className="h-6 px-2 rounded bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20] flex items-center gap-0.5 cursor-pointer shrink-0"
+                className="h-6 px-2 rounded bg-success-soft border border-success-border text-[10px] font-bold text-success flex items-center gap-0.5 cursor-pointer shrink-0"
                 title="Migrar esta tarefa para esta data"
               >
                 <span>Migrar</span>
@@ -1182,7 +1183,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                   );
                   setSubtaskTitle("");
                 }}
-                className="p-1 rounded text-[#526657] hover:text-[#2d6a3e] hover:bg-[#eff3f0] cursor-pointer"
+                className="p-1 rounded text-content-muted hover:text-brand hover:bg-surface-raised cursor-pointer"
                 title="Adicionar subtarefa"
               >
                 <CornerDownRight className="w-3.5 h-3.5" />
@@ -1193,7 +1194,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
               onClick={() =>
                 handleTaskStatus(task, isCancelled ? "todo" : "cancelled")
               }
-              className="p-1 rounded text-[#526657] hover:text-[#7c5800] hover:bg-[#fff3cd] cursor-pointer"
+              className="p-1 rounded text-content-muted hover:text-warning hover:bg-warning-soft cursor-pointer"
               title={isCancelled ? "Reabrir tarefa" : "Cancelar tarefa"}
             >
               <Ban className="w-3 h-3" />
@@ -1201,7 +1202,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             <button
               type="button"
               onClick={() => handleDeleteTask(task)}
-              className="p-1 rounded text-[#526657] hover:text-[#9e1c1c] hover:bg-[#ffebee] cursor-pointer"
+              className="p-1 rounded text-content-muted hover:text-danger hover:bg-danger-soft cursor-pointer"
               title="Excluir"
             >
               <Trash2 className="w-3 h-3" />
@@ -1211,7 +1212,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
 
         {/* Subtasks */}
         {task.subtasks.length > 0 && (
-          <div className="pl-5 space-y-1 border-l-2 border-[#d5ded8] ml-2 min-w-0">
+          <div className="pl-5 space-y-1 border-l-2 border-border ml-2 min-w-0">
             {task.subtasks.map((sub) => {
               const subDone = sub.status === "done";
               return (
@@ -1228,15 +1229,15 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                       }
                       className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                         subDone
-                          ? "bg-[#2d6a3e] border-[#2d6a3e] text-white"
-                          : "bg-white border-[#8fa395] hover:border-[#2d6a3e]"
+                          ? "bg-brand-bg border-brand text-white"
+                          : "bg-surface border-border hover:border-brand"
                       }`}
                     >
                       {subDone && <Check className="w-2.5 h-2.5" />}
                     </motion.button>
                     <span
                       className={`truncate ${
-                        subDone ? "line-through text-[#526657]" : "text-[#141f17]"
+                        subDone ? "line-through text-content-muted" : "text-content"
                       }`}
                     >
                       {sub.title}
@@ -1245,7 +1246,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                   <button
                     type="button"
                     onClick={() => handleDeleteTask(sub)}
-                    className="p-0.5 text-[#526657] hover:text-[#9e1c1c] cursor-pointer shrink-0"
+                    className="p-0.5 text-content-muted hover:text-danger cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -1276,11 +1277,11 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                 value={subtaskTitle}
                 onChange={(e) => setSubtaskTitle(e.target.value)}
                 placeholder="Nova subtarefa..."
-                className="flex-1 w-full min-w-0 h-7 px-2 rounded border border-[#2d6a3e] bg-white text-xs"
+                className="flex-1 w-full min-w-0 h-7 px-2 rounded border border-brand bg-surface text-xs"
               />
               <button
                 type="submit"
-                className="h-7 px-2.5 rounded bg-[#2d6a3e] text-white text-xs font-bold cursor-pointer shrink-0"
+                className="h-7 px-2.5 rounded bg-brand-bg text-white text-xs font-bold cursor-pointer shrink-0"
               >
                 Add
               </button>
@@ -1309,18 +1310,18 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
   return (
     <div className="space-y-3 min-w-0">
       {/* Day Header & Navigation */}
-      <div className="bg-white rounded-xl border border-[#cfd8d2] p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2 min-w-0">
+      <div className="bg-surface rounded-xl border border-border p-3 shadow-2xs flex flex-wrap items-center justify-between gap-2 min-w-0">
         <div className="flex items-center gap-2 min-w-0 max-w-full">
           <motion.button
             type="button"
             whileTap={{ scale: 0.95 }}
             onClick={() => stepDay(-1)}
-            className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+            className="w-8 h-8 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised flex items-center justify-center shrink-0 cursor-pointer transition-colors"
             title={`Dia anterior (${nextPrevStepDate}) • Alt + ←`}
             aria-label={`Dia anterior (${nextPrevStepDate})`}
           >
             {isLoadingPrev ? (
-              <Loader2 className="w-4 h-4 animate-spin text-[#2d6a3e]" />
+              <Loader2 className="w-4 h-4 animate-spin text-brand" />
             ) : (
               <ChevronLeft className="w-4 h-4" />
             )}
@@ -1328,26 +1329,26 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-sm sm:text-base font-extrabold text-[#141f17] capitalize break-words">
+              <h1 className="text-sm sm:text-base font-extrabold text-content capitalize break-words">
                 {formatFullDate(dayState.date)}
               </h1>
               {isToday && (
-                <span className="px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-bold text-[#1b5e20] shrink-0">
+                <span className="px-2 py-0.5 rounded-full bg-success-soft border border-success-border text-[10px] font-bold text-success shrink-0">
                   Hoje
                 </span>
               )}
               <span
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
                   loadingTargetDate
-                    ? "bg-[#e8f5e9] text-[#1b5e20] border border-[#a5d6a7]"
+                    ? "bg-success-soft text-success border border-success-border"
                     : isSyncing || noteDirty
-                      ? "bg-[#fff3cd] text-[#7c5800] border border-[#ffe69c]"
-                      : "bg-[#eff3f0] text-[#526657]"
+                      ? "bg-warning-soft text-warning border border-warning-border"
+                      : "bg-surface-raised text-content-muted"
                 }`}
               >
                 {loadingTargetDate ? (
                   <>
-                    <Loader2 className="w-2.5 h-2.5 animate-spin text-[#2d6a3e]" />
+                    <Loader2 className="w-2.5 h-2.5 animate-spin text-brand" />
                     <span>Carregando {formatShortDate(loadingTargetDate)}...</span>
                   </>
                 ) : isSyncing ? (
@@ -1359,13 +1360,13 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                   <span>Digitando...</span>
                 ) : (
                   <>
-                    <CheckCircle2 className="w-2.5 h-2.5 text-[#2d6a3e]" />
+                    <CheckCircle2 className="w-2.5 h-2.5 text-brand" />
                     <span>Salvo</span>
                   </>
                 )}
               </span>
             </div>
-            <div className="flex items-center gap-2 text-[11px] text-[#526657]">
+            <div className="flex items-center gap-2 text-[11px] text-content-muted">
               <span>{dayState.date}</span>
             </div>
           </div>
@@ -1374,12 +1375,12 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             type="button"
             whileTap={{ scale: 0.95 }}
             onClick={() => stepDay(1)}
-            className="w-8 h-8 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+            className="w-8 h-8 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised flex items-center justify-center shrink-0 cursor-pointer transition-colors"
             title={`Próximo dia (${nextForwardStepDate}) • Alt + →`}
             aria-label={`Próximo dia (${nextForwardStepDate})`}
           >
             {isLoadingNext ? (
-              <Loader2 className="w-4 h-4 animate-spin text-[#2d6a3e]" />
+              <Loader2 className="w-4 h-4 animate-spin text-brand" />
             ) : (
               <ChevronRight className="w-4 h-4" />
             )}
@@ -1390,12 +1391,12 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
         <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
           <NavLink
             href="/saude"
-            icon={<Moon className="w-3.5 h-3.5 text-[#0284c7] shrink-0" />}
-            spinnerClassName="w-3.5 h-3.5 animate-spin text-[#0284c7] shrink-0"
-            className="h-8 px-2.5 rounded-lg border border-[#d5ded8] bg-[#f8faf8] hover:bg-[#eff3f0] flex items-center gap-1.5 text-xs shrink-0 whitespace-nowrap"
+            icon={<Moon className="w-3.5 h-3.5 text-info shrink-0" />}
+            spinnerClassName="w-3.5 h-3.5 animate-spin text-info shrink-0"
+            className="h-8 px-2.5 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised flex items-center gap-1.5 text-xs shrink-0 whitespace-nowrap"
             title="Dados vindos do Samsung Health"
           >
-            <span className="font-bold text-[#141f17] tabular-nums">
+            <span className="font-bold text-content tabular-nums">
               {dayState.sleep.minutes != null
                 ? formatDurationHoursMinutes(dayState.sleep.minutes)
                 : "Sem sono"}
@@ -1404,8 +1405,8 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
               <span
                 className={`px-1.5 py-0.2 rounded text-[10px] font-extrabold ${
                   dayState.sleep.score >= 75
-                    ? "bg-[#e8f5e9] text-[#1b5e20]"
-                    : "bg-[#ffebee] text-[#9e1c1c]"
+                    ? "bg-success-soft text-success"
+                    : "bg-danger-soft text-danger"
                 }`}
               >
                 {dayState.sleep.score}
@@ -1420,8 +1421,8 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             onClick={handleToggleGym}
             className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap disabled:opacity-55 disabled:cursor-not-allowed ${
               dayState.gym.value
-                ? "bg-[#e8f5e9] border-[#a5d6a7] text-[#1b5e20]"
-                : "bg-white border-[#d5ded8] text-[#526657] hover:bg-[#f8faf8]"
+                ? "bg-success-soft border-success-border text-success"
+                : "bg-surface border-border text-content-muted hover:bg-surface-soft"
             }`}
             title={`Academia (${
               dayState.gym.source === "auto" ? "Automático Saúde" : "Manual"
@@ -1441,8 +1442,8 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             onClick={handleToggleCardio}
             className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap disabled:opacity-55 disabled:cursor-not-allowed ${
               dayState.cardio.value
-                ? "bg-[#e0f2fe] border-[#bae6fd] text-[#0369a1]"
-                : "bg-white border-[#d5ded8] text-[#526657] hover:bg-[#f8faf8]"
+                ? "bg-info-soft border-info-border text-info"
+                : "bg-surface border-border text-content-muted hover:bg-surface-soft"
             }`}
             title={`Cardio (${
               dayState.cardio.source === "auto" ? "Automático Saúde" : "Manual"
@@ -1462,8 +1463,8 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             onClick={handleToggleVitamin}
             className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap disabled:opacity-55 disabled:cursor-not-allowed ${
               dayState.vitamin
-                ? "bg-[#f3e8ff] border-[#d8b4fe] text-[#6b21a8]"
-                : "bg-white border-[#d5ded8] text-[#526657] hover:bg-[#f8faf8]"
+                ? "bg-purple-soft border-purple-border text-purple"
+                : "bg-surface border-border text-content-muted hover:bg-surface-soft"
             }`}
           >
             <Pill className="w-3.5 h-3.5 shrink-0" />
@@ -1477,8 +1478,8 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             onClick={handleToggleReading}
             className={`h-8 px-2.5 rounded-lg border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors shrink-0 whitespace-nowrap disabled:opacity-55 disabled:cursor-not-allowed ${
               dayState.reading.value
-                ? "bg-[#fff3cd] border-[#ffe69c] text-[#7c5800]"
-                : "bg-white border-[#d5ded8] text-[#526657] hover:bg-[#f8faf8]"
+                ? "bg-warning-soft border-warning-border text-warning"
+                : "bg-surface border-border text-content-muted hover:bg-surface-soft"
             }`}
             title={`Leitura (${
               dayState.reading.source === "auto"
@@ -1506,17 +1507,17 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             transition={{ duration: 0.16, ease: "easeOut" }}
             role="status"
             aria-live="polite"
-            className="rounded-xl border border-[#a5d6a7] bg-[#e8f5e9] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#1b5e20] shadow-2xs min-w-0"
+            className="rounded-xl border border-success-border bg-success-soft px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-success shadow-2xs min-w-0"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <Loader2 className="w-4 h-4 animate-spin text-[#2d6a3e] shrink-0" />
+              <Loader2 className="w-4 h-4 animate-spin text-brand shrink-0" />
               <span className="truncate">
                 {isSyncing
                   ? `Sincronizando alterações pendentes e carregando ${formatFullDate(loadingTargetDate)}...`
                   : `Carregando ${formatFullDate(loadingTargetDate)}...`}
               </span>
             </div>
-            <span className="text-[11px] font-mono text-[#2d6a3e] shrink-0">
+            <span className="text-[11px] font-mono text-brand shrink-0">
               {loadingTargetDate}
             </span>
           </motion.div>
@@ -1529,7 +1530,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            className="rounded-xl border border-[#ef9a9a] bg-[#ffebee] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#9e1c1c] min-w-0"
+            className="rounded-xl border border-danger-border bg-danger-soft px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-danger min-w-0"
           >
             <span className="min-w-0 break-words">
               Não foi possível trocar de dia: {dayLoadError}
@@ -1537,7 +1538,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
             <button
               type="button"
               onClick={() => setDayLoadError(null)}
-              className="px-2 py-0.5 rounded bg-white border border-[#ef9a9a] text-[11px] font-bold cursor-pointer shrink-0"
+              className="px-2 py-0.5 rounded bg-surface border border-danger-border text-[11px] font-bold cursor-pointer shrink-0"
             >
               Fechar
             </button>
@@ -1563,13 +1564,13 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
           >
             {/* Left 5 Cols: Tasks & Daily Context */}
             <div className="lg:col-span-5 space-y-3 min-w-0">
-              <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-3 min-w-0">
+              <div className="bg-surface rounded-xl border border-border p-3.5 shadow-2xs space-y-3 min-w-0">
                 <div className="flex items-center justify-between gap-2 min-w-0">
-                  <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5 min-w-0">
-                    <CalendarCheck className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+                  <h2 className="text-xs font-extrabold text-content uppercase tracking-wider flex items-center gap-1.5 min-w-0">
+                    <CalendarCheck className="w-3.5 h-3.5 text-brand shrink-0" />
                     <span className="truncate">Tarefas do Dia</span>
                   </h2>
-                  <span className="text-[11px] font-semibold text-[#526657] shrink-0 tabular-nums">
+                  <span className="text-[11px] font-semibold text-content-muted shrink-0 tabular-nums">
                     {doneTodayTasks}/{totalTodayTasks} concluídas
                   </span>
                 </div>
@@ -1583,12 +1584,12 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                     value={newTaskTitle}
                     onChange={(e) => setNewTaskTitle(e.target.value)}
                     placeholder="Nova tarefa para hoje..."
-                    className="flex-1 w-full min-w-0 h-8 px-2.5 rounded-lg border border-[#c5d1c8] bg-white text-xs text-[#141f17]"
+                    className="flex-1 w-full min-w-0 h-8 px-2.5 rounded-lg border border-border bg-surface text-xs text-content"
                   />
                   <button
                     type="submit"
                     disabled={!newTaskTitle.trim()}
-                    className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                    className="h-8 px-3 rounded-lg bg-brand-bg hover:bg-brand-strong-bg disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add</span>
@@ -1597,7 +1598,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
 
                 {dayState.annualCommitments.length > 0 && (
                   <div className="space-y-1.5 pt-1">
-                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#2d6a3e]">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-brand">
                       Compromissos do Log Anual (
                       {dayState.annualCommitments.length})
                     </div>
@@ -1609,7 +1610,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
 
                 <div className="space-y-1.5">
                   {dayState.dayTasks.length === 0 ? (
-                    <div className="text-xs text-[#526657] py-2 text-center border border-dashed border-[#d5ded8] rounded-lg">
+                    <div className="text-xs text-content-muted py-2 text-center border border-dashed border-border rounded-lg">
                       Nenhuma tarefa criada neste dia ainda.
                     </div>
                   ) : (
@@ -1618,8 +1619,8 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                 </div>
 
                 {dayState.rolledOverTasks.length > 0 && (
-                  <div className="space-y-1.5 pt-2 border-t border-[#e4ebe6]">
-                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#7c5800]">
+                  <div className="space-y-1.5 pt-2 border-t border-border-soft">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-warning">
                       Pendentes de Dias Anteriores (
                       {dayState.rolledOverTasks.length})
                     </div>
@@ -1632,40 +1633,40 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                 )}
               </div>
 
-              <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5 min-w-0">
+              <div className="bg-surface rounded-xl border border-border p-3.5 shadow-2xs space-y-2.5 min-w-0">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
-                    <Wallet className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+                  <h2 className="text-xs font-extrabold text-content uppercase tracking-wider flex items-center gap-1.5">
+                    <Wallet className="w-3.5 h-3.5 text-brand shrink-0" />
                     <span>Resumo Financeiro do Dia</span>
                   </h2>
                   <NavLink
                     href="/financeiro"
-                    spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
-                    className="text-[11px] font-bold text-[#2d6a3e] hover:underline inline-flex items-center gap-1 shrink-0"
+                    spinnerClassName="w-3 h-3 animate-spin text-brand shrink-0"
+                    className="text-[11px] font-bold text-brand hover:underline inline-flex items-center gap-1 shrink-0"
                   >
                     <span>Abrir Planilha →</span>
                   </NavLink>
                 </div>
 
                 <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-[11px] sm:text-xs tabular-nums min-w-0">
-                  <div className="p-1.5 sm:p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] min-w-0">
-                    <div className="text-[10px] text-[#526657] truncate">Diário</div>
-                    <div className="text-[11px] sm:text-xs font-extrabold text-[#141f17] truncate">
+                  <div className="p-1.5 sm:p-2 rounded-lg bg-surface-soft border border-border-soft min-w-0">
+                    <div className="text-[10px] text-content-muted truncate">Diário</div>
+                    <div className="text-[11px] sm:text-xs font-extrabold text-content truncate">
                       {formatBRL(dayState.financeSummary.dailySpent)}
                     </div>
-                    <div className="text-[10px] text-[#526657] truncate">
+                    <div className="text-[10px] text-content-muted truncate">
                       Meta {formatBRL(dayState.financeSummary.dailyTarget)}
                     </div>
                   </div>
-                  <div className="p-1.5 sm:p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] min-w-0">
-                    <div className="text-[10px] text-[#526657] truncate">Saídas</div>
-                    <div className="text-[11px] sm:text-xs font-extrabold text-[#9e1c1c] truncate">
+                  <div className="p-1.5 sm:p-2 rounded-lg bg-surface-soft border border-border-soft min-w-0">
+                    <div className="text-[10px] text-content-muted truncate">Saídas</div>
+                    <div className="text-[11px] sm:text-xs font-extrabold text-danger truncate">
                       {formatBRL(dayState.financeSummary.fixedOut)}
                     </div>
                   </div>
-                  <div className="p-1.5 sm:p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] min-w-0">
-                    <div className="text-[10px] text-[#526657] truncate">Entradas</div>
-                    <div className="text-[11px] sm:text-xs font-extrabold text-[#1b5e20] truncate">
+                  <div className="p-1.5 sm:p-2 rounded-lg bg-surface-soft border border-border-soft min-w-0">
+                    <div className="text-[10px] text-content-muted truncate">Entradas</div>
+                    <div className="text-[11px] sm:text-xs font-extrabold text-success truncate">
                       {formatBRL(dayState.financeSummary.income)}
                     </div>
                   </div>
@@ -1673,16 +1674,16 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
               </div>
 
               {dayState.exerciseRecords.length > 0 && (
-                <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2 min-w-0">
+                <div className="bg-surface rounded-xl border border-border p-3.5 shadow-2xs space-y-2 min-w-0">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
-                      <Dumbbell className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+                    <h2 className="text-xs font-extrabold text-content uppercase tracking-wider flex items-center gap-1.5">
+                      <Dumbbell className="w-3.5 h-3.5 text-brand shrink-0" />
                       <span>Treinos do Dia (Samsung Health)</span>
                     </h2>
                     <NavLink
                       href="/saude"
-                      spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
-                      className="text-[11px] font-bold text-[#2d6a3e] hover:underline inline-flex items-center gap-1 shrink-0"
+                      spinnerClassName="w-3 h-3 animate-spin text-brand shrink-0"
+                      className="text-[11px] font-bold text-brand hover:underline inline-flex items-center gap-1 shrink-0"
                     >
                       <span>Detalhes →</span>
                     </NavLink>
@@ -1691,13 +1692,33 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                     {dayState.exerciseRecords.map((ex) => (
                       <div
                         key={ex.uid}
-                        className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-xs flex items-center justify-between gap-2 min-w-0"
+                        className="p-2 rounded-lg bg-surface-soft border border-border-soft text-xs flex items-center justify-between gap-2 min-w-0"
                       >
                         <div className="min-w-0 flex-1 break-words">
-                          <div className="font-bold text-[#141f17] break-words">
-                            {formatExerciseTypeLabel(ex.exerciseType)}
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-bold text-content break-words">
+                              {formatExerciseTypeLabel(ex.exerciseType)}
+                            </span>
+                            {(() => {
+                              const cat = classifyExerciseCategory(ex.exerciseType);
+                              if (cat === "cardio") {
+                                return (
+                                  <span className="px-1.5 py-0.2 rounded bg-info-soft border border-info-border text-info font-bold text-[10px]">
+                                    Cardio
+                                  </span>
+                                );
+                              }
+                              if (cat === "gym") {
+                                return (
+                                  <span className="px-1.5 py-0.2 rounded bg-success-soft border border-success-border text-success font-bold text-[10px]">
+                                    Academia
+                                  </span>
+                                );
+                              }
+                              return null;
+                            })()}
                           </div>
-                          <div className="text-[11px] text-[#526657] break-words">
+                          <div className="text-[11px] text-content-muted break-words">
                             {ex.caloriesKcal != null
                               ? `${Math.round(ex.caloriesKcal)} kcal`
                               : ""}
@@ -1707,7 +1728,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                             {ex.notes ? ` • ${ex.notes}` : ""}
                           </div>
                         </div>
-                        <span className="font-extrabold text-[#2d6a3e] tabular-nums shrink-0">
+                        <span className="font-extrabold text-brand tabular-nums shrink-0">
                           {formatDurationHoursMinutes(ex.durationMinutes)}
                         </span>
                       </div>
@@ -1718,16 +1739,16 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
 
               {dayState.readingRecords &&
                 dayState.readingRecords.length > 0 && (
-                  <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2 min-w-0">
+                  <div className="bg-surface rounded-xl border border-border p-3.5 shadow-2xs space-y-2 min-w-0">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider flex items-center gap-1.5">
-                        <BookOpen className="w-3.5 h-3.5 text-[#7c5800] shrink-0" />
+                      <h2 className="text-xs font-extrabold text-content uppercase tracking-wider flex items-center gap-1.5">
+                        <BookOpen className="w-3.5 h-3.5 text-warning shrink-0" />
                         <span>Leitura do Dia (Biblioteca)</span>
                       </h2>
                       <NavLink
                         href="/biblioteca"
-                        spinnerClassName="w-3 h-3 animate-spin text-[#2d6a3e] shrink-0"
-                        className="text-[11px] font-bold text-[#2d6a3e] hover:underline inline-flex items-center gap-1 shrink-0"
+                        spinnerClassName="w-3 h-3 animate-spin text-brand shrink-0"
+                        className="text-[11px] font-bold text-brand hover:underline inline-flex items-center gap-1 shrink-0"
                       >
                         <span>Estante →</span>
                       </NavLink>
@@ -1737,13 +1758,13 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                         <NavLink
                           key={`${rd.bookId}_${idx}`}
                           href={`/biblioteca/${rd.bookId}`}
-                          className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] hover:border-[#2d6a3e] text-xs flex items-center justify-between gap-2 transition-colors min-w-0"
+                          className="p-2 rounded-lg bg-surface-soft border border-border-soft hover:border-brand text-xs flex items-center justify-between gap-2 transition-colors min-w-0"
                         >
                           <div className="min-w-0">
-                            <div className="font-bold text-[#141f17] truncate">
+                            <div className="font-bold text-content truncate">
                               {rd.bookTitle}
                             </div>
-                            <div className="text-[11px] text-[#526657] truncate">
+                            <div className="text-[11px] text-content-muted truncate">
                               {rd.author || "Biblioteca"}
                               {rd.pageNumber != null
                                 ? ` • Pág. ${rd.pageNumber}`
@@ -1751,7 +1772,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                             </div>
                           </div>
                           {rd.pagesReadDelta > 0 && (
-                            <span className="px-1.5 py-0.5 rounded bg-[#fff3cd] text-[#7c5800] text-[10px] font-bold shrink-0 tabular-nums">
+                            <span className="px-1.5 py-0.5 rounded bg-warning-soft text-warning text-[10px] font-bold shrink-0 tabular-nums">
                               +{rd.pagesReadDelta} pág.
                             </span>
                           )}
@@ -1807,14 +1828,14 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
 
             {/* Right 7 Cols: Considerações do Dia */}
             <div className="lg:col-span-7 space-y-3 min-w-0">
-              <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2 min-w-0">
+              <div className="bg-surface rounded-xl border border-border p-3.5 shadow-2xs space-y-2 min-w-0">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2 flex-wrap min-w-0">
-                    <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                    <h2 className="text-xs font-extrabold text-content uppercase tracking-wider">
                       Ontem ({formatShortDate(dayState.prevDate)})
                     </h2>
                     {dayState.yesterdayNoteFromPreviousDay && (
-                      <span className="px-1.5 py-0.2 rounded bg-[#eff3f0] text-[10px] font-semibold text-[#526657]">
+                      <span className="px-1.5 py-0.2 rounded bg-surface-raised text-[10px] font-semibold text-content-muted">
                         Herdado automaticamente
                       </span>
                     )}
@@ -1822,7 +1843,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                   <button
                     type="button"
                     onClick={() => setShowYesterdayPanel((v) => !v)}
-                    className="text-[11px] font-semibold text-[#2d6a3e] hover:underline cursor-pointer shrink-0"
+                    className="text-[11px] font-semibold text-brand hover:underline cursor-pointer shrink-0"
                   >
                     {showYesterdayPanel ? "Ocultar" : "Mostrar"}
                   </button>
@@ -1838,7 +1859,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                       transition={{ duration: 0.18, ease: "easeOut" }}
                       className="overflow-hidden"
                     >
-                      <div className="p-2.5 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
+                      <div className="p-2.5 rounded-lg bg-surface-soft border border-border-soft">
                         <MarkdownWithLinks
                           content={dayState.yesterdayNote}
                           emptyText="Nenhuma anotação registrada ontem."
@@ -1849,14 +1870,14 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                 </AnimatePresence>
               </div>
 
-              <div className="bg-white rounded-xl border border-[#cfd8d2] p-3.5 shadow-2xs space-y-2.5 min-w-0">
+              <div className="bg-surface rounded-xl border border-border p-3.5 shadow-2xs space-y-2.5 min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap min-w-0">
-                    <h2 className="text-xs font-extrabold text-[#141f17] uppercase tracking-wider">
+                    <h2 className="text-xs font-extrabold text-content uppercase tracking-wider">
                       Considerações de Hoje
                     </h2>
                     {noteDirty && (
-                      <span className="px-1.5 py-0.2 rounded bg-[#fff3cd] border border-[#ffe69c] text-[10px] font-bold text-[#7c5800] shrink-0">
+                      <span className="px-1.5 py-0.2 rounded bg-warning-soft border border-warning-border text-[10px] font-bold text-warning shrink-0">
                         Auto-salvando...
                       </span>
                     )}
@@ -1888,7 +1909,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                       type="button"
                       whileTap={{ scale: 0.95 }}
                       onClick={() => flushNoteSave(todayNote, true)}
-                      className="h-7 px-2.5 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
+                      className="h-7 px-2.5 rounded-lg bg-brand-bg hover:bg-brand-strong-bg text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
                     >
                       <Save className="w-3.5 h-3.5 shrink-0" />
                       <span>Salvar</span>
@@ -1897,7 +1918,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                 </div>
 
                 {notePreviewMode ? (
-                  <div className="min-h-[260px] p-3 rounded-lg bg-[#f8faf8] border border-[#e4ebe6]">
+                  <div className="min-h-[260px] p-3 rounded-lg bg-surface-soft border border-border-soft">
                     <MarkdownWithLinks
                       content={todayNote}
                       emptyText="Nada escrito para hoje ainda. Clique em 'Escrever' para começar."
@@ -1923,14 +1944,14 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                     }}
                     placeholder="Escreva como foi o seu dia, estudos, trabalho, ideias..."
                     rows={12}
-                    className="w-full p-3 rounded-lg border border-[#c5d1c8] bg-white text-xs font-mono text-[#141f17] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#2d6a3e] resize-y"
+                    className="w-full p-3 rounded-lg border border-border bg-surface text-xs font-mono text-content leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand resize-y"
                   />
                 )}
 
                 {dayState.backlinks.length > 0 && (
-                  <div className="pt-2 border-t border-[#e4ebe6]">
+                  <div className="pt-2 border-t border-border-soft">
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                      <span className="font-bold text-[#526657]">
+                      <span className="font-bold text-content-muted">
                         Citado por:
                       </span>
                       {dayState.backlinks.map((bl) => {
@@ -1960,7 +1981,7 @@ export function BujoDayView({ data, todayIso }: BujoDayViewProps) {
                                 navigateToDay(clientDayTarget);
                               }
                             }}
-                            className="px-2 py-0.5 rounded bg-[#fff3cd] border border-[#ffe69c] text-[#7c5800] font-semibold hover:underline max-w-full truncate"
+                            className="px-2 py-0.5 rounded bg-warning-soft border border-warning-border text-warning font-semibold hover:underline max-w-full truncate"
                           >
                             {displayLabel}
                           </Link>

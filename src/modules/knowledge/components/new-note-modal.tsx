@@ -275,10 +275,10 @@ export function NewNoteModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={SPRING_SNAPPY}
-            className="w-full max-w-lg max-h-[90dvh] flex flex-col bg-white rounded-2xl border border-[#cfd8d2] shadow-xl overflow-hidden"
+            className="w-full max-w-lg max-h-[90dvh] flex flex-col bg-surface rounded-2xl border border-border shadow-xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3 border-b border-[#e5ebe7] bg-[#f8faf8]">
+            <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3 border-b border-border-soft bg-surface-soft">
               <SegmentedTabs<"note" | "ticket">
                 size="sm"
                 desktopWrap={false}
@@ -296,7 +296,7 @@ export function NewNoteModal({
                   {
                     id: "ticket",
                     label: "Novo Chamado",
-                    icon: <Ticket className="w-3.5 h-3.5 text-[#d97706]" />,
+                    icon: <Ticket className="w-3.5 h-3.5 text-warning" />,
                   },
                 ]}
               />
@@ -305,7 +305,7 @@ export function NewNoteModal({
                 onClick={onClose}
                 aria-label="Fechar modal"
                 title="Fechar modal"
-                className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-[#e5ebe7] text-[#526657] cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+                className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-surface-raised text-content-muted cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -331,14 +331,14 @@ export function NewNoteModal({
                         onClick={() => setTicketKind(k.id)}
                         className={`relative h-8 px-1 rounded-xl border text-xs font-bold cursor-pointer transition-colors min-w-0 truncate ${
                           ticketKind === k.id
-                            ? "border-[#2d6a3e] text-white"
-                            : "bg-[#f8faf8] border-[#cfd8d2] text-[#37473b]"
+                            ? "border-brand text-white"
+                            : "bg-surface-soft border-border text-content-muted"
                         }`}
                       >
                         {ticketKind === k.id && (
                           <TabPill
                             layoutId="new-ticket-kind-pill"
-                            className="absolute inset-0 rounded-[11px] bg-[#2d6a3e]"
+                            className="absolute inset-0 rounded-[11px] bg-brand-bg"
                           />
                         )}
                         <span className="relative z-10">
@@ -351,7 +351,7 @@ export function NewNoteModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className="min-w-0">
-                  <label className="block text-[11px] font-bold text-[#37473b] mb-1">
+                  <label className="block text-[11px] font-bold text-content-muted mb-1">
                     Número ou Título *
                   </label>
                   <input
@@ -366,18 +366,18 @@ export function NewNoteModal({
                         ? "Ex: 9012"
                         : "Ex: TK-9015"
                     }
-                    className="w-full min-w-0 h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs focus:outline-none focus:border-[#2d6a3e]"
+                    className="w-full min-w-0 h-9 px-3 rounded-xl border border-border text-xs focus:outline-none focus:border-brand"
                   />
                 </div>
 
                 <div className="min-w-0">
-                  <label className="block text-[11px] font-bold text-[#37473b] mb-1">
+                  <label className="block text-[11px] font-bold text-content-muted mb-1">
                     Status Inicial
                   </label>
                   <select
                     value={ticketStage}
                     onChange={(e) => setTicketStage(e.target.value as TicketStage)}
-                    className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs bg-white"
+                    className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-border text-xs bg-surface"
                   >
                     {TICKET_STAGE_ORDER.map((s) => (
                       <option key={s} value={s}>
@@ -390,13 +390,13 @@ export function NewNoteModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className="min-w-0">
-                  <label className="block text-[11px] font-bold text-[#37473b] mb-1">
+                  <label className="block text-[11px] font-bold text-content-muted mb-1">
                     Sistema / Projeto
                   </label>
                   <select
                     value={ticketSystemSlug}
                     onChange={(e) => setTicketSystemSlug(e.target.value)}
-                    className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs bg-white"
+                    className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-border text-xs bg-surface"
                   >
                     <option value="">Sem sistema específico</option>
                     {systemNotes.map((s) => (
@@ -409,7 +409,7 @@ export function NewNoteModal({
 
                 {ticketKind === "bg" ? (
                   <div className="min-w-0">
-                    <label className="block text-[11px] font-bold text-[#37473b] mb-1">
+                    <label className="block text-[11px] font-bold text-content-muted mb-1">
                       TK Filha (opcional)
                     </label>
                     <input
@@ -417,12 +417,12 @@ export function NewNoteModal({
                       value={ticketChild}
                       onChange={(e) => setTicketChild(e.target.value)}
                       placeholder="Ex: TK-9015"
-                      className="w-full min-w-0 h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs"
+                      className="w-full min-w-0 h-9 px-3 rounded-xl border border-border text-xs"
                     />
                   </div>
                 ) : (
                   <div className="min-w-0">
-                    <label className="block text-[11px] font-bold text-[#37473b] mb-1">
+                    <label className="block text-[11px] font-bold text-content-muted mb-1">
                       URL Externa (auto para CSS/Azure)
                     </label>
                     <input
@@ -430,14 +430,14 @@ export function NewNoteModal({
                       value={ticketExternalUrl}
                       onChange={(e) => setTicketExternalUrl(e.target.value)}
                       placeholder="Automático se informar número"
-                      className="w-full min-w-0 h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs"
+                      className="w-full min-w-0 h-9 px-3 rounded-xl border border-border text-xs"
                     />
                   </div>
                 )}
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#37473b] mb-1">
+                <label className="block text-[11px] font-bold text-content-muted mb-1">
                   Descrição inicial (opcional)
                 </label>
                 <textarea
@@ -445,14 +445,14 @@ export function NewNoteModal({
                   value={ticketDescription}
                   onChange={(e) => setTicketDescription(e.target.value)}
                   placeholder="Contexto do chamado... (# History será gerado automaticamente)"
-                  className="w-full min-w-0 p-2.5 rounded-xl border border-[#cfd8d2] text-xs focus:outline-none focus:border-[#2d6a3e]"
+                  className="w-full min-w-0 p-2.5 rounded-xl border border-border text-xs focus:outline-none focus:border-brand"
                 />
               </div>
             </>
           ) : (
             <>
               <div>
-                <label className="block text-[11px] font-bold text-[#37473b] mb-1">
+                <label className="block text-[11px] font-bold text-content-muted mb-1">
                   Título *
                 </label>
                 <input
@@ -461,13 +461,13 @@ export function NewNoteModal({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Ex: Notas de Arquitetura, API Pix, Resumo P1..."
-                  className="w-full min-w-0 h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs focus:outline-none focus:border-[#2d6a3e]"
+                  className="w-full min-w-0 h-9 px-3 rounded-xl border border-border text-xs focus:outline-none focus:border-brand"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className="min-w-0">
-                  <label className="block text-[11px] font-bold text-[#37473b] mb-1">
+                  <label className="block text-[11px] font-bold text-content-muted mb-1">
                     Área Base
                   </label>
                   <select
@@ -475,7 +475,7 @@ export function NewNoteModal({
                     onChange={(e) =>
                       handleSpaceChange(e.target.value as KnowledgeSpaceId)
                     }
-                    className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs bg-white focus:outline-none focus:border-[#2d6a3e]"
+                    className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-border text-xs bg-surface focus:outline-none focus:border-brand"
                   >
                     {KNOWLEDGE_SPACES.map((sp) => (
                       <option key={sp.id} value={sp.id}>
@@ -486,13 +486,13 @@ export function NewNoteModal({
                 </div>
 
                 <div className="min-w-0">
-                  <label className="block text-[11px] font-bold text-[#37473b] mb-1">
+                  <label className="block text-[11px] font-bold text-content-muted mb-1">
                     Formato
                   </label>
                   <select
                     value={noteType}
                     onChange={(e) => setNoteType(e.target.value as NoteType)}
-                    className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs bg-white focus:outline-none focus:border-[#2d6a3e]"
+                    className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-border text-xs bg-surface focus:outline-none focus:border-brand"
                   >
                     {NOTE_TYPE_OPTIONS.map((t) => (
                       <option key={t} value={t}>
@@ -504,7 +504,7 @@ export function NewNoteModal({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#37473b] mb-1">
+                <label className="block text-[11px] font-bold text-content-muted mb-1">
                   Pasta na Árvore
                 </label>
                 <input
@@ -512,14 +512,14 @@ export function NewNoteModal({
                   value={folderPathInput}
                   onChange={(e) => setFolderPathInput(e.target.value)}
                   placeholder={CONTEXT_PLACEHOLDERS[spaceId]}
-                  className="w-full min-w-0 h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs focus:outline-none focus:border-[#2d6a3e]"
+                  className="w-full min-w-0 h-9 px-3 rounded-xl border border-border text-xs focus:outline-none focus:border-brand"
                 />
               </div>
 
               {noteType === "contact" && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="min-w-0">
-                    <label className="block text-[11px] font-bold text-[#37473b] mb-1">
+                    <label className="block text-[11px] font-bold text-content-muted mb-1">
                       Email
                     </label>
                     <input
@@ -527,11 +527,11 @@ export function NewNoteModal({
                       value={emailInput}
                       onChange={(e) => setEmailInput(e.target.value)}
                       placeholder="pessoa@empresa.com"
-                      className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs"
+                      className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-border text-xs"
                     />
                   </div>
                   <div className="min-w-0">
-                    <label className="block text-[11px] font-bold text-[#37473b] mb-1">
+                    <label className="block text-[11px] font-bold text-content-muted mb-1">
                       Telefone
                     </label>
                     <input
@@ -539,7 +539,7 @@ export function NewNoteModal({
                       value={phoneInput}
                       onChange={(e) => setPhoneInput(e.target.value)}
                       placeholder="(27) 99999-9999"
-                      className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-[#cfd8d2] text-xs"
+                      className="w-full min-w-0 h-9 px-2.5 rounded-xl border border-border text-xs"
                     />
                   </div>
                 </div>
@@ -547,7 +547,7 @@ export function NewNoteModal({
 
               {noteType === "system" && (
                 <div>
-                  <label className="block text-[11px] font-bold text-[#37473b] mb-1">
+                  <label className="block text-[11px] font-bold text-content-muted mb-1">
                     Repositório Git
                   </label>
                   <input
@@ -555,14 +555,14 @@ export function NewNoteModal({
                     value={repoInput}
                     onChange={(e) => setRepoInput(e.target.value)}
                     placeholder="https://github.com/..."
-                    className="w-full h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs"
+                    className="w-full h-9 px-3 rounded-xl border border-border text-xs"
                   />
                 </div>
               )}
 
               {noteType === "course" && (
                 <div>
-                  <label className="block text-[11px] font-bold text-[#37473b] mb-1">
+                  <label className="block text-[11px] font-bold text-content-muted mb-1">
                     Semestre
                   </label>
                   <input
@@ -570,7 +570,7 @@ export function NewNoteModal({
                     value={semesterInput}
                     onChange={(e) => setSemesterInput(e.target.value)}
                     placeholder="Ex: 2026/2"
-                    className="w-full h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs"
+                    className="w-full h-9 px-3 rounded-xl border border-border text-xs"
                   />
                 </div>
               )}
@@ -578,7 +578,7 @@ export function NewNoteModal({
           )}
 
           <div>
-            <label className="block text-[11px] font-bold text-[#37473b] mb-1">
+            <label className="block text-[11px] font-bold text-content-muted mb-1">
               Tags (separadas por vírgula)
             </label>
             <input
@@ -586,22 +586,22 @@ export function NewNoteModal({
               value={tagsInput}
               onChange={(e) => setTagsInput(e.target.value)}
               placeholder="nextjs, arquitetura, sefaz"
-              className="w-full h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs"
+              className="w-full h-9 px-3 rounded-xl border border-border text-xs"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#e5ebe7]">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border-soft">
             <button
               type="button"
               onClick={onClose}
-              className="h-9 px-3 rounded-xl border border-[#cfd8d2] text-xs font-bold text-[#526657] hover:bg-[#f4f6f4] cursor-pointer"
+              className="h-9 px-3 rounded-xl border border-border text-xs font-bold text-content-muted hover:bg-app cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="h-9 px-4 rounded-xl bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+              className="h-9 px-4 rounded-xl bg-brand-bg hover:bg-brand-strong-bg text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
             >
               {submitting ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

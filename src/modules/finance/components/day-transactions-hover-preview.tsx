@@ -24,23 +24,23 @@ function getItemBadgeMeta(type: DayLineItem["type"]) {
   if (type === "income") {
     return {
       label: "Entrada",
-      badgeClass: "bg-[#e8f5e9] text-[#1b5e20] border-[#a5d6a7]",
-      amountClass: "text-[#1b5e20]",
+      badgeClass: "bg-success-soft text-success border-success-border",
+      amountClass: "text-success",
       sign: "+",
     };
   }
   if (type === "expense_daily") {
     return {
       label: "Diário",
-      badgeClass: "bg-[#fff3cd] text-[#7c5800] border-[#ffe69c]",
-      amountClass: "text-[#7c5800]",
+      badgeClass: "bg-warning-soft text-warning border-warning-border",
+      amountClass: "text-warning",
       sign: "-",
     };
   }
   return {
     label: "Saída",
-    badgeClass: "bg-[#ffebee] text-[#9e1c1c] border-[#ef9a9a]",
-    amountClass: "text-[#9e1c1c]",
+    badgeClass: "bg-danger-soft text-danger border-danger-border",
+    amountClass: "text-danger",
     sign: "-",
   };
 }
@@ -75,17 +75,17 @@ function getHeaderPillMeta(dayRow: ComputedDayRow, scope: DayPreviewScope) {
     case "income":
       return {
         text: `Entrada: +${formatBRL(dayRow.incomeTotal)}`,
-        className: "bg-[#e8f5e9] text-[#1b5e20] border border-[#a5d6a7]",
+        className: "bg-success-soft text-success border border-success-border",
       };
     case "expense_fixed":
       return {
         text: `Saída: -${formatBRL(dayRow.fixedExpenseTotal)}`,
-        className: "bg-[#ffebee] text-[#9e1c1c] border border-[#ef9a9a]",
+        className: "bg-danger-soft text-danger border border-danger-border",
       };
     case "expense_daily":
       return {
         text: `Diário: ${formatBRL(dayRow.dailyAmount)}`,
-        className: "bg-[#fff3cd] text-[#7c5800] border border-[#ffe69c]",
+        className: "bg-warning-soft text-warning border border-warning-border",
       };
     case "balance":
     case "all":
@@ -240,21 +240,21 @@ export function DayTransactionsHoverPreview({
         top: position.top,
         width: `${CARD_WIDTH}px`,
       }}
-      className="fixed z-50 pointer-events-none max-w-[calc(100vw-24px)] max-h-[calc(100dvh-24px)] overflow-hidden bg-white/98 backdrop-blur-md rounded-xl border border-[#2d6a3e]/40 shadow-2xl flex flex-col"
+      className="fixed z-50 pointer-events-none max-w-[calc(100vw-24px)] max-h-[calc(100dvh-24px)] overflow-hidden bg-surface-glass backdrop-blur-md rounded-xl border border-brand/40 shadow-2xl flex flex-col"
     >
       {/* Header: Data & Métrica Principal do Escopo */}
-      <div className="px-3 py-2 bg-[#eff3f0] border-b border-[#d8e0da] flex items-center justify-between gap-2">
+      <div className="px-3 py-2 bg-surface-raised border-b border-border flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
-          <span className="text-xs font-extrabold text-[#141f17] truncate">
+          <span className="text-xs font-extrabold text-content truncate">
             {formatFullDate(dayRow.date)}
           </span>
           {dayRow.isToday && (
-            <span className="px-1.5 py-0.2 rounded bg-[#1b5e20] text-white text-[9.5px] font-bold">
+            <span className="px-1.5 py-0.2 rounded bg-brand-strong-bg text-white text-[9.5px] font-bold">
               HOJE
             </span>
           )}
           {hasSimulation && (
-            <span className="px-1.5 py-0.2 rounded bg-[#fdf6e2] border border-[#d9c27e] text-[#7c5800] text-[9.5px] font-bold">
+            <span className="px-1.5 py-0.2 rounded bg-warning-soft border border-warning-border text-warning text-[9.5px] font-bold">
               Simulação
             </span>
           )}
@@ -269,20 +269,20 @@ export function DayTransactionsHoverPreview({
 
       {/* Compact Numeric Totals Strip (only for full day / balance composition) */}
       {showTotalsStrip && (
-        <div className="px-3 py-1.5 bg-[#f8faf8] border-b border-[#e4ebe6] flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] tabular-nums">
+        <div className="px-3 py-1.5 bg-surface-soft border-b border-border-soft flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] tabular-nums">
           {dayRow.incomeTotal > 0 && (
-            <span className="font-bold text-[#1b5e20]">
+            <span className="font-bold text-success">
               Entr: +{formatBRL(dayRow.incomeTotal)}
             </span>
           )}
           {dayRow.fixedExpenseTotal > 0 && (
-            <span className="font-bold text-[#9e1c1c]">
+            <span className="font-bold text-danger">
               Saída: -{formatBRL(dayRow.fixedExpenseTotal)}
             </span>
           )}
-          <span className="font-semibold text-[#526657]">
+          <span className="font-semibold text-content-muted">
             Diário:{" "}
-            <strong className="text-[#141f17]">
+            <strong className="text-content">
               {formatBRL(dayRow.dailyAmount)}
             </strong>{" "}
             <span className="text-[10px]">
@@ -310,24 +310,24 @@ export function DayTransactionsHoverPreview({
                       >
                         {meta.label}
                       </span>
-                      <span className="font-semibold text-[#141f17] truncate">
+                      <span className="font-semibold text-content truncate">
                         {item.title}
                         {item.installmentLabel
                           ? ` (${item.installmentLabel})`
                           : ""}
                       </span>
                       {item.category && (
-                        <span className="px-1 py-0.2 rounded bg-[#eff3f0] text-[#4e6153] text-[9.5px] font-semibold shrink-0">
+                        <span className="px-1 py-0.2 rounded bg-surface-raised text-content-muted text-[9.5px] font-semibold shrink-0">
                           {item.category}
                         </span>
                       )}
                       {item.source === "recurring" && (
-                        <span className="px-1 py-0.2 rounded bg-[#e8f5e9] text-[#1b5e20] text-[9px] font-bold shrink-0">
+                        <span className="px-1 py-0.2 rounded bg-success-soft text-success text-[9px] font-bold shrink-0">
                           Fixo
                         </span>
                       )}
                       {item.source === "simulation" && (
-                        <span className="px-1 py-0.2 rounded bg-[#fdf6e2] text-[#7c5800] text-[9px] font-bold shrink-0">
+                        <span className="px-1 py-0.2 rounded bg-warning-soft text-warning text-[9px] font-bold shrink-0">
                           Sim
                         </span>
                       )}
@@ -345,9 +345,9 @@ export function DayTransactionsHoverPreview({
           )}
 
           {showManualDailyFallback && (
-            <div className="text-[11px] text-[#4e6153]">
+            <div className="text-[11px] text-content-muted">
               Diário ajustado manualmente para{" "}
-              <strong className="text-[#141f17]">
+              <strong className="text-content">
                 {formatBRL(dayRow.dailyAmount)}
               </strong>{" "}
               (meta padrão {formatBRL(dayRow.dailyTarget)}).
@@ -355,9 +355,9 @@ export function DayTransactionsHoverPreview({
           )}
 
           {showIncomeTotalFallback && (
-            <div className="text-[11px] text-[#4e6153]">
+            <div className="text-[11px] text-content-muted">
               Total de entradas no dia:{" "}
-              <strong className="text-[#1b5e20]">
+              <strong className="text-success">
                 +{formatBRL(dayRow.incomeTotal)}
               </strong>
               .
@@ -365,9 +365,9 @@ export function DayTransactionsHoverPreview({
           )}
 
           {showFixedTotalFallback && (
-            <div className="text-[11px] text-[#4e6153]">
+            <div className="text-[11px] text-content-muted">
               Total de saídas no dia:{" "}
-              <strong className="text-[#9e1c1c]">
+              <strong className="text-danger">
                 -{formatBRL(dayRow.fixedExpenseTotal)}
               </strong>
               .
@@ -375,7 +375,7 @@ export function DayTransactionsHoverPreview({
           )}
 
           {showDailyNote && (
-            <div className="px-2 py-1 rounded-lg bg-[#fffaf0] border border-[#f3deb3] text-[10.5px] text-[#6d4c00]">
+            <div className="px-2 py-1 rounded-lg bg-warning-soft border border-[#f3deb3] text-[10.5px] text-[#6d4c00]">
               Nota: {dailyNoteText}
             </div>
           )}
@@ -383,7 +383,7 @@ export function DayTransactionsHoverPreview({
       )}
 
       {/* Footer Hint */}
-      <div className="px-3 py-1 bg-[#f8faf8] border-t border-[#e4ebe6] flex items-center justify-between text-[10px] text-[#526657]">
+      <div className="px-3 py-1 bg-surface-soft border-t border-border-soft flex items-center justify-between text-[10px] text-content-muted">
         <span>{footerMeta.left}</span>
         <span>{footerMeta.right}</span>
       </div>

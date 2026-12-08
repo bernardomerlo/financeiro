@@ -22,6 +22,7 @@ import {
   updateSettingsAction,
   upsertRecurringRuleAction,
   deleteRecurringRuleAction,
+  deleteRecurringRulesBatchAction,
   fetchInitialCashflowData,
   createTagAction,
   deleteTagAction,
@@ -96,6 +97,8 @@ export function SettingsAndRecurringModals() {
     "essential" | "subscription" | "discretionary"
   >("essential");
   const [isSavingRec, setIsSavingRec] = useState(false);
+  const [selectedRuleIds, setSelectedRuleIds] = useState<string[]>([]);
+  const [confirmBulkDeleteRec, setConfirmBulkDeleteRec] = useState(false);
 
   useEffect(() => {
     setInitialBalance(String(settings.initialBalance));
@@ -161,13 +164,38 @@ export function SettingsAndRecurringModals() {
   async function handleDeleteRecurring(id: string) {
     setIsSavingRec(true);
     try {
-      await deleteRecurringRuleAction(id);
+      await deleteRecurringRuleAction(id, {
+        deleteMaterializedTransactions: true,
+      });
+      setSelectedRuleIds((prev) => prev.filter((item) => item !== id));
       const fresh = await fetchInitialCashflowData();
       hydrateFromServer(fresh);
-      toast.info("Removido.");
+      toast.info("Conta fixa removida de todos os meses.");
     } catch (err) {
       console.error(err);
       toast.error("Erro.");
+    } finally {
+      setIsSavingRec(false);
+    }
+  }
+
+  async function handleBulkDeleteRecurring(idsToDelete: string[]) {
+    if (idsToDelete.length === 0) return;
+    setIsSavingRec(true);
+    try {
+      const res = await deleteRecurringRulesBatchAction(idsToDelete, {
+        deleteMaterializedTransactions: true,
+      });
+      setSelectedRuleIds([]);
+      setConfirmBulkDeleteRec(false);
+      const fresh = await fetchInitialCashflowData();
+      hydrateFromServer(fresh);
+      toast.success(
+        `${res.deletedCount} conta(s) fixa(s) removida(s) de todos os meses.`
+      );
+    } catch (err) {
+      console.error(err);
+      toast.error("Erro ao excluir contas fixas.");
     } finally {
       setIsSavingRec(false);
     }
@@ -191,28 +219,28 @@ export function SettingsAndRecurringModals() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 24, scale: 0.98 }}
               transition={SPRING_SHEET}
-              className="relative bg-white w-full lg:max-w-md rounded-t-2xl lg:rounded-xl shadow-2xl border-t lg:border border-[#cfd8d2] overflow-hidden z-10 pb-safe"
+              className="relative bg-surface w-full lg:max-w-md rounded-t-2xl lg:rounded-xl shadow-2xl border-t lg:border border-border overflow-hidden z-10 pb-safe"
               role="dialog"
               aria-modal="true"
               aria-label="Configurações"
             >
-              <div className="flex lg:hidden justify-center pt-2 pb-1 bg-[#eff3f0]">
+              <div className="flex lg:hidden justify-center pt-2 pb-1 bg-surface-raised">
                 <span className="w-10 h-1 rounded-full bg-[#b9c7bd]" />
               </div>
 
-              <div className="px-4 py-3 border-b border-[#d8e0da] flex items-center justify-between bg-[#eff3f0]">
+              <div className="px-4 py-3 border-b border-border flex items-center justify-between bg-surface-raised">
                 <div className="flex items-center gap-2">
-                  <SlidersHorizontal className="w-4 h-4 text-[#2d6a3e]" />
-                  <h3 className="text-sm font-bold text-[#141f17]">Configurações</h3>
+                  <SlidersHorizontal className="w-4 h-4 text-brand" />
+                  <h3 className="text-sm font-bold text-content">Configurações</h3>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-semibold bg-white text-[#526657] border border-[#cfd8d2] rounded">
+                  <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-semibold bg-surface text-content-muted border border-border rounded">
                     Esc
                   </kbd>
                   <button
                     type="button"
                     onClick={() => setSettingsModalOpen(false)}
-                    className="w-9 h-9 lg:w-auto lg:h-auto lg:p-1 rounded-lg lg:rounded hover:bg-white text-[#526657] flex items-center justify-center cursor-pointer"
+                    className="w-9 h-9 lg:w-auto lg:h-auto lg:p-1 rounded-lg lg:rounded hover:bg-surface text-content-muted flex items-center justify-center cursor-pointer"
                     aria-label="Fechar configurações"
                   >
                     <X className="w-4 h-4" />
@@ -223,7 +251,7 @@ export function SettingsAndRecurringModals() {
               <form onSubmit={handleSaveSettings} className="p-4 space-y-3.5 text-xs max-h-[80dvh] overflow-y-auto thin-scroll">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="min-w-0">
-                    <label className="block font-semibold text-[#526657] mb-1">
+                    <label className="block font-semibold text-content-muted mb-1">
                       Saldo Inicial (R$)
                     </label>
                     <input
@@ -232,11 +260,11 @@ export function SettingsAndRecurringModals() {
                       required
                       value={initialBalance}
                       onChange={(e) => setInitialBalance(e.target.value)}
-                      className="w-full min-w-0 h-11 lg:h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-base lg:text-xs font-bold"
+                      className="w-full min-w-0 h-11 lg:h-9 px-2.5 rounded-lg border border-border text-base lg:text-xs font-bold"
                     />
                   </div>
                   <div className="min-w-0">
-                    <label className="block font-semibold text-[#526657] mb-1">
+                    <label className="block font-semibold text-content-muted mb-1">
                       Data Base
                     </label>
                     <input
@@ -244,14 +272,14 @@ export function SettingsAndRecurringModals() {
                       required
                       value={initialBalanceDate}
                       onChange={(e) => setInitialBalanceDate(e.target.value)}
-                      className="w-full min-w-0 h-11 lg:h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-base lg:text-xs"
+                      className="w-full min-w-0 h-11 lg:h-9 px-2.5 rounded-lg border border-border text-base lg:text-xs"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-semibold text-[#526657] mb-1">
+                    <label className="block font-semibold text-content-muted mb-1">
                       Meta Diária (R$)
                     </label>
                     <input
@@ -260,16 +288,16 @@ export function SettingsAndRecurringModals() {
                       required
                       value={dailyTarget}
                       onChange={(e) => setDailyTarget(e.target.value)}
-                      className="w-full h-11 lg:h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-base lg:text-xs font-bold text-[#2d6a3e]"
+                      className="w-full h-11 lg:h-9 px-2.5 rounded-lg border border-border text-base lg:text-xs font-bold text-brand"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-[#526657] mb-1">
+                    <label className="block font-semibold text-content-muted mb-1">
                       Dia Atual (Automático)
                     </label>
-                    <div className="w-full h-11 lg:h-9 px-2.5 rounded-lg border border-[#d5ded8] bg-[#eff3f0] flex items-center justify-between text-[#141f17] font-semibold">
+                    <div className="w-full h-11 lg:h-9 px-2.5 rounded-lg border border-border bg-surface-raised flex items-center justify-between text-content font-semibold">
                       <span>{formatFullDate(settings.referenceToday)}</span>
-                      <span className="text-[10px] font-bold text-[#2d6a3e] bg-[#e8f5e9] border border-[#a5d6a7] px-1.5 py-0.5 rounded">
+                      <span className="text-[10px] font-bold text-brand bg-success-soft border border-success-border px-1.5 py-0.5 rounded">
                         Dinâmico
                       </span>
                     </div>
@@ -278,7 +306,7 @@ export function SettingsAndRecurringModals() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-semibold text-[#526657] mb-1">
+                    <label className="block font-semibold text-content-muted mb-1">
                       Fechamento Cartão (Dia)
                     </label>
                     <input
@@ -288,11 +316,11 @@ export function SettingsAndRecurringModals() {
                       required
                       value={closingDay}
                       onChange={(e) => setClosingDay(e.target.value)}
-                      className="w-full h-11 lg:h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-base lg:text-xs"
+                      className="w-full h-11 lg:h-9 px-2.5 rounded-lg border border-border text-base lg:text-xs"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-[#526657] mb-1">
+                    <label className="block font-semibold text-content-muted mb-1">
                       Vencimento Fatura (Dia)
                     </label>
                     <input
@@ -302,14 +330,14 @@ export function SettingsAndRecurringModals() {
                       required
                       value={dueDay}
                       onChange={(e) => setDueDay(e.target.value)}
-                      className="w-full h-11 lg:h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-base lg:text-xs"
+                      className="w-full h-11 lg:h-9 px-2.5 rounded-lg border border-border text-base lg:text-xs"
                     />
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#e4ebe6] space-y-2">
-                  <label className="block font-bold text-[#141f17] flex items-center gap-1.5">
-                    <Tag className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                <div className="pt-2 border-t border-border-soft space-y-2">
+                  <label className="block font-bold text-content flex items-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5 text-brand" />
                     <span>Tags / Categorias ({availableTags.length})</span>
                   </label>
                   <div className="flex items-center gap-1.5 min-w-0">
@@ -324,13 +352,13 @@ export function SettingsAndRecurringModals() {
                         }
                       }}
                       placeholder="Nova tag (ex.: iFood, Mercado, Pet...)"
-                      className="flex-1 min-w-0 w-full h-9 px-2.5 rounded-lg border border-[#c5d1c8] text-xs"
+                      className="flex-1 min-w-0 w-full h-9 px-2.5 rounded-lg border border-border text-xs"
                     />
                     <button
                       type="button"
                       disabled={isSavingTag || !newTagInput.trim()}
                       onClick={handleAddTag}
-                      className="h-9 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                      className="h-9 px-3 rounded-lg bg-brand-bg hover:bg-brand-strong-bg disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
                     >
                       {isSavingTag ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -344,14 +372,14 @@ export function SettingsAndRecurringModals() {
                     {availableTags.map((tag) => (
                       <span
                         key={tag}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#eff3f0] border border-[#d5ded8] text-[11px] font-semibold text-[#141f17]"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-raised border border-border text-[11px] font-semibold text-content"
                       >
                         <span>{tag}</span>
                         <button
                           type="button"
                           disabled={isSavingTag}
                           onClick={() => handleRemoveTag(tag)}
-                          className="text-[#526657] hover:text-[#9e1c1c] cursor-pointer"
+                          className="text-content-muted hover:text-danger cursor-pointer"
                           title={`Remover tag ${tag}`}
                         >
                           <X className="w-3 h-3" />
@@ -365,14 +393,14 @@ export function SettingsAndRecurringModals() {
                   <button
                     type="button"
                     onClick={() => setSettingsModalOpen(false)}
-                    className="min-h-[44px] lg:min-h-0 lg:h-9 px-4 rounded-lg border border-[#d5ded8] text-[#4e6153] font-semibold cursor-pointer"
+                    className="min-h-[44px] lg:min-h-0 lg:h-9 px-4 rounded-lg border border-border text-content-muted font-semibold cursor-pointer"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
                     disabled={isSavingSettings}
-                    className="min-h-[44px] lg:min-h-0 lg:h-9 px-4 rounded-lg bg-[#2d6a3e] text-white font-semibold flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[44px] lg:min-h-0 lg:h-9 px-4 rounded-lg bg-brand-bg text-white font-semibold flex items-center gap-1.5 cursor-pointer"
                   >
                     {isSavingSettings ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -404,28 +432,28 @@ export function SettingsAndRecurringModals() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 24, scale: 0.98 }}
               transition={SPRING_SHEET}
-              className="relative bg-white w-full lg:max-w-lg rounded-t-2xl lg:rounded-xl shadow-2xl border-t lg:border border-[#cfd8d2] overflow-hidden z-10 pb-safe"
+              className="relative bg-surface w-full lg:max-w-lg rounded-t-2xl lg:rounded-xl shadow-2xl border-t lg:border border-border overflow-hidden z-10 pb-safe"
               role="dialog"
               aria-modal="true"
               aria-label="Contas Fixas"
             >
-              <div className="flex lg:hidden justify-center pt-2 pb-1 bg-[#eff3f0]">
+              <div className="flex lg:hidden justify-center pt-2 pb-1 bg-surface-raised">
                 <span className="w-10 h-1 rounded-full bg-[#b9c7bd]" />
               </div>
 
-              <div className="px-4 py-3 border-b border-[#d8e0da] flex items-center justify-between bg-[#eff3f0]">
+              <div className="px-4 py-3 border-b border-border flex items-center justify-between bg-surface-raised">
                 <div className="flex items-center gap-2">
-                  <CalendarClock className="w-4 h-4 text-[#2d6a3e]" />
-                  <h3 className="text-sm font-bold text-[#141f17]">Contas Fixas</h3>
+                  <CalendarClock className="w-4 h-4 text-brand" />
+                  <h3 className="text-sm font-bold text-content">Contas Fixas</h3>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-semibold bg-white text-[#526657] border border-[#cfd8d2] rounded">
+                  <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-semibold bg-surface text-content-muted border border-border rounded">
                     Esc
                   </kbd>
                   <button
                     type="button"
                     onClick={() => setRecurringModalOpen(false)}
-                    className="w-9 h-9 lg:w-auto lg:h-auto lg:p-1 rounded-lg lg:rounded hover:bg-white text-[#526657] flex items-center justify-center cursor-pointer"
+                    className="w-9 h-9 lg:w-auto lg:h-auto lg:p-1 rounded-lg lg:rounded hover:bg-surface text-content-muted flex items-center justify-center cursor-pointer"
                     aria-label="Fechar contas fixas"
                   >
                     <X className="w-4 h-4" />
@@ -436,7 +464,7 @@ export function SettingsAndRecurringModals() {
               <div className="p-4 space-y-4 max-h-[82dvh] lg:max-h-[80dvh] overflow-y-auto thin-scroll text-xs">
                 <form
                   onSubmit={handleAddRecurring}
-                  className="p-3 rounded-lg bg-[#eff3f0] border border-[#d5ded8] space-y-2.5"
+                  className="p-3 rounded-lg bg-surface-raised border border-border space-y-2.5"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div className="sm:col-span-2">
@@ -446,7 +474,7 @@ export function SettingsAndRecurringModals() {
                         placeholder="Descrição"
                         value={recTitle}
                         onChange={(e) => setRecTitle(e.target.value)}
-                        className="w-full h-11 lg:h-8 px-2.5 rounded-lg lg:rounded border border-[#c5d1c8] bg-white text-base lg:text-xs"
+                        className="w-full h-11 lg:h-8 px-2.5 rounded-lg lg:rounded border border-border bg-surface text-base lg:text-xs"
                       />
                     </div>
                     <div>
@@ -457,7 +485,7 @@ export function SettingsAndRecurringModals() {
                         placeholder="Valor (R$)"
                         value={recAmount}
                         onChange={(e) => setRecAmount(e.target.value)}
-                        className="w-full h-11 lg:h-8 px-2.5 rounded-lg lg:rounded border border-[#c5d1c8] bg-white text-base lg:text-xs font-semibold"
+                        className="w-full h-11 lg:h-8 px-2.5 rounded-lg lg:rounded border border-border bg-surface text-base lg:text-xs font-semibold"
                       />
                     </div>
                   </div>
@@ -468,7 +496,7 @@ export function SettingsAndRecurringModals() {
                       onChange={(e) =>
                         setRecType(e.target.value as "income" | "expense_fixed")
                       }
-                      className="w-full h-11 lg:h-8 px-2 rounded-lg lg:rounded border border-[#c5d1c8] bg-white text-base lg:text-xs"
+                      className="w-full h-11 lg:h-8 px-2 rounded-lg lg:rounded border border-border bg-surface text-base lg:text-xs"
                     >
                       <option value="expense_fixed">Saída (-)</option>
                       <option value="income">Entrada (+)</option>
@@ -481,12 +509,12 @@ export function SettingsAndRecurringModals() {
                       placeholder="Dia (1-31)"
                       value={recDay}
                       onChange={(e) => setRecDay(e.target.value)}
-                      className="w-full h-11 lg:h-8 px-2.5 rounded-lg lg:rounded border border-[#c5d1c8] bg-white text-base lg:text-xs"
+                      className="w-full h-11 lg:h-8 px-2.5 rounded-lg lg:rounded border border-border bg-surface text-base lg:text-xs"
                     />
                     <select
                       value={recCategory}
                       onChange={(e) => setRecCategory(e.target.value)}
-                      className="w-full h-11 lg:h-8 px-2 rounded-lg lg:rounded border border-[#c5d1c8] bg-white text-base lg:text-xs"
+                      className="w-full h-11 lg:h-8 px-2 rounded-lg lg:rounded border border-border bg-surface text-base lg:text-xs"
                     >
                       {availableTags.map((c) => (
                         <option key={c} value={c}>
@@ -498,7 +526,7 @@ export function SettingsAndRecurringModals() {
 
                   {recType === "expense_fixed" && (
                     <div className="flex items-center gap-2 text-xs">
-                      <span className="font-semibold text-[#526657] shrink-0">
+                      <span className="font-semibold text-content-muted shrink-0">
                         Classificação BI:
                       </span>
                       <select
@@ -511,7 +539,7 @@ export function SettingsAndRecurringModals() {
                               | "discretionary"
                           )
                         }
-                        className="h-9 lg:h-8 px-2 rounded-lg lg:rounded border border-[#c5d1c8] bg-white text-xs"
+                        className="h-9 lg:h-8 px-2 rounded-lg lg:rounded border border-border bg-surface text-xs"
                       >
                         <option value="essential">Essencial</option>
                         <option value="subscription">Assinatura</option>
@@ -524,7 +552,7 @@ export function SettingsAndRecurringModals() {
                     <button
                       type="submit"
                       disabled={isSavingRec}
-                      className="w-full sm:w-auto min-h-[44px] lg:min-h-0 lg:h-8 px-3 rounded-lg lg:rounded bg-[#2d6a3e] text-white font-semibold flex items-center justify-center gap-1 cursor-pointer"
+                      className="w-full sm:w-auto min-h-[44px] lg:min-h-0 lg:h-8 px-3 rounded-lg lg:rounded bg-brand-bg text-white font-semibold flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Adicionar</span>
@@ -532,48 +560,140 @@ export function SettingsAndRecurringModals() {
                   </div>
                 </form>
 
-                <div className="space-y-1.5">
-                  {recurringRules.map((rule) => (
-                    <div
-                      key={rule.id}
-                      className="p-2.5 rounded-lg border border-[#d5ded8] flex items-center justify-between gap-2"
+                {recurringRules.length > 0 && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmBulkDeleteRec(false);
+                        setSelectedRuleIds((prev) =>
+                          prev.length === recurringRules.length
+                            ? []
+                            : recurringRules.map((r) => r.id)
+                        );
+                      }}
+                      className="text-[11px] font-bold text-brand hover:underline cursor-pointer"
                     >
-                      <div className="flex items-center gap-2 font-semibold text-[#141f17] min-w-0">
-                        <span className="truncate">{rule.title}</span>
-                        <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#eff3f0] border border-[#d5ded8] shrink-0">
-                          Dia {String(rule.dayOfMonth).padStart(2, "0")}
-                        </span>
-                        {rule.type === "expense_fixed" && rule.essentiality && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#f8faf8] border border-[#d5ded8] text-[#526657] shrink-0">
-                            {rule.essentiality === "subscription"
-                              ? "Assinatura"
-                              : rule.essentiality === "discretionary"
-                              ? "Cortável"
-                              : "Essencial"}
+                      {selectedRuleIds.length === recurringRules.length
+                        ? "Desmarcar todas"
+                        : `Selecionar todas (${recurringRules.length})`}
+                    </button>
+
+                    <div className="flex items-center gap-1.5">
+                      {confirmBulkDeleteRec ? (
+                        <div className="inline-flex items-center gap-1 bg-danger-soft border border-danger-border rounded-md px-2 py-0.5 text-[10.5px]">
+                          <span className="font-bold text-danger">
+                            Excluir{" "}
+                            {selectedRuleIds.length > 0
+                              ? `${selectedRuleIds.length} selecionada(s)`
+                              : `todas (${recurringRules.length})`}
+                            ?
                           </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span
-                          className={`font-bold ${
-                            rule.type === "income"
-                              ? "text-[#1b5e20]"
-                              : "text-[#9e1c1c]"
-                          }`}
-                        >
-                          {rule.type === "income" ? "+" : "-"} {formatBRL(rule.amount)}
-                        </span>
+                          <button
+                            type="button"
+                            disabled={isSavingRec}
+                            onClick={() =>
+                              handleBulkDeleteRecurring(
+                                selectedRuleIds.length > 0
+                                  ? selectedRuleIds
+                                  : recurringRules.map((r) => r.id)
+                              )
+                            }
+                            className="h-6 px-2 rounded bg-[#9e1c1c] text-white font-bold cursor-pointer"
+                          >
+                            Confirmar
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isSavingRec}
+                            onClick={() => setConfirmBulkDeleteRec(false)}
+                            className="h-6 px-1.5 rounded border border-border bg-surface text-content-muted font-semibold cursor-pointer"
+                          >
+                            Não
+                          </button>
+                        </div>
+                      ) : (
                         <button
                           type="button"
-                          onClick={() => handleDeleteRecurring(rule.id)}
-                          className="w-9 h-9 lg:w-auto lg:h-auto lg:p-1 rounded-lg lg:rounded hover:bg-[#ffebee] text-[#9e1c1c] flex items-center justify-center cursor-pointer"
-                          aria-label="Excluir conta fixa"
+                          disabled={isSavingRec}
+                          onClick={() => setConfirmBulkDeleteRec(true)}
+                          className="h-7 px-2.5 rounded-md border border-danger-border bg-danger-soft hover:bg-danger-soft text-danger text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-3 h-3" />
+                          <span>
+                            {selectedRuleIds.length > 0
+                              ? `Excluir selecionadas (${selectedRuleIds.length})`
+                              : "Excluir todas"}
+                          </span>
                         </button>
-                      </div>
+                      )}
                     </div>
-                  ))}
+                  </div>
+                )}
+
+                <div className="space-y-1.5">
+                  {recurringRules.map((rule) => {
+                    const isChecked = selectedRuleIds.includes(rule.id);
+                    return (
+                      <div
+                        key={rule.id}
+                        className={`p-2.5 rounded-lg border flex items-center justify-between gap-2 ${
+                          isChecked
+                            ? "border-brand bg-surface-soft"
+                            : "border-border"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 font-semibold text-content min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => {
+                              setConfirmBulkDeleteRec(false);
+                              setSelectedRuleIds((prev) =>
+                                prev.includes(rule.id)
+                                  ? prev.filter((item) => item !== rule.id)
+                                  : [...prev, rule.id]
+                              );
+                            }}
+                            aria-label={`Selecionar ${rule.title}`}
+                            className="w-3.5 h-3.5 accent-[#2d6a3e] shrink-0 cursor-pointer"
+                          />
+                          <span className="truncate">{rule.title}</span>
+                          <span className="text-[11px] px-1.5 py-0.5 rounded bg-surface-raised border border-border shrink-0">
+                            Dia {String(rule.dayOfMonth).padStart(2, "0")}
+                          </span>
+                          {rule.type === "expense_fixed" && rule.essentiality && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-soft border border-border text-content-muted shrink-0">
+                              {rule.essentiality === "subscription"
+                                ? "Assinatura"
+                                : rule.essentiality === "discretionary"
+                                ? "Cortável"
+                                : "Essencial"}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span
+                            className={`font-bold ${
+                              rule.type === "income"
+                                ? "text-success"
+                                : "text-danger"
+                            }`}
+                          >
+                            {rule.type === "income" ? "+" : "-"} {formatBRL(rule.amount)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteRecurring(rule.id)}
+                            className="w-9 h-9 lg:w-auto lg:h-auto lg:p-1 rounded-lg lg:rounded hover:bg-danger-soft text-danger flex items-center justify-center cursor-pointer"
+                            aria-label="Excluir conta fixa"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </motion.div>

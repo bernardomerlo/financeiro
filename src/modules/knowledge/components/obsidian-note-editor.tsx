@@ -303,8 +303,8 @@ function WikilinkAutocompletePopover({
   if (candidates.length === 0) return null;
 
   return (
-    <div className="mt-1.5 w-full max-w-md bg-white rounded-xl border border-[#2d6a3e] shadow-xl p-1.5 z-40 space-y-0.5">
-      <div className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#526657] flex items-center justify-between">
+    <div className="mt-1.5 w-full max-w-md bg-surface rounded-xl border border-brand shadow-xl p-1.5 z-40 space-y-0.5">
+      <div className="px-2 py-1 text-[10px] font-extrabold uppercase tracking-wider text-content-muted flex items-center justify-between">
         <span>Conectar Nota / Dia ([[)</span>
         <span>↑ ↓ Enter • Esc</span>
       </div>
@@ -322,21 +322,21 @@ function WikilinkAutocompletePopover({
               }}
               className={`w-full px-2.5 py-1.5 rounded-lg text-left flex items-center justify-between gap-2 text-xs cursor-pointer ${
                 active
-                  ? "bg-[#e8f5e9] text-[#1b5e20] font-bold"
-                  : "hover:bg-[#f4f6f4] text-[#141f17]"
+                  ? "bg-success-soft text-success font-bold"
+                  : "hover:bg-app text-content"
               }`}
             >
               <span className="flex items-center gap-1.5 min-w-0">
                 {cand.kind === "bujo" ? (
-                  <CalendarDays className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+                  <CalendarDays className="w-3.5 h-3.5 text-brand shrink-0" />
                 ) : cand.kind === "create" ? (
-                  <Plus className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+                  <Plus className="w-3.5 h-3.5 text-brand shrink-0" />
                 ) : (
-                  <Link2 className="w-3.5 h-3.5 text-[#2d6a3e] shrink-0" />
+                  <Link2 className="w-3.5 h-3.5 text-brand shrink-0" />
                 )}
                 <span className="truncate">{cand.label}</span>
               </span>
-              <span className="text-[10px] text-[#526657] shrink-0 truncate max-w-[140px]">
+              <span className="text-[10px] text-content-muted shrink-0 truncate max-w-[140px]">
                 {cand.subtitle}
               </span>
             </button>
@@ -573,7 +573,7 @@ function AutoGrowMarkdownTextarea({
         }}
         placeholder={placeholder}
         rows={minRows}
-        className="w-full p-2.5 rounded-xl border border-[#2d6a3e] bg-[#fafcfa] font-mono text-xs sm:text-[13px] leading-relaxed text-[#141f17] focus:outline-none focus:ring-2 focus:ring-[#2d6a3e]/15 resize-y"
+        className="w-full p-2.5 rounded-xl border border-brand bg-surface-soft font-mono text-xs sm:text-[13px] leading-relaxed text-content focus:outline-none focus:ring-2 focus:ring-brand/15 resize-y"
       />
 
       <AnimatePresence>
@@ -758,7 +758,7 @@ export function ObsidianNoteEditor({
       }}
     >
       {/* Slim Live Editor Toolbar */}
-      <div className="relative flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#e5ebe7]">
+      <div className="relative flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-border-soft">
         <SegmentedTabs<EditorViewMode>
           size="sm"
           desktopWrap={false}
@@ -808,13 +808,13 @@ export function ObsidianNoteEditor({
             type="button"
             disabled={uploadingImage}
             onClick={() => fileInputRef.current?.click()}
-            className="h-7 px-2.5 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[11px] font-bold text-[#141f17] flex items-center gap-1 cursor-pointer disabled:opacity-50"
+            className="h-7 px-2.5 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised text-[11px] font-bold text-content flex items-center gap-1 cursor-pointer disabled:opacity-50"
             title="Anexar ou colar imagem (Ctrl+V)"
           >
             {uploadingImage ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2d6a3e]" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-brand" />
             ) : (
-              <ImagePlus className="w-3.5 h-3.5 text-[#2d6a3e]" />
+              <ImagePlus className="w-3.5 h-3.5 text-brand" />
             )}
             <span>Imagem</span>
           </button>
@@ -822,9 +822,9 @@ export function ObsidianNoteEditor({
           <button
             type="button"
             onClick={() => setLinkPickerOpen((v) => !v)}
-            className="h-7 px-2.5 rounded-lg border border-[#cfd8d2] bg-[#f8faf8] hover:bg-[#eff3f0] text-[11px] font-bold text-[#141f17] flex items-center gap-1 cursor-pointer"
+            className="h-7 px-2.5 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised text-[11px] font-bold text-content flex items-center gap-1 cursor-pointer"
           >
-            <Link2 className="w-3.5 h-3.5 text-[#2d6a3e]" />
+            <Link2 className="w-3.5 h-3.5 text-brand" />
             <span>Conectar [[</span>
           </button>
         </div>
@@ -837,10 +837,10 @@ export function ObsidianNoteEditor({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -4, scale: 0.97 }}
               transition={{ duration: 0.15, ease: EASE_FLUID }}
-              className="absolute left-0 right-0 sm:left-auto sm:right-0 top-full mt-1.5 sm:w-80 max-w-full bg-white rounded-xl border border-[#cfd8d2] shadow-xl p-3 z-30 space-y-2.5"
+              className="absolute left-0 right-0 sm:left-auto sm:right-0 top-full mt-1.5 sm:w-80 max-w-full bg-surface rounded-xl border border-border shadow-xl p-3 z-30 space-y-2.5"
             >
               <div className="space-y-1.5">
-                <label className="block text-[10px] font-bold text-[#526657]">
+                <label className="block text-[10px] font-bold text-content-muted">
                   Vincular dia do Bullet Journal
                 </label>
                 <div className="flex gap-1.5 min-w-0">
@@ -848,7 +848,7 @@ export function ObsidianNoteEditor({
                     type="date"
                     value={bujoDateInput}
                     onChange={(e) => setBujoDateInput(e.target.value)}
-                    className="flex-1 min-w-0 w-full h-7 px-2 rounded-lg border border-[#cfd8d2] text-xs"
+                    className="flex-1 min-w-0 w-full h-7 px-2 rounded-lg border border-border text-xs"
                   />
                   <button
                     type="button"
@@ -858,14 +858,14 @@ export function ObsidianNoteEditor({
                         `/bujo/${bujoDateInput}`
                       )
                     }
-                    className="h-7 px-2.5 rounded-lg bg-[#2d6a3e] text-white text-[11px] font-bold shrink-0 cursor-pointer"
+                    className="h-7 px-2.5 rounded-lg bg-brand-bg text-white text-[11px] font-bold shrink-0 cursor-pointer"
                   >
                     Inserir
                   </button>
                 </div>
               </div>
-              <div className="border-t border-[#e5ebe7] pt-2 space-y-1.5">
-                <label className="block text-[10px] font-bold text-[#526657]">
+              <div className="border-t border-border-soft pt-2 space-y-1.5">
+                <label className="block text-[10px] font-bold text-content-muted">
                   Conectar outra nota
                 </label>
                 <input
@@ -873,7 +873,7 @@ export function ObsidianNoteEditor({
                   value={linkPickerQuery}
                   onChange={(e) => setLinkPickerQuery(e.target.value)}
                   placeholder="Filtrar notas..."
-                  className="w-full h-7 px-2.5 rounded-lg border border-[#cfd8d2] text-xs"
+                  className="w-full h-7 px-2.5 rounded-lg border border-border text-xs"
                 />
                 <div className="max-h-44 overflow-y-auto space-y-0.5 thin-scroll">
                   {filteredPickerNotes.map((ref) => (
@@ -883,12 +883,12 @@ export function ObsidianNoteEditor({
                       onClick={() =>
                         insertLinkIntoActiveEditor(ref.title, `/notas/${ref.slug}`)
                       }
-                      className="w-full px-2 py-1.5 rounded-lg hover:bg-[#f4f6f4] text-left flex items-center justify-between gap-2 text-xs cursor-pointer"
+                      className="w-full px-2 py-1.5 rounded-lg hover:bg-app text-left flex items-center justify-between gap-2 text-xs cursor-pointer"
                     >
-                      <span className="font-semibold text-[#141f17] truncate">
+                      <span className="font-semibold text-content truncate">
                         {ref.title}
                       </span>
-                      <span className="text-[10px] text-[#526657] shrink-0">
+                      <span className="text-[10px] text-content-muted shrink-0">
                         {ref.category}
                       </span>
                     </button>
@@ -922,7 +922,7 @@ export function ObsidianNoteEditor({
                     autoFocus
                     minRows={Math.max(2, Math.min(12, block.endLine - block.startLine + 1))}
                   />
-                  <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-[10px] text-[#526657]">
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-[10px] text-content-muted">
                     <span>Digite [[ para linkar • Ctrl+V cola imagem • Esc ou clique fora salva</span>
                     <button
                       type="button"
@@ -930,7 +930,7 @@ export function ObsidianNoteEditor({
                         e.preventDefault();
                         commitBlockEdit(block);
                       }}
-                      className="font-bold text-[#2d6a3e] hover:underline shrink-0 cursor-pointer"
+                      className="font-bold text-brand hover:underline shrink-0 cursor-pointer"
                     >
                       Concluir bloco
                     </button>
@@ -946,10 +946,10 @@ export function ObsidianNoteEditor({
                   setEditingBlockId(block.id);
                   setBlockDraft(block.text);
                 }}
-                className="group relative rounded-xl px-2 py-1 -mx-2 hover:bg-[#f4f7f5] transition-colors cursor-text"
+                className="group relative rounded-xl px-2 py-1 -mx-2 hover:bg-surface-soft transition-colors cursor-text"
                 title="Clique para editar este trecho diretamente"
               >
-                <span className="opacity-0 group-hover:opacity-100 absolute right-2 top-1.5 px-1.5 py-0.5 rounded bg-white border border-[#d8e0da] text-[10px] font-bold text-[#526657] pointer-events-none inline-flex items-center gap-1 shadow-2xs">
+                <span className="opacity-0 group-hover:opacity-100 absolute right-2 top-1.5 px-1.5 py-0.5 rounded bg-surface border border-border text-[10px] font-bold text-content-muted pointer-events-none inline-flex items-center gap-1 shadow-2xs">
                   <Pencil className="w-2.5 h-2.5" />
                   <span>Editar</span>
                 </span>
@@ -963,7 +963,7 @@ export function ObsidianNoteEditor({
           })}
 
           {/* Always-ready inline append box at the bottom */}
-          <div className="pt-3 mt-2 border-t border-dashed border-[#d8e0da]">
+          <div className="pt-3 mt-2 border-t border-dashed border-border">
             <AutoGrowMarkdownTextarea
               value={appendDraft}
               onChange={setAppendDraft}
@@ -989,7 +989,7 @@ export function ObsidianNoteEditor({
                     e.preventDefault();
                     commitAppendDraft();
                   }}
-                  className="h-7 px-3 rounded-lg bg-[#2d6a3e] text-white text-xs font-bold cursor-pointer"
+                  className="h-7 px-3 rounded-lg bg-brand-bg text-white text-xs font-bold cursor-pointer"
                 >
                   Adicionar trecho
                 </button>
@@ -1017,7 +1017,7 @@ export function ObsidianNoteEditor({
               textareaRefOut={mainTextareaRef}
             />
           </div>
-          <div className="min-w-0 p-4 rounded-xl border border-[#e4ebe6] bg-[#fafcfa] min-h-[420px]">
+          <div className="min-w-0 p-4 rounded-xl border border-border-soft bg-surface-soft min-h-[420px]">
             <RichNoteMarkdown
               content={markdown}
               onToggleCheckboxLine={handleToggleCheckboxLine}

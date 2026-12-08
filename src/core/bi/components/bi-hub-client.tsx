@@ -74,16 +74,16 @@ const PRESETS: Array<{ id: PeriodPreset; label: string }> = [
 
 function severityBadge(sev: HealthSeverity) {
   if (sev === "critical")
-    return "bg-[#ffebee] text-[#9e1c1c] border-[#ef9a9a]";
+    return "bg-danger-soft text-danger border-danger-border";
   if (sev === "warning")
-    return "bg-[#fff8e1] text-[#8d5500] border-[#ffe082]";
-  return "bg-[#e8f5e9] text-[#1b5e20] border-[#a5d6a7]";
+    return "bg-warning-soft text-warning border-warning-border";
+  return "bg-success-soft text-success border-success-border";
 }
 
 function alertBoxClass(sev: ProactiveAlert["severity"]) {
-  if (sev === "critical") return "bg-[#fff5f5] border-[#ef9a9a]";
-  if (sev === "warning") return "bg-[#fffaf0] border-[#f6d394]";
-  return "bg-[#f5f7ff] border-[#c7d2fe]";
+  if (sev === "critical") return "bg-danger-soft border-danger-border";
+  if (sev === "warning") return "bg-warning-soft border-warning-border";
+  return "bg-indigo-soft border-indigo-border";
 }
 
 /** Pure SVG 5-pillar Radar chart */
@@ -138,7 +138,7 @@ function VitalityRadarSvg({ pillars }: { pillars: PillarResult[] }) {
       <polygon
         points={polyPoints}
         fill="rgba(45, 106, 62, 0.22)"
-        stroke="#2d6a3e"
+        stroke="var(--brand)"
         strokeWidth="2"
       />
       {pillars.map((p, i) => {
@@ -182,7 +182,7 @@ function ScoreSparklineSvg({
     .filter((p): p is { date: string; score: number; idx: number } => p.score != null);
   if (valid.length < 2) {
     return (
-      <div className="h-14 flex items-center justify-center text-[11px] text-[#526657]">
+      <div className="h-14 flex items-center justify-center text-[11px] text-content-muted">
         Aguardando histórico para tendência
       </div>
     );
@@ -199,13 +199,13 @@ function ScoreSparklineSvg({
 
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-14 overflow-visible">
-      <line x1={pad} y1={yFor(75)} x2={w - pad} y2={yFor(75)} stroke="#cfd8d2" strokeDasharray="3 3" strokeWidth="1" />
-      <path d={path} fill="none" stroke="#2d6a3e" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <line x1={pad} y1={yFor(75)} x2={w - pad} y2={yFor(75)} stroke="var(--border)" strokeDasharray="3 3" strokeWidth="1" />
+      <path d={path} fill="none" stroke="var(--brand)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       <circle
         cx={pad + last.idx * xStep}
         cy={yFor(last.score)}
         r="3.5"
-        fill="#2d6a3e"
+        fill="var(--brand)"
         stroke="white"
         strokeWidth="1.5"
       />
@@ -248,13 +248,13 @@ function DeltaPill({
   if (current == null || previous == null) return null;
   const diff = current - previous;
   if (Math.abs(diff) < 0.05) {
-    return <span className="text-[10px] font-bold text-[#526657]">= 0{suffix}</span>;
+    return <span className="text-[10px] font-bold text-content-muted">= 0{suffix}</span>;
   }
   const good = invertGood ? diff < 0 : diff > 0;
   return (
     <span
       className={`inline-flex items-center gap-0.5 text-[10px] font-bold tabular-nums ${
-        good ? "text-[#1b5e20]" : "text-[#9e1c1c]"
+        good ? "text-success" : "text-danger"
       }`}
     >
       {diff > 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
@@ -513,7 +513,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
   };
 
   return (
-    <div className="min-h-dvh bg-[#f4f6f4] text-[#141f17] flex flex-col">
+    <div className="min-h-dvh bg-app text-content flex flex-col">
       <TopNavbar />
 
       <main
@@ -521,11 +521,11 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
         className="w-full max-w-[1640px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 flex-1"
       >
         {/* Header & Primary Tabs */}
-        <div className="bg-white rounded-2xl border border-[#cfd8d2] p-3.5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="bg-surface rounded-2xl border border-border p-3.5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <Sparkles className="w-5 h-5 text-[#2d6a3e] shrink-0" />
-              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#141f17]">
+              <Sparkles className="w-5 h-5 text-brand shrink-0" />
+              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-content">
                 Central Personal BI 360°
               </h1>
               <span
@@ -536,7 +536,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                 Data Health {payload.dataHealth.overallScore}%
               </span>
             </div>
-            <p className="text-xs text-[#526657] mt-0.5">
+            <p className="text-xs text-content-muted mt-0.5">
               Inteligência inter-modular unificando Finanças, Saúde, BuJo, Biblioteca e Conhecimento ({formatShortDate(range.from)} → {formatShortDate(range.to)})
             </p>
           </div>
@@ -575,17 +575,17 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
         </div>
 
         {/* Global Persistent Filter Bar (RN-22, RN-23) */}
-        <div className="bg-white rounded-2xl border border-[#cfd8d2] p-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-surface rounded-2xl border border-border p-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {PRESETS.map((p) => (
               <button
                 key={p.id}
                 type="button"
                 onClick={() => setPreset(p.id)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold border whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold border whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   preset === p.id
                     ? "bg-[#141f17] text-white border-[#141f17]"
-                    : "bg-[#f8faf8] text-[#4e6153] border-[#d5ded8] hover:bg-[#eff3f0]"
+                    : "bg-surface-soft text-content-muted border-border hover:bg-surface-raised"
                 }`}
               >
                 {p.label}
@@ -594,10 +594,10 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
             <button
               type="button"
               onClick={() => setPreset("CUSTOM")}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold border whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold border whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                 preset === "CUSTOM"
                   ? "bg-[#141f17] text-white border-[#141f17]"
-                  : "bg-[#f8faf8] text-[#4e6153] border-[#d5ded8] hover:bg-[#eff3f0]"
+                  : "bg-surface-soft text-content-muted border-border hover:bg-surface-raised"
               }`}
             >
               Custom
@@ -609,15 +609,15 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                   value={customFrom}
                   onChange={(e) => setCustomFrom(e.target.value)}
                   aria-label="Data inicial do período"
-                  className="h-7 px-2 rounded-lg border border-[#cfd8d2] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+                  className="h-7 px-2 rounded-lg border border-border text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 />
-                <span className="text-xs text-[#526657]">→</span>
+                <span className="text-xs text-content-muted">→</span>
                 <input
                   type="date"
                   value={customTo}
                   onChange={(e) => setCustomTo(e.target.value)}
                   aria-label="Data final do período"
-                  className="h-7 px-2 rounded-lg border border-[#cfd8d2] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e]"
+                  className="h-7 px-2 rounded-lg border border-border text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 />
               </div>
             )}
@@ -625,7 +625,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {/* Competência vs Caixa */}
-            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] shrink-0">
+            <div className="flex items-center bg-surface-raised p-0.5 rounded-lg border border-border shrink-0">
               {(
                 [
                   { id: "competence", label: "Competência" },
@@ -636,10 +636,10 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                   key={opt.id}
                   type="button"
                   onClick={() => setBasis(opt.id)}
-                  className={`px-2 py-1 rounded-md text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] focus-visible:ring-inset ${
+                  className={`px-2 py-1 rounded-md text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset ${
                     basis === opt.id
-                      ? "bg-white text-[#141f17] shadow-2xs"
-                      : "text-[#526657] hover:text-[#141f17]"
+                      ? "bg-surface text-content shadow-2xs"
+                      : "text-content-muted hover:text-content"
                   }`}
                 >
                   {opt.label}
@@ -648,7 +648,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
             </div>
 
             {/* Day of week filter */}
-            <div className="flex items-center bg-[#eff3f0] p-0.5 rounded-lg border border-[#d5ded8] shrink-0">
+            <div className="flex items-center bg-surface-raised p-0.5 rounded-lg border border-border shrink-0">
               {(
                 [
                   { id: "all", label: "Todos" },
@@ -660,10 +660,10 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                   key={opt.id}
                   type="button"
                   onClick={() => setDayFilter(opt.id)}
-                  className={`px-2 py-1 rounded-md text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2d6a3e] focus-visible:ring-inset ${
+                  className={`px-2 py-1 rounded-md text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset ${
                     dayFilter === opt.id
-                      ? "bg-white text-[#141f17] shadow-2xs"
-                      : "text-[#526657] hover:text-[#141f17]"
+                      ? "bg-surface text-content shadow-2xs"
+                      : "text-content-muted hover:text-content"
                   }`}
                 >
                   {opt.label}
@@ -671,7 +671,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
               ))}
             </div>
 
-            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f8faf8] border border-[#d5ded8] cursor-pointer text-[11px] font-semibold whitespace-nowrap shrink-0">
+            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-soft border border-border cursor-pointer text-[11px] font-semibold whitespace-nowrap shrink-0">
               <input
                 type="checkbox"
                 checked={comparePop}
@@ -681,7 +681,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
               <span>PoP</span>
             </label>
 
-            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f8faf8] border border-[#d5ded8] cursor-pointer text-[11px] font-semibold whitespace-nowrap shrink-0">
+            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-soft border border-border cursor-pointer text-[11px] font-semibold whitespace-nowrap shrink-0">
               <input
                 type="checkbox"
                 checked={includeSimulations}
@@ -699,17 +699,17 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
             {/* Vitality Score + Radar + Sparkline + Alerts */}
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
               {/* Vitality Hero */}
-              <div className="xl:col-span-5 bg-white rounded-2xl border border-[#cfd8d2] p-5 flex flex-col justify-between gap-4">
+              <div className="xl:col-span-5 bg-surface rounded-2xl border border-border p-5 flex flex-col justify-between gap-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#526657]">
+                    <h2 className="text-xs font-extrabold uppercase tracking-wider text-content-muted">
                       Hub Vitality Score (RN-27)
                     </h2>
                     <div className="flex items-baseline gap-2.5 mt-1">
-                      <span className="text-4xl font-black text-[#141f17] tabular-nums">
+                      <span className="text-4xl font-black text-content tabular-nums">
                         {vitality.score ?? "--"}
                       </span>
-                      <span className="text-sm font-bold text-[#526657]">/ 100</span>
+                      <span className="text-sm font-bold text-content-muted">/ 100</span>
                       {prevVitality && (
                         <DeltaPill
                           current={vitality.score}
@@ -719,10 +719,10 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2 mt-2">
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#e8f5e9] text-[#1b5e20] border border-[#a5d6a7]">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-success-soft text-success border border-success-border">
                         Confiança: {vitality.confidencePct}%
                       </span>
-                      <span className="text-[11px] text-[#526657]">
+                      <span className="text-[11px] text-content-muted">
                         {currentDays.length} dia(s) analisados
                       </span>
                     </div>
@@ -731,7 +731,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                   <button
                     type="button"
                     onClick={() => setShowWeightsEditor((v) => !v)}
-                    className="h-8 px-2.5 rounded-lg border border-[#d5ded8] bg-[#f8faf8] hover:bg-[#eff3f0] text-[11px] font-bold text-[#4e6153] flex items-center gap-1 cursor-pointer"
+                    className="h-8 px-2.5 rounded-lg border border-border bg-surface-soft hover:bg-surface-raised text-[11px] font-bold text-content-muted flex items-center gap-1 cursor-pointer"
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5" />
                     <span>Pesos</span>
@@ -739,13 +739,13 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                 </div>
 
                 {showWeightsEditor && (
-                  <div className="p-3 rounded-xl bg-[#f8faf8] border border-[#d5ded8] space-y-2">
-                    <div className="text-[11px] font-bold text-[#141f17]">
+                  <div className="p-3 rounded-xl bg-surface-soft border border-border space-y-2">
+                    <div className="text-[11px] font-bold text-content">
                       Personalizar Pesos dos Pilares (normalizados para 100%)
                     </div>
                     {(Object.keys(weights) as Array<keyof VitalityWeights>).map((k) => (
                       <div key={k} className="flex items-center gap-2 text-xs">
-                        <span className="w-28 capitalize text-[#4e6153] font-semibold">
+                        <span className="w-28 capitalize text-content-muted font-semibold">
                           {vitality.pillars.find((p) => p.key === k)?.label}
                         </span>
                         <input
@@ -767,7 +767,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                       <button
                         type="button"
                         onClick={() => setShowWeightsEditor(false)}
-                        className="px-2.5 py-1 rounded-lg border border-[#d5ded8] bg-white text-xs font-semibold cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg border border-border bg-surface text-xs font-semibold cursor-pointer"
                       >
                         Fechar
                       </button>
@@ -775,7 +775,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                         type="button"
                         disabled={isSavingWeights}
                         onClick={handleSaveWeights}
-                        className="px-3 py-1 rounded-lg bg-[#2d6a3e] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+                        className="px-3 py-1 rounded-lg bg-brand-bg text-white text-xs font-bold cursor-pointer disabled:opacity-60"
                       >
                         {isSavingWeights ? "Salvando..." : "Salvar Pesos"}
                       </button>
@@ -789,16 +789,16 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                     {vitality.pillars.map((p) => (
                       <div
                         key={p.key}
-                        className="p-2 rounded-xl bg-[#f8faf8] border border-[#e4ebe6] text-xs"
+                        className="p-2 rounded-xl bg-surface-soft border border-border-soft text-xs"
                         title={p.drivers.join(" • ")}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-[#141f17]">{p.label}</span>
-                          <span className="font-extrabold tabular-nums text-[#2d6a3e]">
+                          <span className="font-bold text-content">{p.label}</span>
+                          <span className="font-extrabold tabular-nums text-brand">
                             {p.score != null ? `${p.score}` : "Sem dado"}
                           </span>
                         </div>
-                        <div className="text-[10px] text-[#526657] mt-0.5 flex justify-between">
+                        <div className="text-[10px] text-content-muted mt-0.5 flex justify-between">
                           <span>Peso efetivo: {p.effectiveWeight}%</span>
                           <span>Cobertura: {Math.round(p.coverage * 100)}%</span>
                         </div>
@@ -807,32 +807,32 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#e4ebe6]">
-                  <div className="flex items-center justify-between text-[11px] font-bold text-[#526657] mb-1">
+                <div className="pt-2 border-t border-border-soft">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-content-muted mb-1">
                     <span>Tendência (janela móvel 7d • últimos 30 dias)</span>
                     <span>Meta referência: 75</span>
                   </div>
                   <ScoreSparklineSvg points={trend30d} />
-                  <p className="text-[11px] text-[#526657] mt-1">{vitality.explanation}</p>
+                  <p className="text-[11px] text-content-muted mt-1">{vitality.explanation}</p>
                 </div>
               </div>
 
               {/* Proactive Alerts */}
-              <div className="xl:col-span-7 bg-white rounded-2xl border border-[#cfd8d2] p-5 space-y-3">
+              <div className="xl:col-span-7 bg-surface rounded-2xl border border-border p-5 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <ShieldAlert className="w-4 h-4 text-[#d97706]" />
-                    <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#141f17]">
+                    <ShieldAlert className="w-4 h-4 text-warning" />
+                    <h2 className="text-xs font-extrabold uppercase tracking-wider text-content">
                       Radar de Alertas Proativos & Anomalias ({alerts.length})
                     </h2>
                   </div>
-                  <span className="text-[11px] text-[#526657]">
+                  <span className="text-[11px] text-content-muted">
                     Baseline móvel 30d + gatilhos compostos
                   </span>
                 </div>
 
                 {alerts.length === 0 ? (
-                  <div className="p-6 rounded-xl bg-[#f4fbf6] border border-[#b7dfc2] flex items-center gap-3 text-sm text-[#1b5e20] font-semibold">
+                  <div className="p-6 rounded-xl bg-surface-soft border border-success-border flex items-center gap-3 text-sm text-success font-semibold">
                     <CheckCircle2 className="w-5 h-5 shrink-0" />
                     Nenhuma anomalia ou risco composto detectado nos últimos 30 dias.
                   </div>
@@ -851,29 +851,29 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                               {a.domains.map((dom) => (
                                 <span
                                   key={dom}
-                                  className="px-1.5 py-0.5 rounded bg-white border border-[#d5ded8] text-[10px] font-bold text-[#37473b]"
+                                  className="px-1.5 py-0.5 rounded bg-surface border border-border text-[10px] font-bold text-content-muted"
                                 >
                                   {dom}
                                 </span>
                               ))}
                             </div>
                             {a.metricBadge && (
-                              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white border border-[#cfd8d2] tabular-nums">
+                              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-surface border border-border tabular-nums">
                                 {a.metricBadge}
                               </span>
                             )}
                           </div>
-                          <h3 className="text-xs font-extrabold text-[#141f17] leading-snug">
+                          <h3 className="text-xs font-extrabold text-content leading-snug">
                             {a.title}
                           </h3>
-                          <p className="text-[11px] text-[#37473b] leading-relaxed">
+                          <p className="text-[11px] text-content-muted leading-relaxed">
                             {a.summary}
                           </p>
                         </div>
                         <div className="flex justify-end">
                           <NavLink
                             href={a.actionHref}
-                            className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#eff3f0] border border-[#cfd8d2] text-[11px] font-bold text-[#2d6a3e]"
+                            className="px-2.5 py-1 rounded-lg bg-surface hover:bg-surface-raised border border-border text-[11px] font-bold text-brand"
                           >
                             {a.actionLabel} →
                           </NavLink>
@@ -887,28 +887,28 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
 
             {/* 5 Specialist Module PoP Strip & Deep-links */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              <div className="bg-white rounded-2xl border border-[#cfd8d2] p-4 flex flex-col justify-between gap-2">
+              <div className="bg-surface rounded-2xl border border-border p-4 flex flex-col justify-between gap-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#526657] flex items-center gap-1.5">
-                    <Wallet className="w-4 h-4 text-[#2d6a3e]" /> Finanças ({basis === "competence" ? "Comp." : "Caixa"})
+                  <span className="text-xs font-bold text-content-muted flex items-center gap-1.5">
+                    <Wallet className="w-4 h-4 text-brand" /> Finanças ({basis === "competence" ? "Comp." : "Caixa"})
                   </span>
                   {prevSum && (
                     <DeltaPill current={currSum.spent} previous={prevSum.spent} invertGood />
                   )}
                 </div>
                 <div className="text-xl font-black tabular-nums">{formatBRL(currSum.spent)}</div>
-                <div className="text-[11px] text-[#526657]">
+                <div className="text-[11px] text-content-muted">
                   Gasto diário no período • {payload.pendingNotificationsCount} pendente(s)
                 </div>
-                <NavLink href="/financeiro/insights" className="text-[11px] font-bold text-[#2d6a3e] hover:underline">
+                <NavLink href="/financeiro/insights" className="text-[11px] font-bold text-brand hover:underline">
                   Abrir BI Financeiro →
                 </NavLink>
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#cfd8d2] p-4 flex flex-col justify-between gap-2">
+              <div className="bg-surface rounded-2xl border border-border p-4 flex flex-col justify-between gap-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#526657] flex items-center gap-1.5">
-                    <HeartPulse className="w-4 h-4 text-[#0284c7]" /> Saúde & Sono
+                  <span className="text-xs font-bold text-content-muted flex items-center gap-1.5">
+                    <HeartPulse className="w-4 h-4 text-info" /> Saúde & Sono
                   </span>
                   {prevSum && (
                     <DeltaPill current={currSum.avgSleepScore} previous={prevSum.avgSleepScore} suffix=" pts" />
@@ -917,21 +917,21 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                 <div className="text-xl font-black tabular-nums">
                   {currSum.avgSleepScore != null ? `${currSum.avgSleepScore}/100` : "--"}
                 </div>
-                <div className="text-[11px] text-[#526657]">
+                <div className="text-[11px] text-content-muted">
                   {currSum.avgSleepMin != null
                     ? `${Math.floor(currSum.avgSleepMin / 60)}h${String(currSum.avgSleepMin % 60).padStart(2, "0")} méd.`
                     : "Sem sono"}{" "}
                   • {currSum.activeDays} dia(s) ativo(s)
                 </div>
-                <NavLink href="/saude" className="text-[11px] font-bold text-[#2d6a3e] hover:underline">
+                <NavLink href="/saude" className="text-[11px] font-bold text-brand hover:underline">
                   Abrir BI Saúde →
                 </NavLink>
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#cfd8d2] p-4 flex flex-col justify-between gap-2">
+              <div className="bg-surface rounded-2xl border border-border p-4 flex flex-col justify-between gap-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#526657] flex items-center gap-1.5">
-                    <BookOpenCheck className="w-4 h-4 text-[#7c3aed]" /> Bullet Journal
+                  <span className="text-xs font-bold text-content-muted flex items-center gap-1.5">
+                    <BookOpenCheck className="w-4 h-4 text-purple" /> Bullet Journal
                   </span>
                   {prevSum && (
                     <DeltaPill current={currSum.execPct} previous={prevSum.execPct} suffix="%" />
@@ -940,45 +940,45 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                 <div className="text-xl font-black tabular-nums">
                   {currSum.execPct != null ? `${currSum.execPct}%` : "--"}
                 </div>
-                <div className="text-[11px] text-[#526657]">
+                <div className="text-[11px] text-content-muted">
                   {currSum.rootDone} concluída(s) • {payload.zombieTasksCount} zumbi(s)
                 </div>
-                <NavLink href="/bujo/semana" className="text-[11px] font-bold text-[#2d6a3e] hover:underline">
+                <NavLink href="/bujo/semana" className="text-[11px] font-bold text-brand hover:underline">
                   Revisão Semanal →
                 </NavLink>
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#cfd8d2] p-4 flex flex-col justify-between gap-2">
+              <div className="bg-surface rounded-2xl border border-border p-4 flex flex-col justify-between gap-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#526657] flex items-center gap-1.5">
-                    <Library className="w-4 h-4 text-[#d97706]" /> Biblioteca
+                  <span className="text-xs font-bold text-content-muted flex items-center gap-1.5">
+                    <Library className="w-4 h-4 text-warning" /> Biblioteca
                   </span>
                   {prevSum && (
                     <DeltaPill current={currSum.pagesRead} previous={prevSum.pagesRead} suffix=" pág" />
                   )}
                 </div>
                 <div className="text-xl font-black tabular-nums">{currSum.pagesRead} pág.</div>
-                <div className="text-[11px] text-[#526657]">
+                <div className="text-[11px] text-content-muted">
                   {payload.librarySnapshot.booksReading} lendo • {payload.stagnantBooksCount} estagnado(s)
                 </div>
-                <NavLink href="/biblioteca" className="text-[11px] font-bold text-[#2d6a3e] hover:underline">
+                <NavLink href="/biblioteca" className="text-[11px] font-bold text-brand hover:underline">
                   Abrir BI Biblioteca →
                 </NavLink>
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#cfd8d2] p-4 flex flex-col justify-between gap-2">
+              <div className="bg-surface rounded-2xl border border-border p-4 flex flex-col justify-between gap-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#526657] flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-content-muted flex items-center gap-1.5">
                     <Layers className="w-4 h-4 text-[#0d9488]" /> Conhecimento
                   </span>
                 </div>
                 <div className="text-xl font-black tabular-nums">
                   {payload.knowledgeSnapshot.openTickets} abertos
                 </div>
-                <div className="text-[11px] text-[#526657]">
+                <div className="text-[11px] text-content-muted">
                   {payload.knowledgeSnapshot.forgottenTickets} esquecido(s) • {currSum.ticketsTouched} mov.
                 </div>
-                <NavLink href="/notas?view=tickets" className="text-[11px] font-bold text-[#2d6a3e] hover:underline">
+                <NavLink href="/notas?view=tickets" className="text-[11px] font-bold text-brand hover:underline">
                   Flow & Saúde Notas →
                 </NavLink>
               </div>
@@ -989,13 +989,13 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
         {/* TAB 2: CORRELATIONS & KEYSTONE HABITS */}
         {activeTab === "correlations" && (
           <div className="space-y-5">
-            <div className="bg-white rounded-2xl border border-[#cfd8d2] p-5 space-y-4">
+            <div className="bg-surface rounded-2xl border border-border p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-extrabold text-[#141f17]">
+                  <h2 className="text-sm font-extrabold text-content">
                     Correlações Multimodais com Defasagem Temporal (RN-26)
                   </h2>
-                  <p className="text-xs text-[#526657]">
+                  <p className="text-xs text-content-muted">
                     Spearman ρ + Mediana (resistente a outliers) • Alinhamento correto Treino(D) → Sono(D+1) • Régua: n &lt; 7 bloqueado, 7–13 Sinal Inicial, ≥ 14 Completo
                   </p>
                 </div>
@@ -1005,20 +1005,20 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                 {correlations.map((c) => (
                   <div
                     key={c.id}
-                    className="p-4 rounded-xl border border-[#d5ded8] bg-[#f8faf8] flex flex-col justify-between gap-2.5"
+                    className="p-4 rounded-xl border border-border bg-surface-soft flex flex-col justify-between gap-2.5"
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#526657]">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-content-muted">
                           {c.lagLabel}
                         </span>
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                             c.reliability === "full"
-                              ? "bg-[#e8f5e9] text-[#1b5e20] border-[#a5d6a7]"
+                              ? "bg-success-soft text-success border-success-border"
                               : c.reliability === "initial"
-                              ? "bg-[#fff8e1] text-[#8d5500] border-[#ffe082]"
-                              : "bg-[#eff3f0] text-[#526657] border-[#cfd8d2]"
+                              ? "bg-warning-soft text-warning border-warning-border"
+                              : "bg-surface-raised text-content-muted border-border"
                           }`}
                         >
                           {c.reliability === "full"
@@ -1028,10 +1028,10 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                             : "Coletando"}
                         </span>
                       </div>
-                      <h3 className="text-xs font-extrabold text-[#141f17]">{c.title}</h3>
-                      <p className="text-xs text-[#37473b] leading-relaxed">{c.summary}</p>
+                      <h3 className="text-xs font-extrabold text-content">{c.title}</h3>
+                      <p className="text-xs text-content-muted leading-relaxed">{c.summary}</p>
                     </div>
-                    <div className="text-[10px] text-[#526657] flex items-center justify-between pt-2 border-t border-[#e4ebe6]">
+                    <div className="text-[10px] text-content-muted flex items-center justify-between pt-2 border-t border-border-soft">
                       <span>Amostra: n = {c.n}</span>
                       {c.rho != null && <span className="font-bold">Spearman ρ = {c.rho.toFixed(2)}</span>}
                     </div>
@@ -1041,19 +1041,19 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
             </div>
 
             {/* Keystone Habits */}
-            <div className="bg-white rounded-2xl border border-[#cfd8d2] p-5 space-y-3">
+            <div className="bg-surface rounded-2xl border border-border p-5 space-y-3">
               <div>
-                <h2 className="text-sm font-extrabold text-[#141f17]">
+                <h2 className="text-sm font-extrabold text-content">
                   Ranking de Hábitos-Âncora (Keystone Habits)
                 </h2>
-                <p className="text-xs text-[#526657]">
+                <p className="text-xs text-content-muted">
                   Mede qual hábito gera o maior efeito cascata na execução de tarefas e no sono da noite seguinte (D+1)
                 </p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
                   <thead>
-                    <tr className="border-b border-[#e4ebe6] text-[11px] text-[#526657]">
+                    <tr className="border-b border-border-soft text-[11px] text-content-muted">
                       <th className="py-2 pr-3">Hábito</th>
                       <th className="py-2 px-3">Dias c/ hábito</th>
                       <th className="py-2 px-3">Dias s/ hábito</th>
@@ -1064,7 +1064,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                   </thead>
                   <tbody>
                     {keystones.map((k) => (
-                      <tr key={k.habit} className="border-b border-[#f0f4f1]">
+                      <tr key={k.habit} className="border-b border-border-soft">
                         <td className="py-2.5 pr-3 font-bold">{k.habit}</td>
                         <td className="py-2.5 px-3 tabular-nums">{k.nWith}</td>
                         <td className="py-2.5 px-3 tabular-nums">{k.nWithout}</td>
@@ -1079,7 +1079,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                             : "—"}
                         </td>
                         <td className="py-2.5 pl-3">
-                          <span className="text-[10px] font-bold text-[#526657]">
+                          <span className="text-[10px] font-bold text-content-muted">
                             {k.reliability === "full"
                               ? "Confiável"
                               : k.reliability === "initial"
@@ -1104,11 +1104,11 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
               {payload.dataHealth.freshness.map((f) => (
                 <div
                   key={f.source}
-                  className="bg-white rounded-2xl border border-[#cfd8d2] p-4 space-y-2"
+                  className="bg-surface rounded-2xl border border-border p-4 space-y-2"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-[#141f17] flex items-center gap-1.5">
-                      <RefreshCw className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                    <span className="text-xs font-extrabold text-content flex items-center gap-1.5">
+                      <RefreshCw className="w-3.5 h-3.5 text-brand" />
                       {f.label}
                     </span>
                     <span
@@ -1119,21 +1119,21 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                       {f.severity === "ok" ? "OK" : f.severity === "warning" ? "Atenção" : "Crítico"}
                     </span>
                   </div>
-                  <p className="text-xs text-[#37473b]">{f.detail}</p>
+                  <p className="text-xs text-content-muted">{f.detail}</p>
                 </div>
               ))}
 
-              <div className="bg-white rounded-2xl border border-[#cfd8d2] p-4 space-y-1.5">
+              <div className="bg-surface rounded-2xl border border-border p-4 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-[#141f17] flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#2d6a3e]" />
+                  <span className="text-xs font-extrabold text-content flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-brand" />
                     Higiene Financeira (30d)
                   </span>
-                  <span className="text-xs font-black text-[#2d6a3e]">
+                  <span className="text-xs font-black text-brand">
                     Score {payload.dataHealth.overallScore}%
                   </span>
                 </div>
-                <div className="text-xs text-[#37473b] space-y-0.5">
+                <div className="text-xs text-content-muted space-y-0.5">
                   <div>
                     Pendentes MacroDroid:{" "}
                     <strong>
@@ -1158,13 +1158,13 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
             </div>
 
             {/* 30-day Coverage Heatmap */}
-            <div className="bg-white rounded-2xl border border-[#cfd8d2] p-5 space-y-3">
+            <div className="bg-surface rounded-2xl border border-border p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-extrabold text-[#141f17]">
+                  <h2 className="text-sm font-extrabold text-content">
                     Matriz de Completude dos Últimos 30 Dias
                   </h2>
-                  <p className="text-xs text-[#526657]">
+                  <p className="text-xs text-content-muted">
                     Verde = módulo com registro no dia • Cinza = lacuna de coleta
                   </p>
                 </div>
@@ -1172,7 +1172,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
               <div className="space-y-2 overflow-x-auto">
                 {payload.dataHealth.coverage.map((row) => (
                   <div key={row.module} className="flex items-center gap-3 min-w-[600px]">
-                    <div className="w-24 text-xs font-bold text-[#141f17] shrink-0">
+                    <div className="w-24 text-xs font-bold text-content shrink-0">
                       {row.module}
                     </div>
                     <div className="flex-1 grid grid-cols-30 gap-1">
@@ -1181,12 +1181,12 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                           key={idx}
                           title={`${payload.dataHealth.heatmapDates[idx]} — ${row.module}: ${ok ? "OK" : "Sem registro"}`}
                           className={`h-5 rounded-sm ${
-                            ok ? "bg-[#2d6a3e]" : "bg-[#e4ebe6]"
+                            ok ? "bg-brand-bg" : "bg-surface-inset"
                           }`}
                         />
                       ))}
                     </div>
-                    <div className="w-16 text-right text-xs font-extrabold tabular-nums text-[#37473b]">
+                    <div className="w-16 text-right text-xs font-extrabold tabular-nums text-content-muted">
                       {row.pct}%
                     </div>
                   </div>
@@ -1196,23 +1196,23 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
 
             {/* Overrides Audit + Referential Integrity */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div className="lg:col-span-5 bg-white rounded-2xl border border-[#cfd8d2] p-5 space-y-3">
-                <h2 className="text-sm font-extrabold text-[#141f17] flex items-center gap-1.5">
-                  <Activity className="w-4 h-4 text-[#2d6a3e]" />
+              <div className="lg:col-span-5 bg-surface rounded-2xl border border-border p-5 space-y-3">
+                <h2 className="text-sm font-extrabold text-content flex items-center gap-1.5">
+                  <Activity className="w-4 h-4 text-brand" />
                   Auditoria de Overrides Manuais (30d)
                 </h2>
                 <div className="space-y-2.5">
                   {payload.dataHealth.overrides.map((o) => (
                     <div key={o.area} className="space-y-1">
                       <div className="flex justify-between text-xs">
-                        <span className="font-semibold text-[#141f17]">{o.area}</span>
-                        <span className="tabular-nums text-[#526657]">
+                        <span className="font-semibold text-content">{o.area}</span>
+                        <span className="tabular-nums text-content-muted">
                           {o.manual}/{o.total} ({o.manualPct}% manual)
                         </span>
                       </div>
-                      <div className="h-2 rounded-full bg-[#eff3f0] overflow-hidden">
+                      <div className="h-2 rounded-full bg-surface-raised overflow-hidden">
                         <div
-                          className="h-full bg-[#2d6a3e] rounded-full"
+                          className="h-full bg-brand-bg rounded-full"
                           style={{ width: `${Math.min(100, o.manualPct)}%` }}
                         />
                       </div>
@@ -1221,9 +1221,9 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                 </div>
               </div>
 
-              <div className="lg:col-span-7 bg-white rounded-2xl border border-[#cfd8d2] p-5 space-y-3">
-                <h2 className="text-sm font-extrabold text-[#141f17] flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4 text-[#d97706]" />
+              <div className="lg:col-span-7 bg-surface rounded-2xl border border-border p-5 space-y-3">
+                <h2 className="text-sm font-extrabold text-content flex items-center gap-1.5">
+                  <AlertTriangle className="w-4 h-4 text-warning" />
                   Integridade Referencial & Higiene do Hub
                 </h2>
                 <div className="divide-y divide-[#eef2ef]">
@@ -1233,8 +1233,8 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                       className="py-2.5 flex items-center justify-between gap-3 text-xs"
                     >
                       <div className="min-w-0">
-                        <div className="font-bold text-[#141f17]">{issue.label}</div>
-                        <div className="text-[11px] text-[#526657]">{issue.detail}</div>
+                        <div className="font-bold text-content">{issue.label}</div>
+                        <div className="text-[11px] text-content-muted">{issue.detail}</div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <span
@@ -1247,7 +1247,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                         {issue.href && (
                           <NavLink
                             href={issue.href}
-                            className="text-[11px] font-bold text-[#2d6a3e] hover:underline"
+                            className="text-[11px] font-bold text-brand hover:underline"
                           >
                             Abrir →
                           </NavLink>
@@ -1264,13 +1264,13 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
         {/* TAB 4: EXECUTIVE DIGESTS (FROZEN SNAPSHOTS) */}
         {activeTab === "digests" && (
           <div className="space-y-5">
-            <div className="bg-white rounded-2xl border border-[#cfd8d2] p-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-surface rounded-2xl border border-border p-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-extrabold text-[#141f17] flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-[#2d6a3e]" />
+                <h2 className="text-sm font-extrabold text-content flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-brand" />
                   Digests Executivos Congelados (`bi_digests`)
                 </h2>
-                <p className="text-xs text-[#526657] mt-0.5">
+                <p className="text-xs text-content-muted mt-0.5">
                   Congele snapshots semanais, mensais ou anuais do Vitality Score, pilares e prioridades com anotações de revisão pessoal.
                 </p>
               </div>
@@ -1287,7 +1287,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                     type="button"
                     disabled={isDigestBusy}
                     onClick={() => handleGenerateDigest(btn.type)}
-                    className="h-8 px-3 rounded-lg bg-[#2d6a3e] hover:bg-[#204f2d] text-white text-xs font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                    className="h-8 px-3 rounded-lg bg-brand-bg hover:bg-brand-strong-bg text-white text-xs font-bold cursor-pointer disabled:opacity-60 transition-colors"
                   >
                     {btn.label}
                   </button>
@@ -1296,7 +1296,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
             </div>
 
             {digests.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-dashed border-[#cfd8d2] p-8 text-center text-xs text-[#526657]">
+              <div className="bg-surface rounded-2xl border border-dashed border-border p-8 text-center text-xs text-content-muted">
                 Nenhum digest congelado ainda. Use um dos botões acima para gerar seu primeiro fechamento semanal, mensal ou anual.
               </div>
             ) : (
@@ -1312,20 +1312,20 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                   return (
                     <div
                       key={dg.id}
-                      className="bg-white rounded-2xl border border-[#cfd8d2] p-5 space-y-4 flex flex-col justify-between"
+                      className="bg-surface rounded-2xl border border-border p-5 space-y-4 flex flex-col justify-between"
                     >
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="px-2 py-0.5 rounded-full bg-[#e8f5e9] border border-[#a5d6a7] text-[10px] font-extrabold text-[#1b5e20] uppercase">
+                              <span className="px-2 py-0.5 rounded-full bg-success-soft border border-success-border text-[10px] font-extrabold text-success uppercase">
                                 {typeLabel}
                               </span>
-                              <span className="text-base font-black text-[#141f17] tabular-nums">
+                              <span className="text-base font-black text-content tabular-nums">
                                 {dg.periodKey}
                               </span>
                             </div>
-                            <div className="text-[11px] text-[#526657] mt-0.5">
+                            <div className="text-[11px] text-content-muted mt-0.5">
                               {formatShortDate(dg.metricsSnapshot.from)} →{" "}
                               {formatShortDate(dg.metricsSnapshot.to)} • Gerado em{" "}
                               {dg.generatedAt.slice(0, 10)}
@@ -1333,10 +1333,10 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                           </div>
                           <div className="flex items-center gap-2">
                             <div className="text-right">
-                              <div className="text-xl font-black text-[#2d6a3e] tabular-nums leading-none">
+                              <div className="text-xl font-black text-brand tabular-nums leading-none">
                                 {dg.vitalityScore}
                               </div>
-                              <div className="text-[10px] text-[#526657] font-semibold">
+                              <div className="text-[10px] text-content-muted font-semibold">
                                 Conf. {dg.confidencePct}%
                               </div>
                             </div>
@@ -1344,7 +1344,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                               type="button"
                               onClick={() => handleDeleteDigest(dg.id)}
                               disabled={isDigestBusy}
-                              className="p-1.5 rounded-lg border border-[#e4ebe6] text-[#9e1c1c] hover:bg-[#ffebee] cursor-pointer"
+                              className="p-1.5 rounded-lg border border-border-soft text-danger hover:bg-danger-soft cursor-pointer"
                               title="Excluir digest"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1356,19 +1356,19 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                           {dg.pillarScores.map((p) => (
                             <div
                               key={p.key}
-                              className="p-2 rounded-lg bg-[#f8faf8] border border-[#e4ebe6] text-center"
+                              className="p-2 rounded-lg bg-surface-soft border border-border-soft text-center"
                             >
-                              <div className="text-[9.5px] font-bold text-[#526657] truncate">
+                              <div className="text-[9.5px] font-bold text-content-muted truncate">
                                 {p.label.split(" ")[0]}
                               </div>
-                              <div className="text-xs font-black text-[#141f17] tabular-nums">
+                              <div className="text-xs font-black text-content tabular-nums">
                                 {p.score != null ? p.score : "—"}
                               </div>
                             </div>
                           ))}
                         </div>
 
-                        <ul className="space-y-1 text-xs text-[#37473b] list-disc pl-4">
+                        <ul className="space-y-1 text-xs text-content-muted list-disc pl-4">
                           {dg.highlights.map((h, i) => (
                             <li key={i}>{h}</li>
                           ))}
@@ -1376,7 +1376,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
 
                         {dg.actions.length > 0 && (
                           <div className="space-y-1">
-                            <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#526657]">
+                            <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-content-muted">
                               Ações Prioritárias Registradas
                             </div>
                             <div className="flex flex-wrap gap-1.5">
@@ -1384,7 +1384,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                                 <NavLink
                                   key={idx}
                                   href={act.href}
-                                  className="px-2 py-1 rounded-lg bg-[#fffaf0] border border-[#f6d394] text-[11px] font-semibold text-[#7c5800] hover:underline"
+                                  className="px-2 py-1 rounded-lg bg-warning-soft border border-warning-border text-[11px] font-semibold text-warning hover:underline"
                                 >
                                   {act.title} →
                                 </NavLink>
@@ -1394,8 +1394,8 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                         )}
                       </div>
 
-                      <div className="pt-3 border-t border-[#e4ebe6] space-y-2">
-                        <label className="block text-[11px] font-bold text-[#526657]">
+                      <div className="pt-3 border-t border-border-soft space-y-2">
+                        <label className="block text-[11px] font-bold text-content-muted">
                           Notas Executivas / Lições do Período
                         </label>
                         <textarea
@@ -1408,7 +1408,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                             }))
                           }
                           placeholder="Escreva conclusões, ajustes de rota ou aprendizados deste período..."
-                          className="w-full rounded-xl border border-[#cfd8d2] bg-[#f8faf8] px-3 py-2 text-xs text-[#141f17] focus:outline-none focus:border-[#2d6a3e]"
+                          className="w-full rounded-xl border border-border bg-surface-soft px-3 py-2 text-xs text-content focus:outline-none focus:border-brand"
                         />
                         <div className="flex justify-end">
                           <button
@@ -1417,7 +1417,7 @@ export function BiHubClient({ payload }: { payload: BiHubServerPayload }) {
                             onClick={() =>
                               handleSaveDigestNotes(dg.id, dg.executiveNotes)
                             }
-                            className="h-7 px-3 rounded-lg bg-[#141f17] hover:bg-[#2d6a3e] text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                            className="h-7 px-3 rounded-lg bg-[#141f17] hover:bg-brand-bg text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                           >
                             <Save className="w-3 h-3" />
                             <span>Salvar Notas</span>

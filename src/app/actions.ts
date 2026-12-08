@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { client, db, ensureSchema } from "@/db";
 import {
   AUTH_COOKIE_NAME,
@@ -415,8 +415,41 @@ export async function moveDayFieldTransactionsAction(input: {
 }
 
 export async function deleteTransactionAction(id: string) {
+  await ensureSchema();
   await db.delete(transactions).where(eq(transactions.id, id));
   revalidateFinancePaths();
+}
+
+export async function deleteInstallmentGroupAction(groupId: string) {
+  await ensureSchema();
+  const cleanGroupId = groupId.trim();
+  if (!cleanGroupId) return { deletedCount: 0 };
+  const deleted = await db
+    .delete(transactions)
+    .where(eq(transactions.installmentGroupId, cleanGroupId))
+    .returning({ id: transactions.id });
+  revalidateFinancePaths();
+  return { deletedCount: deleted.length };
+}
+
+export async function deleteTransactionsBatchAction(ids: string[]) {
+  await ensureSchema();
+  const cleanIds = Array.from(
+    new Set(ids.map((id) => id.trim()).filter(Boolean))
+  );
+  if (cleanIds.length === 0) return { deletedCount: 0 };
+
+  let deletedCount = 0;
+  for (let i = 0; i < cleanIds.length; i += 200) {
+    const chunk = cleanIds.slice(i, i + 200);
+    const deleted = await db
+      .delete(transactions)
+      .where(inArray(transactions.id, chunk))
+      .returning({ id: transactions.id });
+    deletedCount += deleted.length;
+  }
+  revalidateFinancePaths();
+  return { deletedCount };
 }
 
 export async function updateTransactionAmountAction(
@@ -732,9 +765,49 @@ export async function upsertRecurringRuleAction(rule: {
   return id;
 }
 
-export async function deleteRecurringRuleAction(id: string) {
+export async function deleteRecurringRuleAction(
+  id: string,
+  options?: { deleteMaterializedTransactions?: boolean }
+) {
+  await ensureSchema();
+  const deleteMaterialized = options?.deleteMaterializedTransactions ?? true;
   await db.delete(recurringRules).where(eq(recurringRules.id, id));
+  await db
+    .delete(recurringOccurrences)
+    .where(eq(recurringOccurrences.ruleId, id));
+  if (deleteMaterialized) {
+    await db
+      .delete(transactions)
+      .where(eq(transactions.recurringRuleId, id));
+  }
   revalidateFinancePaths();
+}
+
+export async function deleteRecurringRulesBatchAction(
+  ids: string[],
+  options?: { deleteMaterializedTransactions?: boolean }
+) {
+  await ensureSchema();
+  const cleanIds = Array.from(
+    new Set(ids.map((id) => id.trim()).filter(Boolean))
+  );
+  if (cleanIds.length === 0) return { deletedCount: 0 };
+
+  const deleteMaterialized = options?.deleteMaterializedTransactions ?? true;
+  for (let i = 0; i < cleanIds.length; i += 200) {
+    const chunk = cleanIds.slice(i, i + 200);
+    await db.delete(recurringRules).where(inArray(recurringRules.id, chunk));
+    await db
+      .delete(recurringOccurrences)
+      .where(inArray(recurringOccurrences.ruleId, chunk));
+    if (deleteMaterialized) {
+      await db
+        .delete(transactions)
+        .where(inArray(transactions.recurringRuleId, chunk));
+    }
+  }
+  revalidateFinancePaths();
+  return { deletedCount: cleanIds.length };
 }
 
 export async function setRecurringOccurrenceStatusAction(input: {
